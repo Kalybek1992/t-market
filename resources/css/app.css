@@ -1,0 +1,14 @@
+/* Общая стилизация для карточек */
+.product-card {
+    transition: border 0.3s ease; /* Плавное изменение рамки */
+    border: 2px solid transparent; /* Изначально рамка прозрачная */
+}
+
+/* Эффект при наведении на карточку */
+.product-card:hover {
+    border-color: red; /* Красная рамка при наведении */
+}
+
+
+
+

@@ -1,0 +1,88 @@
+<?php
+
+use App\Http\Middleware\addProductMiddleware;
+use App\Http\Middleware\CetAllCategories;
+use App\Http\Middleware\CetCountUserBaskets;
+use App\Http\Middleware\checkAuthMiddleware;
+use App\Http\Middleware\basketOrderProductsMiddleware;
+use App\Http\Middleware\productsOrderProductMiddleware;
+use App\Http\Middleware\basketOrderProductsAdminMiddleware;
+use App\Http\Middleware\supportMessageMiddleware;
+use App\Http\Middleware\updateUserDataMiddleware;
+use App\Http\Middleware\updateUserRegionsMiddleware;
+use App\Http\Middleware\userIdMiddleware;
+use App\Http\Middleware\basketIdMiddleware;
+use App\Http\Middleware\userMiddleware;
+use App\Http\Middleware\UserShopMiddleware;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware) {
+
+        $middleware->appendToGroup('productOrderMiddleware', [
+            userMiddleware::class,
+            productsOrderProductMiddleware::class,
+        ]);
+
+
+        $middleware->appendToGroup('userBasketMiddleware', [
+            basketOrderProductsMiddleware::class,
+        ]);
+
+        $middleware->appendToGroup('userBasketOrderAdminMiddleware', [
+            basketOrderProductsAdminMiddleware::class,
+            userIdMiddleware::class,
+        ]);
+
+        $middleware->appendToGroup('basketOrderMiddleware', [
+            basketIdMiddleware::class,
+            userMiddleware::class,
+        ]);
+
+        $middleware->appendToGroup('userProfile', [
+            userMiddleware::class,
+        ]);
+
+        $middleware->appendToGroup('updateUserData', [
+            userMiddleware::class,
+            updateUserDataMiddleware::class,
+        ]);
+
+        $middleware->appendToGroup('updateUserRegions', [
+            userMiddleware::class,
+            updateUserRegionsMiddleware::class,
+        ]);
+
+        $middleware->appendToGroup('supportMessage', [
+            supportMessageMiddleware::class,
+        ]);
+
+        $middleware->appendToGroup('addProductPage', [
+            userMiddleware::class,
+            UserShopMiddleware::class,
+        ]);
+
+        $middleware->appendToGroup('addProduct', [
+            userMiddleware::class,
+            UserShopMiddleware::class,
+            addProductMiddleware::class,
+        ]);
+
+        $middleware->group('web', [
+            CetAllCategories::class,
+            checkAuthMiddleware::class,
+            CetCountUserBaskets::class,
+        ]);
+
+    })
+    ->withExceptions(function (Exceptions $exceptions) {
+        //
+    })->create();

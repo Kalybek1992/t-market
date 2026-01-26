@@ -1,0 +1,75 @@
+/* Заголовок */
+h1 {
+    font-size: 2rem;
+    color: #333;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* Стилизация для карточек товаров */
+.product-card {
+    transition: all 0.3s ease;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #ddd;
+}
+
+/* Эффект при наведении */
+.product-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Цена и количество - серый цвет */
+.price, .quantity {
+    color: #6c757d !important; /* Серый цвет */
+}
+
+.image-carousel-container {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+}
+
+.carousel-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+    z-index: 0;
+}
+
+.carousel-image:first-child {
+    opacity: 1;
+    z-index: 1;
+}
+
+.carousel-indicators {
+    position: absolute;
+    bottom: 10px;
+    left: 43%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 5px;
+    justify-content: left; /* Центрирование точек */
+}
+
+.indicator {
+    width: 6px; /* Уменьшили размер */
+    height: 6px; /* Уменьшили размер */
+    background-color: rgba(255, 255, 255, 1); /* Меньшая прозрачность */
+    border-radius: 50%;
+    opacity: 0.5;
+    transition: opacity 0.3s ease;
+    cursor: pointer;
+}
+
+.indicator.active {
+    opacity: 1; /* Полная видимость для активной точки */
+}
+
+

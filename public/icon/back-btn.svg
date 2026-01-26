@@ -1,0 +1,11 @@
+<svg width="90" height="100" viewBox="0 0 90 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Круглая кнопка -->
+    <circle cx="45" cy="50" r="20" fill="white" opacity="0.35"/>
+    <circle cx="45" cy="50" r="19.65" stroke="#E0E0E0" stroke-opacity="0.3" stroke-width="0.7"/>
+
+    <!-- Стрелка влево уменьшена на 20% -->
+    <path d="M47.4 41.2 L39.4 50 L47.4 58.8" stroke="#5D5D5D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+
+
+

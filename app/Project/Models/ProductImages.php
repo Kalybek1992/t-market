@@ -1,0 +1,16 @@
+<?php
+namespace App\Project\Models;
+
+use App\Base\Model\ModelPdo;
+
+
+class ProductImages extends ModelPdo
+{
+
+    /**
+     * @var string|null
+     */
+    public static ?string $static_table = 'product_images';
+
+}
+
