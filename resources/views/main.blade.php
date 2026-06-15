@@ -123,8 +123,7 @@
                 <img src="/icon/header-search-close-mob.svg">
             </div>
         </div>
-
-
+        
     </div>
 
 
@@ -661,15 +660,20 @@
         /* Мобильный navbar */
         .navbar.mob {
             display: block;
+            position: sticky;
+            top: 0;
             width: 100%;
             height: 110px;
             padding: 0;
             box-sizing: border-box;
             background: white;
+            z-index: 9999;
+            overflow: hidden;
+            transition: height 0.25s ease, padding 0.25s ease, border-color 0.25s ease;
         }
 
         .navbar.mob.navbar-fixed-mob {
-            position: fixed;
+            position: sticky;
             top: 0;
             left: 0;
             width: 100%;
@@ -678,6 +682,22 @@
             border-bottom: 1px solid rgba(245, 247, 248, 1);
             box-sizing: border-box; /* сохраняем */
             height: 110px; /* сохраняем исходную высоту */
+        }
+
+        .navbar.mob.navbar-fixed-mob {
+            height: 62px;
+            padding-top: 8px;
+        }
+
+        .navbar.mob.navbar-fixed-mob .navbar-top {
+            height: 0;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-12px);
+        }
+
+        .navbar.mob.navbar-fixed-mob .header-search {
+            margin-top: 0;
         }
 
         .header-lang {
@@ -693,7 +713,8 @@
 
         /* гарантируем контекст позиционирования */
         .navbar.mob {
-            position: relative; /* <- важно */
+            position: sticky;
+            top: 0;
         }
 
         /* Логотип */
@@ -730,6 +751,10 @@
             height: 50px;
             padding: 0 0px;
             box-sizing: border-box;
+            opacity: 1;
+            transform: translateY(0);
+            overflow: hidden;
+            transition: height 0.25s ease, opacity 0.2s ease, transform 0.25s ease;
         }
 
         /* Переключатель языка */
@@ -884,7 +909,7 @@
                 <img src="/icon/home-btn.svg" alt="Главная">
             </a>
         </li>
-        <li class="bottom-menu-item">
+        <li class="bottom-menu-item" id="mobileCatalogToggle">
             <div class="icon-wrapper">
                 <img src="/icon/catalog-header-mob.svg" alt="Каталог">
             </div>
@@ -907,8 +932,28 @@
     </ul>
 </nav>
 
+<div id="mobileCatalogOverlay" class="mobile-catalog-overlay" aria-hidden="true">
+    <div class="mobile-catalog-panel">
+        <div class="mobile-catalog-header">
+            <button type="button" id="mobileCatalogBack" class="mobile-catalog-back" aria-label="Назад">
+                <img src="/icon/back-btn.svg" alt="">
+            </button>
+            <div id="mobileCatalogTitle" class="mobile-catalog-title">Каталог</div>
+            <button type="button" id="mobileCatalogClose" class="mobile-catalog-close" aria-label="Закрыть">
+                <img src="/icon/header-search-close-mob.svg" alt="">
+            </button>
+        </div>
+
+        <div id="mobileCatalogContent" class="mobile-catalog-content"></div>
+    </div>
+</div>
+
 <style>
     .bottom-menu-mob {
+        display: none;
+    }
+
+    .mobile-catalog-overlay {
         display: none;
     }
 
@@ -961,6 +1006,184 @@
             justify-content: center;
             flex: 1;
             cursor: pointer;
+        }
+
+        .bottom-menu-item.active .icon-wrapper img {
+            filter: brightness(0) saturate(100%) invert(31%) sepia(88%) saturate(879%) hue-rotate(121deg) brightness(91%) contrast(101%);
+        }
+
+        .mobile-catalog-overlay.active {
+            display: block;
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 1);
+            z-index: 9998;
+        }
+
+        body.mobile-catalog-open .navbar.mob,
+        body.mobile-catalog-open .chat-assistant {
+            display: none;
+        }
+
+        .mobile-catalog-panel {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding-bottom: 74px;
+            box-sizing: border-box;
+        }
+
+        .mobile-catalog-header {
+            display: grid;
+            grid-template-columns: 48px 1fr 48px;
+            align-items: center;
+            min-height: 64px;
+            padding: 8px 14px;
+            border-bottom: 1px solid rgba(245, 247, 248, 1);
+            box-sizing: border-box;
+        }
+
+        .mobile-catalog-title {
+            color: rgba(51, 51, 52, 1);
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 24px;
+            text-align: center;
+        }
+
+        .mobile-catalog-back,
+        .mobile-catalog-close {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border: 1px solid rgba(245, 247, 248, 1);
+            border-radius: 12px;
+            background: rgba(245, 247, 248, 0.45);
+            cursor: pointer;
+        }
+
+        .mobile-catalog-back.is-hidden {
+            visibility: hidden;
+        }
+
+        .mobile-catalog-back img,
+        .mobile-catalog-close img {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+        }
+
+        .mobile-catalog-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 15px 20px;
+            background: rgba(255, 255, 255, 1);
+            box-sizing: border-box;
+        }
+
+        .mobile-catalog-row,
+        .mobile-catalog-link {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            min-height: 54px;
+            border: 1px solid rgba(245, 247, 248, 1);
+            border-radius: 16px;
+            background: rgba(245, 247, 248, 0.35);
+            color: rgba(51, 51, 52, 1);
+            box-sizing: border-box;
+            text-decoration: none;
+        }
+
+        .mobile-catalog-row {
+            justify-content: space-between;
+            padding: 11px 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .mobile-catalog-link {
+            padding: 12px 14px;
+            margin-bottom: 8px;
+        }
+
+        .mobile-catalog-row-left {
+            display: flex;
+            align-items: center;
+            min-width: 0;
+            gap: 12px;
+        }
+
+        .mobile-catalog-icon {
+            width: 26px;
+            height: 26px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .mobile-catalog-name,
+        .mobile-catalog-link-name {
+            min-width: 0;
+            color: rgba(51, 51, 52, 1);
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 20px;
+        }
+
+        .mobile-catalog-arrow {
+            width: 16px;
+            height: 16px;
+            margin-left: 10px;
+            flex-shrink: 0;
+            opacity: 0.75;
+        }
+
+        .mobile-catalog-all {
+            border-color: rgba(0, 129, 72, 0.18);
+            background: rgba(0, 129, 72, 0.06);
+            color: rgba(0, 129, 72, 1);
+        }
+
+        .mobile-catalog-all .mobile-catalog-link-name {
+            color: rgba(0, 129, 72, 1);
+        }
+
+        .mobile-catalog-section-title {
+            margin: 18px 2px 10px;
+            color: rgba(104, 104, 104, 1);
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 18px;
+        }
+
+        .mobile-catalog-subcategory {
+            margin-bottom: 14px;
+        }
+
+        .mobile-catalog-type-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .mobile-catalog-type {
+            display: inline-flex;
+            align-items: center;
+            min-height: 36px;
+            padding: 8px 12px;
+            border: 1px solid rgba(237, 239, 240, 1);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 1);
+            color: rgba(104, 104, 104, 1);
+            font-size: 13px;
+            font-weight: 400;
+            line-height: 16px;
+            text-decoration: none;
+            box-sizing: border-box;
         }
     }
 
@@ -1716,6 +1939,140 @@
                 }
             });
         });
+
+        const mobileCatalogToggle = document.getElementById('mobileCatalogToggle');
+        const mobileCatalogOverlay = document.getElementById('mobileCatalogOverlay');
+        const mobileCatalogContent = document.getElementById('mobileCatalogContent');
+        const mobileCatalogTitle = document.getElementById('mobileCatalogTitle');
+        const mobileCatalogBack = document.getElementById('mobileCatalogBack');
+        const mobileCatalogClose = document.getElementById('mobileCatalogClose');
+        let mobileCatalogData = [];
+
+        function createMobileCatalogElement(tag, classNames = [], text = '', attrs = {}) {
+            const element = document.createElement(tag);
+            classNames.forEach(className => element.classList.add(className));
+
+            if (text) {
+                element.textContent = text;
+            }
+
+            Object.entries(attrs).forEach(([key, value]) => {
+                element.setAttribute(key, value);
+            });
+
+            return element;
+        }
+
+        function createMobileCatalogLink(text, href, extraClasses = []) {
+            const link = createMobileCatalogElement('a', ['mobile-catalog-link', ...extraClasses], '', {href});
+            link.appendChild(createMobileCatalogElement('span', ['mobile-catalog-link-name'], text));
+            return link;
+        }
+
+        function renderMobileCatalogCategories(data) {
+            mobileCatalogContent.innerHTML = '';
+            mobileCatalogTitle.textContent = 'Каталог';
+            mobileCatalogBack.classList.add('is-hidden');
+
+            data.forEach(category => {
+                const row = createMobileCatalogElement('button', ['mobile-catalog-row'], '', {type: 'button'});
+                const rowLeft = createMobileCatalogElement('span', ['mobile-catalog-row-left']);
+                const icon = createMobileCatalogElement('img', ['mobile-catalog-icon'], '', {
+                    src: `/icon/catalog/${category.svg || ''}`,
+                    alt: category.name || ''
+                });
+                const name = createMobileCatalogElement('span', ['mobile-catalog-name'], category.name || '');
+                const arrow = createMobileCatalogElement('img', ['mobile-catalog-arrow'], '', {
+                    src: '/icon/forward-arrow.svg',
+                    alt: ''
+                });
+
+                rowLeft.append(icon, name);
+                row.append(rowLeft, arrow);
+                row.addEventListener('click', () => renderMobileCatalogSubcategories(category));
+                mobileCatalogContent.appendChild(row);
+            });
+        }
+
+        function renderMobileCatalogSubcategories(category) {
+            mobileCatalogContent.innerHTML = '';
+            mobileCatalogTitle.textContent = category.name || 'Каталог';
+            mobileCatalogBack.classList.remove('is-hidden');
+
+            mobileCatalogContent.appendChild(
+                createMobileCatalogLink('Все товары категории', `/products/catalog?category=${category.id}`, ['mobile-catalog-all'])
+            );
+
+            (category.subcategories || []).forEach(subcategory => {
+                const section = createMobileCatalogElement('div', ['mobile-catalog-subcategory']);
+                section.appendChild(
+                    createMobileCatalogElement('div', ['mobile-catalog-section-title'], subcategory.name || '')
+                );
+                section.appendChild(
+                    createMobileCatalogLink(subcategory.name || '', `/products/catalog?category=${category.id}&subcategory=${subcategory.id}`)
+                );
+
+                if (Array.isArray(subcategory.types) && subcategory.types.length > 0) {
+                    const typeList = createMobileCatalogElement('div', ['mobile-catalog-type-list']);
+
+                    subcategory.types.forEach(type => {
+                        typeList.appendChild(
+                            createMobileCatalogElement('a', ['mobile-catalog-type'], type.name || '', {
+                                href: `/products/catalog?category=${category.id}&subcategory=${subcategory.id}&type=${type.id}`
+                            })
+                        );
+                    });
+
+                    section.appendChild(typeList);
+                }
+
+                mobileCatalogContent.appendChild(section);
+            });
+        }
+
+        function openMobileCatalog() {
+            mobileCatalogOverlay.classList.add('active');
+            mobileCatalogOverlay.setAttribute('aria-hidden', 'false');
+            mobileCatalogToggle.classList.add('active');
+            document.body.classList.add('mobile-catalog-open');
+            document.body.classList.add('no-scroll');
+
+            if (mobileCatalogData.length > 0) {
+                renderMobileCatalogCategories(mobileCatalogData);
+                return;
+            }
+
+            fetch('/products/categories')
+                .then(response => response.json())
+                .then(data => {
+                    mobileCatalogData = Array.isArray(data) ? data : [];
+                    renderMobileCatalogCategories(mobileCatalogData);
+                })
+                .catch(err => console.error('CATALOG ERROR:', err));
+        }
+
+        function closeMobileCatalog() {
+            mobileCatalogOverlay.classList.remove('active');
+            mobileCatalogOverlay.setAttribute('aria-hidden', 'true');
+            mobileCatalogToggle.classList.remove('active');
+            document.body.classList.remove('mobile-catalog-open');
+            document.body.classList.remove('no-scroll');
+        }
+
+        mobileCatalogToggle?.addEventListener('click', () => {
+            if (mobileCatalogOverlay.classList.contains('active')) {
+                closeMobileCatalog();
+                return;
+            }
+
+            searchWindow.style.display = 'none';
+            closeOverlay();
+            viewCatalog(false);
+            openMobileCatalog();
+        });
+
+        mobileCatalogClose?.addEventListener('click', closeMobileCatalog);
+        mobileCatalogBack?.addEventListener('click', () => renderMobileCatalogCategories(mobileCatalogData));
 
         // Обработчик клика по кнопке каталога
         catalogBtn.addEventListener('click', () => {

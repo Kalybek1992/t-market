@@ -8,5 +8,8 @@
     @if($products)
         @include('Products.products_type')
     @endif
+
+    @include('Order.reviews-and-description')
+
 @endsection
 

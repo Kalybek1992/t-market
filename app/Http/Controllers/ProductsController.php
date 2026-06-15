@@ -42,7 +42,6 @@ class ProductsController extends Controller
         ]);
     }
 
-
     public function productOrderPage(Request $request)
     {
         $request->validate([
@@ -209,7 +208,6 @@ class ProductsController extends Controller
         ]);
     }
 
-
     public function categories(Request $request)
     {
         $product_categories = ProductCategoriesLM::getAllCategoriesJoin();
@@ -221,7 +219,6 @@ class ProductsController extends Controller
         return response()->json($product_categories);
 
     }
-
 
     public function catalog(Request $request)
     {

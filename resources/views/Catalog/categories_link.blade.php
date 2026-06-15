@@ -1,62 +1,141 @@
-<div class="container" id="containerLink">
-    <nav class="breadcrumb">
-        <a href="/">Главная</a> /
-        @foreach($categories_breadcrumbs as $key => $cate)
-            @if(!$loop->last)
-                <a href="/products/catalog?{{$cate["link"]}}">  {{$cate['name']}} {{$loop->last}}</a> /
-            @endif
-            @if ($loop->last)
-                @php $span = $cate['name'] @endphp <!-- Последний элемент -->
-            @endif
-        @endforeach
-        <span>{{$span}}</span>
-    </nav>
+<div class="product-top">
+
+    <!-- левая часть: хлебные крошки -->
+    <div class="product-top-left">
+        <div class="breadcrumbs">
+            <a href="/">
+                <span class="crumb">Главная</span>
+            </a>
+            <img class="crumb-icon" src="/icon/arrow-to-the-right.svg" alt="">
+
+            <span class="crumb">Мужское</span>
+            <img class="crumb-icon" src="/icon/arrow-to-the-right.svg" alt="">
+
+            <span class="crumb active">Футболка</span>
+        </div>
+    </div>
+
+    <!-- правая часть -->
+    <div class="product-top-right">
+
+        <div class="product-sku">Артикул: 169544565456</div>
+
+        <img class="top-icon" src="/icon/midpoint.svg" alt="">
+
+        <div class="product-share">
+            <img class="share-icon" src="/icon/share.svg" alt="">
+            Поделиться
+        </div>
+    </div>
+
 </div>
 
 <style>
-    .breadcrumb a {
-        margin-left: 5px;
-        margin-right: 5px; /* Отступ справа от ссылок */
+    /* общий контейнер */
+    .product-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        width: 100%;
     }
 
-    #containerLink {
-        padding-top: 20px;
-        padding-bottom: 0px;
+    /* левая часть */
+    .product-top-left {
+        display: flex;
     }
 
-    .breadcrumb span {
-        margin-right: 5px;
-        margin-left: 5px; /* Отступ слева от слэша */
+    /* правая часть */
+    .product-top-right {
+        display: flex;
+        align-items: center;
+        gap: 8px; /* 🔥 как ты просил */
     }
 
-    .breadcrumb {
-        font-size: 16px;
-        margin: 20px 0; /* Отступ сверху и снизу */
+    /* хлебные крошки */
+    .breadcrumbs {
+        display: flex;
+        align-items: center;
+        gap: 5px;
     }
 
-    .breadcrumb a {
-        text-decoration: none;
-        color: #616161;
+    .crumb {
+        font-size: 18px;
+        color: #6C6A6A;
+        font-weight: 500;
     }
 
-    .breadcrumb a:hover {
-        text-decoration: underline;
+    .crumb.active {
+        color: #000;
     }
 
-    .breadcrumb span {
-        color: #616161;
+    /* иконки крошек */
+    .crumb-icon {
+        width: 12px;
+        height: 12px;
+        transform: translateY(2px);
     }
 
-    /* Адаптивность */
-    @media (max-width: 800px) {
-        .breadcrumb {
-            font-size: 15px; /* Уменьшаем шрифт */
+    /* артикул */
+    .product-sku {
+        font-size: 18px;
+        color: #6C6A6A;
+        font-weight: 500;
+    }
+
+    /* поделиться */
+    .product-share {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+
+        font-size: 18px;
+        color: #6C6A6A;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    /* иконка поделиться */
+    .share-icon {
+        width: 22px;
+        height: 22px;
+    }
+
+    /* разделительные SVG */
+    .top-icon {
+        width: 18px;
+        height: 18px;
+    }
+
+    @media (max-width: 1024px) {
+        .product-top {
+            display: block;
+            margin-top: -32px;
         }
-    }
 
-    @media (max-width: 480px) {
-        .breadcrumb {
-            font-size: 13px; /* Еще меньше для очень узких экранов */
+        .product-top-left {
+            display: none;
+        }
+
+        .product-top-right {
+            width: 100%;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .top-icon {
+            display: none;
+        }
+
+        .product-sku,
+        .product-share {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .share-icon {
+            width: 18px;
+            height: 18px;
         }
     }
 </style>

@@ -1,7 +1,4 @@
 <div class="container py-3">
-
-    <h2 class="similar-products-title py-2 mt-5"><i class="bi bi-bag-check"></i> Похожие товары</h2>
-    <!-- Если данные есть, то выводим их -->
     @include('Products.products')
 </div>
 
@@ -13,25 +10,8 @@
     <!-- другие мета-теги -->
 </head>
 
-<button id="scrollToTop">&#8679;</button>
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        let scrollToTopBtn = document.getElementById("scrollToTop");
 
-        window.addEventListener("scroll", function () {
-            if (window.scrollY > 300) {
-                scrollToTopBtn.style.display = "block";
-            } else {
-                scrollToTopBtn.style.display = "none";
-            }
-        });
-
-        scrollToTopBtn.addEventListener("click", function () {
-            window.scrollTo({top: 0, behavior: "smooth"});
-        });
-    });
-</script>
 
 
 <!-- Скрипт JS -->
@@ -92,25 +72,14 @@
 </script>
 
 <style>
-    #scrollToTop {
-        position: fixed;
-        top: 50%;
-        right: 20px;
-        width: 50px;
-        height: 50px;
-        background: #212529;
-        color: white;
-        border: none;
-        border-radius: 50%;
-        cursor: pointer;
-        display: none;
-        font-size: 24px;
-        text-align: center;
-        line-height: 50px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        transform: translateY(-50%); /* Центрирование по вертикали */
-        z-index: 1000; /* Устанавливает приоритет по слоям */
+    @media (max-width: 1024px) {
+        .container.py-3 {
+            padding-top: 0 !important;
+        }
+
+        .container.py-3 .similar-products-title {
+            margin-top: 0;
+        }
     }
 
 </style>
-
