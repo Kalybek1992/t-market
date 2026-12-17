@@ -1,0 +1,128 @@
+.tm-cookie-banner {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: min(880px, calc(100% - 40px));
+    padding: 14px 16px;
+    border: 1px solid #d3dfd9;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 22px 48px -26px rgba(18, 58, 40, 0.35), 0 2px 6px rgba(18, 58, 40, 0.06);
+    color: #333334;
+    box-sizing: border-box;
+    font-family: 'SF Pro Text', -apple-system, 'Segoe UI', sans-serif;
+    transform: translateX(-50%);
+    transition: opacity 0.24s cubic-bezier(0.32, 0.72, 0, 1), transform 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.tm-cookie-banner.is-hiding {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 12px);
+}
+
+.tm-cookie-banner__icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: #eef7f2;
+    color: #008148;
+}
+
+.tm-cookie-banner__text {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: #5e6d66;
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+
+.tm-cookie-banner__text a {
+    color: #008148;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(0, 129, 72, 0.3);
+    transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.tm-cookie-banner__text a:hover {
+    color: #006b3c;
+    border-color: #006b3c;
+}
+
+.tm-cookie-banner__accept {
+    flex-shrink: 0;
+    height: 42px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 12px;
+    background: #008148;
+    color: #ffffff;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.tm-cookie-banner__accept:hover {
+    background: #006b3c;
+}
+
+.tm-cookie-banner__accept:active {
+    transform: scale(0.96);
+}
+
+.tm-cookie-banner__accept:focus-visible,
+.tm-cookie-banner__text a:focus-visible {
+    outline: 2px solid #008148;
+    outline-offset: 2px;
+}
+
+@media (max-width: 1024px) {
+    .tm-cookie-banner {
+        left: 12px;
+        right: 12px;
+        bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 10px;
+        width: auto;
+        padding: 12px;
+        border-radius: 14px;
+        transform: none;
+    }
+
+    .tm-cookie-banner.is-hiding {
+        transform: translateY(12px);
+    }
+
+    .tm-cookie-banner__icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+    }
+
+    .tm-cookie-banner__text {
+        flex: 1 1 calc(100% - 44px);
+        font-size: 13px;
+    }
+
+    .tm-cookie-banner__accept {
+        width: 100%;
+        height: 42px;
+    }
+
+    body:has(.pm-buybar.is-visible) .tm-cookie-banner {
+        bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+    }
+}

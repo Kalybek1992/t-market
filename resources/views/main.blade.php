@@ -2607,6 +2607,8 @@
     </div>
 </footer>
 
+@include('Partials.cookie-consent')
+
 <style>
 
     .logo.f {
