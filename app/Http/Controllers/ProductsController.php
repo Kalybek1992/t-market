@@ -6,18 +6,27 @@ use App\Base\Core\Logger;
 use App\Project\LogicPdoModel\ProductCategoriesLM;
 use App\Project\LogicPdoModel\ProductsLM;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProductsController extends Controller
 {
     public function products(Request $request)
     {
         if ($request->ajax()) {
-            $limit = 30;
+            if ($request->has('offset')) {
+                $limit = max(1, min(48, (int) $request->input('limit', 24)));
+                $offset = max(0, (int) $request->input('offset', 0));
+            } else {
+                $limit = 36;
+                $page = max(1, (int) $request->input('page', 1));
+                $offset = 35 + ($page - 1) * $limit;
+            }
+            $products = ProductsLM::getOffsetProducts($offset, $limit + 1);
+            $hasMore = count($products) > $limit;
 
-            $page = $request->input('page');
-            $next_page_url = '/products/scroll?page=' . ($page + 1);
-            $offset = $page * $limit;
-            $products = ProductsLM::getOffsetProducts($offset, $limit);
+            if ($hasMore) {
+                $products = array_slice($products, 0, $limit);
+            }
 
             if ($products) {
                 return response()->json([
@@ -26,20 +35,43 @@ class ProductsController extends Controller
                             'products' => $products
                         ]
                     )->render(),
-                    'nextPageUrl' => $next_page_url,
+                    'hasMore' => $hasMore,
+                    'nextPageUrl' => $hasMore ? '/products/scroll?offset=' . ($offset + $limit) . '&limit=' . $limit : null,
                 ]);
             }
-            return response()->json();
+            return response()->json(['html' => '', 'hasMore' => false]);
         }
 
         ProductsLM::updateRandSortProducts();
-        $products = ProductsLM::getOffsetProducts();
-
+        $products = ProductsLM::getOffsetProducts(0, 24);
+        $hasMore = count($products) > 23;
+        if ($hasMore) {
+            $products = array_slice($products, 0, 23);
+        }
+        $shops = DB::table('user_shop')->orderBy('id')->get();
 
         return view('home_page', [
             'products' => $products,
+            'shops' => $shops,
+            'hasMore' => $hasMore,
             'product_categories' => ProductCategoriesLM::getAllCategories()
         ]);
+    }
+
+    public function productShow(Request $request, $id, $slug = null)
+    {
+        $product_id = (int) $id;
+        $product = ProductsLM::getProductId($product_id);
+
+        if (!$product) {
+            abort(404);
+        }
+
+        if (($product->slug ?? null) && $slug !== $product->slug) {
+            return redirect(product_path($product), 301);
+        }
+
+        return $this->renderProductPage($request, $product_id, $product);
     }
 
     public function productOrderPage(Request $request)
@@ -48,32 +80,59 @@ class ProductsController extends Controller
             'product_id' => 'required|integer',
         ]);
 
-        $product_id = $request->input('product_id');
+        $product_id = (int) $request->input('product_id');
+        $product = ProductsLM::getProductId($product_id);
+
+        if (!$product) {
+            abort(404);
+        }
+
+        return redirect(product_path($product), 301);
+    }
+
+    private function renderProductPage(Request $request, int $product_id, object $product)
+    {
         $basket_id = $_COOKIE['basket'] ?? null;
         $basket = false;
 
+        // Актуальная корзина привязана к fingerprint (sha1 User-Agent)
+        $isInCart = false;
+        try {
+            $cartBasketKey = sha1((string) $request->userAgent());
+            $cartBasketId = DB::table('baskets')->where('basket_id', $cartBasketKey)->value('id');
+            if ($cartBasketId) {
+                $isInCart = DB::table('cart_items')
+                    ->where('basket_id', $cartBasketId)
+                    ->where('product_id', $product_id)
+                    ->exists();
+            }
+        } catch (\Throwable $e) {
+            $isInCart = false;
+        }
+
         // Логика работы с $basket_id
         if ($basket_id) {
-            $product = ProductsLM::getProductBasketsId($product_id, $basket_id);
-            if ($product->cart_items ?? false) {
+            $productWithBasket = ProductsLM::getProductBasketsId($product_id, $basket_id);
+            if ($productWithBasket->cart_items ?? false) {
                 $basket = true;
             }
-        } else {
-            $product = ProductsLM::getProductId($product_id);
         }
 
-
-        if (!$product) {
-            return response()->json([
-                'error' => 'product_not_found'
-            ], 404);
-        }
+        $product->rating = $product->rating ?? 0;
+        $product->image_urls = $product->image_urls ?? json_encode(['/image/TestProductImg/product-test.png']);
+        $product->attributes = $product->attributes ?? null;
 
         ProductsLM::updateRandSortProducts();
         $products = ProductsLM::getOffsetProductType(
             $product->id,
             $product->type_id,
+            0,
+            24,
         );
+        $hasMore = count($products) > 23;
+        if ($hasMore) {
+            $products = array_slice($products, 0, 23);
+        }
 
         $category = $product->type_id;
         $subcategory = $product->subcategories;
@@ -81,40 +140,52 @@ class ProductsController extends Controller
 
         $categories_name = ProductCategoriesLM::getCategoriesName($category, $subcategory, $type);
 
-
         return view('Order.product_order_page', [
             'product' => $product,
             'products' => $products,
             'product_id' => $product_id,
             'type_id' => $product->type_id,
             'basket' => $basket,
+            'isInCart' => $isInCart,
             'categories_breadcrumbs' => $categories_name,
+            'hasMore' => $hasMore,
         ]);
-
     }
 
     public function scrollProductsType(Request $request)
     {
         $request->validate([
-            'page' => 'required|integer',
+            'page' => 'nullable|integer',
+            'offset' => 'nullable|integer|min:0',
+            'limit' => 'nullable|integer|min:1|max:48',
             'product_id' => 'required|integer',
             'type_id' => 'required|integer',
         ]);
 
-        $page = $request->input('page');
         $product_id = $request->input('product_id');
         $type_id = $request->input('type_id');
-        $next_page_url = '/products/scroll?page=' . ($page + 1);
-        $offset = $page * 8;
+        if ($request->has('offset')) {
+            $limit = max(1, min(48, (int) $request->input('limit', 24)));
+            $offset = max(0, (int) $request->input('offset', 0));
+        } else {
+            $page = max(1, (int) $request->input('page', 1));
+            $limit = 8;
+            $offset = 7 + ($page - 1) * $limit;
+        }
 
         $products = ProductsLM::getOffsetProductType(
             $product_id,
             $type_id,
             $offset,
+            $limit + 1,
         );
+        $hasMore = count($products) > $limit;
+        if ($hasMore) {
+            $products = array_slice($products, 0, $limit);
+        }
 
         if (!$products) {
-            return response()->json();
+            return response()->json(['html' => '', 'hasMore' => false]);
         }
 
         return response()->json([
@@ -123,9 +194,9 @@ class ProductsController extends Controller
                     'products' => $products
                 ]
             )->render(),
-            'nextPageUrl' => $next_page_url,
+            'hasMore' => $hasMore,
+            'nextPageUrl' => $hasMore ? '/product/' . $product_id : null,
         ]);
-
     }
 
     public function productsSearch(Request $request)
@@ -134,48 +205,44 @@ class ProductsController extends Controller
             'query' => 'required|string',
         ]);
 
-        $query= $request->input('query');
+        $query = $request->input('query');
         $products = ProductsLM::getSearchProducts($query);
 
         $products_arr = [];
         foreach ($products as $product) {
+            $images = json_decode($product->image_urls ?? '[]', true);
             $products_arr[] = [
                 'name' => $product->name,
-                'url' => '/product/productOrderPage?product_id=' . $product->id,
+                'url' => product_path($product),
+                'image_url' => (is_array($images) && count($images) > 0) ? $images[0] : '/image/TestProductImg/product-test.png',
             ];
         }
 
-
-        if (!$products_arr){
+        if (!$products_arr) {
             return response()->json([
                 'error' => 'product_not_found'
             ]);
         }
-
-        //Log:
-        //info('Webhook:', [$request]);
 
         return response()->json($products_arr);
     }
 
     public function searchResult(Request $request)
     {
-        $request->validate([
-            'query' => 'required|string',
-        ]);
-
-        $query = $request->input('query');
-        $category = 'убрать патом!';
-
-        $products = ProductsLM::getSearchProducts($query);
-
-        //Log:
-        //info('Email:', [$query, $category]);
+        $query = trim((string) $request->input('query', ''));
+        $category = 'all';
+        $products = $query !== '' ? ProductsLM::getSearchProductsOffset($query, 0, 24) : [];
+        $hasMore = count($products) > 23;
+        if ($hasMore) {
+            $products = array_slice($products, 0, 23);
+        }
 
         return view('Search.result_search', [
             'products' => $products,
             'query' => $query,
             'category' => $category,
+            'hasMore' => $hasMore,
+            'product_categories' => ProductCategoriesLM::getAllCategories(),
         ]);
     }
 
@@ -183,19 +250,29 @@ class ProductsController extends Controller
     {
         $request->validate([
             'query' => 'required|string',
-            'page' => 'required|integer',
+            'page' => 'nullable|integer',
+            'offset' => 'nullable|integer|min:0',
+            'limit' => 'nullable|integer|min:1|max:48',
         ]);
 
         $query = $request->input('query');
-        $page = $request->input('page');
+        if ($request->has('offset')) {
+            $limit = max(1, min(48, (int) $request->input('limit', 24)));
+            $offset = max(0, (int) $request->input('offset', 0));
+        } else {
+            $page = max(1, (int) $request->input('page', 1));
+            $limit = 8;
+            $offset = 7 + ($page - 1) * $limit;
+        }
 
-        $next_page_url = '/products/scroll?page=' . ($page + 1);
-        $offset = $page * 8;
-
-        $products = ProductsLM::getSearchProductsOffset($query, $offset);
+        $products = ProductsLM::getSearchProductsOffset($query, $offset, $limit + 1);
+        $hasMore = count($products) > $limit;
+        if ($hasMore) {
+            $products = array_slice($products, 0, $limit);
+        }
 
         if (!$products) {
-            return response()->json();
+            return response()->json(['html' => '', 'hasMore' => false]);
         }
 
         return response()->json([
@@ -204,7 +281,8 @@ class ProductsController extends Controller
                     'products' => $products
                 ]
             )->render(),
-            'nextPageUrl' => $next_page_url,
+            'hasMore' => $hasMore,
+            'nextPageUrl' => $hasMore ? '/search?query=' . urlencode($query) : null,
         ]);
     }
 
@@ -212,12 +290,196 @@ class ProductsController extends Controller
     {
         $product_categories = ProductCategoriesLM::getAllCategoriesJoin();
 
-//        Log:
-//        info('Email:', [$product_categories]);
-
-
         return response()->json($product_categories);
+    }
 
+    public function catalogIndex(Request $request)
+    {
+        $products = ProductsLM::getOffsetProducts(0, 24);
+        $hasMore = count($products) > 23;
+        if ($hasMore) {
+            $products = array_slice($products, 0, 23);
+        }
+
+        return view('Catalog.index', [
+            'categories' => ProductCategoriesLM::getAllCategoriesJoin(),
+            'product_categories' => ProductCategoriesLM::getAllCategories(),
+            'products' => $products,
+            'hasMore' => $hasMore,
+        ]);
+    }
+
+    public function scrollCatalogIndex(Request $request)
+    {
+        $request->validate([
+            'page' => 'nullable|integer',
+            'offset' => 'nullable|integer|min:0',
+            'limit' => 'nullable|integer|min:1|max:48',
+        ]);
+
+        if ($request->has('offset')) {
+            $limit = max(1, min(48, (int) $request->input('limit', 24)));
+            $offset = max(0, (int) $request->input('offset', 0));
+        } else {
+            $page = max(1, (int) $request->input('page', 1));
+            $limit = 12;
+            $offset = 11 + ($page - 1) * $limit;
+        }
+
+        $products = ProductsLM::getOffsetProducts($offset, $limit + 1);
+        $hasMore = count($products) > $limit;
+        if ($hasMore) {
+            $products = array_slice($products, 0, $limit);
+        }
+
+        if (!$products) {
+            return response()->json([
+                'html' => '',
+                'hasMore' => false,
+                'nextPageUrl' => null,
+            ]);
+        }
+
+        return response()->json([
+            'html' => view('Products.products_next_list', [
+                'products' => $products,
+            ])->render(),
+            'hasMore' => $hasMore,
+            'nextPageUrl' => $hasMore ? '/catalog' : null,
+        ]);
+    }
+
+    private const COLLECTIONS = [
+        'men' => [
+            'title' => 'Мужчинам',
+            'subtitle' => 'Мужская одежда, обувь, гаджеты и автотовары.',
+            'categories' => ['for-car-enthusiasts'],
+            'subcategories' => ['muzskaia-odezda', 'muzskaia-obuv'],
+        ],
+        'women' => [
+            'title' => 'Женщинам',
+            'subtitle' => 'Женская одежда, обувь и товары для красоты.',
+            'categories' => ['beauty-products'],
+            'subcategories' => ['zenskaia-odezda', 'zenskaia-obuv'],
+        ],
+        'children' => [
+            'title' => 'Детям',
+            'subtitle' => 'Игрушки и детская одежда.',
+            'categories' => ['childrens-goods'],
+            'subcategories' => [],
+        ],
+        'school' => [
+            'title' => 'Школа',
+            'subtitle' => 'Канцтовары и школьные принадлежности.',
+            'categories' => ['stationery'],
+            'subcategories' => [],
+        ],
+        'construction' => [
+            'title' => 'Стройка',
+            'subtitle' => 'Инструменты и отделочные материалы.',
+            'categories' => ['construction-and-repair'],
+            'subcategories' => [],
+        ],
+        'gadgets' => [
+            'title' => 'Гаджеты',
+            'subtitle' => 'Смартфоны, планшеты, наушники и умные колонки.',
+            'categories' => ['electronics'],
+            'subcategories' => [],
+        ],
+        'auto' => [
+            'title' => 'Автолюбителям',
+            'subtitle' => 'Автоаксессуары и автохимия.',
+            'categories' => ['for-car-enthusiasts'],
+            'subcategories' => [],
+        ],
+        'gifts' => [
+            'title' => 'Подарки',
+            'subtitle' => 'Красота, уют для дома и приятные мелочи.',
+            'categories' => ['beauty-products', 'home-and-garden', 'childrens-goods'],
+            'subcategories' => [],
+        ],
+    ];
+
+    public function showCollection(Request $request, string $slug)
+    {
+        if (!isset(self::COLLECTIONS[$slug])) {
+            abort(404);
+        }
+
+        $collection = self::COLLECTIONS[$slug];
+        $products = ProductsLM::getCollectionProducts(
+            $collection['categories'] ?? [],
+            $collection['subcategories'] ?? [],
+            $collection['types'] ?? []
+        );
+
+        return view('Collections.show', [
+            'slug' => $slug,
+            'collection' => $collection,
+            'products' => $products,
+        ]);
+    }
+
+    public function shopShow(Request $request, int $id)
+    {
+        $shop = DB::table('user_shop')->where('id', $id)->first();
+
+        if (!$shop) {
+            abort(404);
+        }
+
+        return view('Shops.shop_page', [
+            'shop' => $shop,
+            'products' => ProductsLM::getProductsByShop($id, 100),
+        ]);
+    }
+
+    public function catalogShow(Request $request, string $categorySlug, ?string $subcategorySlug = null, ?string $typeSlug = null)
+    {
+        $category = DB::table('product_categories')
+            ->where('slug', $categorySlug)
+            ->where('status', 1)
+            ->first();
+
+        if (!$category) {
+            abort(404);
+        }
+
+        $subcategory = null;
+        $type = null;
+
+        if ($subcategorySlug !== null && $subcategorySlug !== '') {
+            $subcategory = DB::table('subcategories')
+                ->where('category_id', $category->id)
+                ->where('slug', $subcategorySlug)
+                ->first();
+
+            if (!$subcategory) {
+                abort(404);
+            }
+        }
+
+        if ($typeSlug !== null && $typeSlug !== '') {
+            if (!$subcategory) {
+                abort(404);
+            }
+
+            $type = DB::table('product_types')
+                ->where('subcategory_id', $subcategory->id)
+                ->where('slug', $typeSlug)
+                ->first();
+
+            if (!$type) {
+                abort(404);
+            }
+        }
+
+        return $this->renderCatalog(
+            $request,
+            (int) $category->id,
+            (int) ($subcategory->id ?? 0),
+            (int) ($type->id ?? 0)
+        );
     }
 
     public function catalog(Request $request)
@@ -228,21 +490,61 @@ class ProductsController extends Controller
             'type' => 'nullable|integer'
         ]);
 
-        $category = $request->input('category');
-        $subcategory = $request->input('subcategory') ?? 0;
-        $type = $request->input('type') ?? 0;
+        $categoryId = (int) $request->input('category');
+        $subcategoryId = (int) ($request->input('subcategory') ?? 0);
+        $typeId = (int) ($request->input('type') ?? 0);
 
+        $category = DB::table('product_categories')->where('id', $categoryId)->first();
+
+        if (!$category) {
+            abort(404);
+        }
+
+        $path = '/catalog/' . rawurlencode($category->slug ?: (string) $category->id);
+
+        if ($subcategoryId) {
+            $subcategory = DB::table('subcategories')->where('id', $subcategoryId)->first();
+            if ($subcategory) {
+                $path .= '/' . rawurlencode($subcategory->slug ?: (string) $subcategory->id);
+                if ($typeId) {
+                    $type = DB::table('product_types')->where('id', $typeId)->first();
+                    if ($type) {
+                        $path .= '/' . rawurlencode($type->slug ?: (string) $type->id);
+                    }
+                }
+            }
+        }
+
+        return redirect($path, 301);
+    }
+
+    private function renderCatalog(Request $request, int $category, int $subcategory = 0, int $type = 0)
+    {
         $categories_name = ProductCategoriesLM::getCategoriesName($category, $subcategory, $type);
-        $products = ProductsLM::getProductsTypeCatalog($category, $subcategory, $type);
-
+        $products = ProductsLM::getProductsTypeCatalog($category, $subcategory, $type, 0, 24);
+        $hasMore = count($products) > 23;
+        if ($hasMore) {
+            $products = array_slice($products, 0, 23);
+        }
+        $allCategories = ProductCategoriesLM::getAllCategoriesJoin();
+        $categoryTree = null;
+        foreach ($allCategories as $treeCategory) {
+            if ((int) ($treeCategory['id'] ?? 0) === $category) {
+                $categoryTree = $treeCategory;
+                break;
+            }
+        }
 
         return view('Catalog.catalog_page', [
             'products' => $products,
             'category' => $category,
             'subcategory' => $subcategory,
             'type' => $type,
-            'categories' => $categories_name,
-            'product_categories' => ProductCategoriesLM::getAllCategories()
+            'categories_breadcrumbs' => $categories_name,
+            'canonical_url' => url(end($categories_name)['url'] ?? '/catalog'),
+            'product_categories' => ProductCategoriesLM::getAllCategories(),
+            'categoryTree' => $categoryTree,
+            'hasMore' => $hasMore,
         ]);
     }
 
@@ -250,24 +552,33 @@ class ProductsController extends Controller
     {
         $request->validate([
             'category' => 'required|integer',
-            'subcategory' => 'required|integer',
-            'type' => 'required|integer',
-            'page' => 'required|integer'
+            'subcategory' => 'nullable|integer',
+            'type' => 'nullable|integer',
+            'page' => 'nullable|integer',
+            'offset' => 'nullable|integer|min:0',
+            'limit' => 'nullable|integer|min:1|max:48',
         ]);
 
-        $page = $request->input('page');
-        $category = $request->input('category');
-        $subcategory = $request->input('subcategory');
-        $type = $request->input('type');
+        $category = (int) $request->input('category');
+        $subcategory = (int) ($request->input('subcategory') ?? 0);
+        $type = (int) ($request->input('type') ?? 0);
+        if ($request->has('offset')) {
+            $limit = max(1, min(48, (int) $request->input('limit', 24)));
+            $offset = max(0, (int) $request->input('offset', 0));
+        } else {
+            $page = max(1, (int) $request->input('page', 1));
+            $limit = 8;
+            $offset = 7 + ($page - 1) * $limit;
+        }
 
-        $next_page_url = '/products/scroll?page=' . ($page + 1);
-        $offset = $page * 8;
-
-
-        $products = ProductsLM::getProductsTypeCatalog($category, $subcategory, $type, $offset);
+        $products = ProductsLM::getProductsTypeCatalog($category, $subcategory, $type, $offset, $limit + 1);
+        $hasMore = count($products) > $limit;
+        if ($hasMore) {
+            $products = array_slice($products, 0, $limit);
+        }
 
         if (!$products) {
-            return response()->json();
+            return response()->json(['html' => '', 'hasMore' => false]);
         }
 
         return response()->json([
@@ -276,7 +587,8 @@ class ProductsController extends Controller
                     'products' => $products
                 ]
             )->render(),
-            'nextPageUrl' => $next_page_url,
+            'hasMore' => $hasMore,
+            'nextPageUrl' => $hasMore ? '/catalog' : null,
         ]);
     }
 
@@ -287,23 +599,22 @@ class ProductsController extends Controller
             'page' => 'required|integer'
         ]);
 
-        $page = $request->input('page');
+        $page = (int) $request->input('page');
         $query = $request->input('query');
         $offset = $page * 5;
         $products = ProductsLM::getSearchProducts($query, $offset);
 
         $products_arr = [];
         foreach ($products as $product) {
+            $images = json_decode($product->image_urls ?? '[]', true);
             $products_arr[] = [
                 'name' => $product->name,
-                'url' => '/product/productOrderPage?product_id=' . $product->id,
+                'url' => product_path($product),
+                'image_url' => (is_array($images) && count($images) > 0) ? $images[0] : '/image/TestProductImg/product-test.png',
             ];
         }
 
-        //Log:
-        //info('Email:', [$query, $products_arr]);
-
-        if (!$products_arr){
+        if (!$products_arr) {
             return response()->json([
                 'error' => 'product_not_found'
             ]);
@@ -311,5 +622,4 @@ class ProductsController extends Controller
 
         return response()->json($products_arr);
     }
-
 }

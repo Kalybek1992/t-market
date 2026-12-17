@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Десктоп-макет — Вход, регистрация и восстановление пароля | T-MARKET UX</title>
+    <link rel="stylesheet" href="/ux-preview/desktop-base.css">
+    <style>
+        .ribbon-tabs {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+        }
+        .ribbon-tab {
+            height: 28px;
+            padding: 0 12px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.18s, color 0.18s;
+        }
+        .ribbon-tab:hover {
+            color: #fff;
+        }
+        .ribbon-tab.is-active {
+            background: #fff;
+            color: var(--ink);
+        }
+
+        .auth-shell {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 480px;
+            gap: 64px;
+            align-items: center;
+            min-height: 660px;
+            padding-top: 12px;
+            padding-bottom: 56px;
+        }
+        .auth-intro__logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 28px;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+        .auth-intro__logo span {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--green-50);
+            color: var(--green);
+            font-size: 24px;
+            font-weight: 800;
+        }
+        .auth-intro h1 {
+            max-width: 560px;
+            margin: 0;
+            font-size: clamp(36px, 4vw, 52px);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.045em;
+            text-wrap: balance;
+        }
+        .auth-intro p {
+            max-width: 50ch;
+            margin: 18px 0 0;
+            color: var(--muted);
+            font-size: 15.5px;
+            line-height: 1.6;
+        }
+        .auth-features {
+            display: grid;
+            gap: 12px;
+            margin: 28px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+        .auth-features li {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: var(--ink-soft);
+            font-size: 13.5px;
+            font-weight: 500;
+        }
+        .auth-features__icon {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+            color: var(--green-700);
+            box-shadow: 0 8px 18px -14px rgba(18, 58, 40, 0.35);
+        }
+        .auth-card {
+            padding: 32px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: #fff;
+            box-shadow: 0 26px 60px -40px rgba(18, 58, 40, 0.5);
+        }
+        .auth-card h2 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+        .auth-card__sub {
+            margin: 7px 0 22px;
+            color: var(--muted);
+            font-size: 13.5px;
+            line-height: 1.5;
+        }
+        .auth-fields {
+            display: grid;
+            gap: 14px;
+        }
+        .auth-fields--2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .auth-field {
+            position: relative;
+        }
+        .auth-field .field__control {
+            padding-left: 42px;
+            padding-right: 42px;
+            height: 48px;
+        }
+        .auth-field__icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            translate: 0 -50%;
+            color: var(--muted);
+            pointer-events: none;
+        }
+        .auth-field__toggle {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            translate: 0 -50%;
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+        }
+        .auth-field__toggle:hover {
+            background: var(--soft);
+            color: var(--ink);
+        }
+        .auth-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 2px;
+            font-size: 12.5px;
+        }
+        .auth-link {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--green-700);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+        .auth-submit {
+            width: 100%;
+            height: 50px;
+            margin-top: 6px;
+            border-radius: 14px;
+            font-size: 15px;
+        }
+        .auth-alt {
+            margin: 18px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
+        .auth-alt .auth-link {
+            font-size: 13px;
+        }
+        .auth-legal {
+            margin: 16px 0 0;
+            color: var(--muted);
+            font-size: 11.5px;
+            line-height: 1.5;
+            text-align: center;
+        }
+        .auth-legal a {
+            color: var(--muted);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .auth-legal a:hover {
+            color: var(--green-700);
+        }
+        .auth-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 11px 13px;
+            border: 1px solid #d9ebe1;
+            border-radius: 13px;
+            background: var(--green-50);
+            color: var(--ink-soft);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .auth-note svg {
+            flex-shrink: 0;
+            margin-top: 1px;
+            color: var(--green-700);
+        }
+        .recover-step[hidden] {
+            display: none;
+        }
+        .recover-progress {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .recover-progress span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .recover-progress i {
+            display: grid;
+            place-items: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--green);
+            color: #fff;
+            font-size: 11px;
+            font-style: normal;
+            font-weight: 700;
+        }
+        .recover-progress .is-next i {
+            background: #e6eee9;
+            color: var(--muted);
+        }
+        .recover-progress em {
+            flex: 1;
+            height: 1px;
+            background: var(--line);
+        }
+        .auth-scene[hidden] {
+            display: none;
+        }
+        @media (max-width: 1020px) {
+            .auth-shell {
+                grid-template-columns: 1fr;
+                gap: 28px;
+                min-height: 0;
+            }
+            .auth-intro h1 {
+                font-size: 36px;
+            }
+        }
+        @media (max-width: 560px) {
+            .auth-fields--2 {
+                grid-template-columns: 1fr;
+            }
+            .auth-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div data-tabs>
+    <div class="ux-ribbon">
+        <div class="container ux-ribbon__inner">
+            <a href="/ux-preview/">← Все макеты</a>
+            <span class="ux-ribbon__tag">Десктоп-макет</span>
+            <strong>Вход, регистрация и восстановление пароля</strong>
+            <div class="ribbon-tabs" role="tablist" aria-label="Экраны авторизации">
+                <button class="ribbon-tab is-active" type="button" role="tab" data-tab-btn="login">Вход</button>
+                <button class="ribbon-tab" type="button" role="tab" data-tab-btn="register">Регистрация</button>
+                <button class="ribbon-tab" type="button" role="tab" data-tab-btn="recover">Восстановление</button>
+            </div>
+        </div>
+    </div>
+    <div id="site-header"></div>
+
+    <main class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <a href="/">Главная</a><span class="breadcrumbs__sep">›</span>
+            <span class="breadcrumbs__current">Вход и регистрация</span>
+        </nav>
+
+        <!-- ВХОД -->
+        <section class="auth-shell auth-scene" data-tab-panel="login" role="tabpanel" aria-label="Вход в аккаунт">
+            <div class="auth-intro">
+                <div class="auth-intro__logo"><span>T</span> MARKET</div>
+                <h1>С возвращением в T-MARKET</h1>
+                <p>Войдите в аккаунт, чтобы оформлять заказы, следить за доставкой и сохранять избранные товары.</p>
+                <ul class="auth-features">
+                    <li><span class="auth-features__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span>Заказы и статусы доставки в одном месте</li>
+                    <li><span class="auth-features__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></span>Избранное и корзина сохраняются</li>
+                    <li><span class="auth-features__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></span>Доставка по всем областям Кыргызстана</li>
+                </ul>
+            </div>
+            <div class="auth-card">
+                <h2>Вход в аккаунт</h2>
+                <p class="auth-card__sub">Введите номер телефона и пароль от личного кабинета.</p>
+                <form class="auth-fields" novalidate>
+                    <label class="field">
+                        <span class="field__label">Номер телефона</span>
+                        <span class="auth-field">
+                            <span class="auth-field__icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2.2 2A16 16 0 0 1 3 6.2 2 2 0 0 1 5 4Z"/></svg></span>
+                            <input class="field__control" type="tel" value="+996 (700) 00-00-01" placeholder="+996 (700) 00-00-01" aria-label="Номер телефона">
+                        </span>
+                    </label>
+                    <label class="field">
+                        <span class="field__label">Пароль <span>минимум 6 символов</span></span>
+                        <span class="auth-field">
+                            <span class="auth-field__icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+                            <input class="field__control" type="password" placeholder="Введите пароль" aria-label="Пароль" data-password-input>
+                            <button class="auth-field__toggle" type="button" aria-label="Показать пароль" data-password-toggle>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </span>
+                    </label>
+                    <div class="auth-row">
+                        <span style="color: var(--muted);">Оплата при получении — без предоплаты</span>
+                        <button class="auth-link" type="button" data-switch-tab="recover">Забыли пароль?</button>
+                    </div>
+                    <button class="btn btn--primary auth-submit" type="button" data-mock-action="Демо-макет: вход выполнен">
+                        Войти
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </button>
+                </form>
+                <p class="auth-alt">Нет аккаунта? <button class="auth-link" type="button" data-switch-tab="register">Зарегистрироваться</button></p>
+            </div>
+        </section>
+
+        <!-- РЕГИСТРАЦИЯ -->
+        <section class="auth-shell auth-scene" data-tab-panel="register" role="tabpanel" aria-label="Регистрация" hidden>
+            <div class="auth-intro">
+                <div class="auth-intro__logo"><span>T</span> MARKET</div>
+                <h1>Создайте аккаунт T-MARKET</h1>
+                <p>Укажите имя, номер телефона и адрес доставки — после регистрации можно сразу оформлять заказы.</p>
+                <ul class="auth-features">
+                    <li><span class="auth-features__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span>Большой выбор товаров в каталоге</li>
+                    <li><span class="auth-features__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="12" cy="14.5" r="1.5"/></svg></span>Оплата при получении заказа</li>
+                    <li><span class="auth-features__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></span>Доставка по Кыргызстану 2–7 дней</li>
+                </ul>
+            </div>
+            <div class="auth-card">
+                <h2>Регистрация</h2>
+                <p class="auth-card__sub">Заполните данные покупателя. Область и район нужны для расчёта доставки.</p>
+                <form class="auth-fields" novalidate>
+                    <div class="auth-fields auth-fields--2">
+                        <label class="field">
+                            <span class="field__label">Имя</span>
+                            <span class="auth-field">
+                                <span class="auth-field__icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.2 3.1-5.2 7-5.2s7 2 7 5.2"/></svg></span>
+                                <input class="field__control" type="text" placeholder="Например, Азамат" aria-label="Имя">
+                            </span>
+                        </label>
+                        <label class="field">
+                            <span class="field__label">Номер телефона</span>
+                            <span class="auth-field">
+                                <span class="auth-field__icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2.2 2A16 16 0 0 1 3 6.2 2 2 0 0 1 5 4Z"/></svg></span>
+                                <input class="field__control" type="tel" placeholder="+996 (700) 00-00-01" aria-label="Номер телефона">
+                            </span>
+                        </label>
+                        <label class="field">
+                            <span class="field__label">Область</span>
+                            <span class="auth-field">
+                                <span class="auth-field__icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+                                <select class="field__control" aria-label="Область">
+                                    <option>Бишкек</option>
+                                    <option>Чуйская область</option>
+                                    <option>Ошская область</option>
+                                    <option>Иссык-Кульская область</option>
+                                </select>
+                            </span>
+                        </label>
+                        <label class="field">
+                            <span class="field__label">Район</span>
+                            <span class="auth-field">
+                                <span class="auth-field__icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+                                <select class="field__control" aria-label="Район">
+                                    <option>Ленинский район</option>
+                                    <option>Первомайский район</option>
+                                    <option>Свердловский район</option>
+                                </select>
+                            </span>
+                        </label>
+                    </div>
+                    <label class="field">
+                        <span class="field__label">Адрес доставки</span>
+                        <span class="auth-field">
+                            <span class="auth-field__icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5Z"/><path d="M9 21v-6h6v6"/></svg></span>
+                            <input class="field__control" type="text" placeholder="Улица, дом, квартира" aria-label="Адрес доставки">
+                        </span>
+                    </label>
+                    <div class="auth-fields auth-fields--2">
+                        <label class="field">
+                            <span class="field__label">Пароль <span>минимум 6 символов</span></span>
+                            <span class="auth-field">
+                                <span class="auth-field__icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+                                <input class="field__control" type="password" placeholder="Придумайте пароль" aria-label="Пароль" data-password-input>
+                                <button class="auth-field__toggle" type="button" aria-label="Показать пароль" data-password-toggle>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </span>
+                        </label>
+                        <label class="field">
+                            <span class="field__label">Повторите пароль</span>
+                            <span class="auth-field">
+                                <span class="auth-field__icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+                                <input class="field__control" type="password" placeholder="Ещё раз" aria-label="Повторите пароль" data-password-input>
+                                <button class="auth-field__toggle" type="button" aria-label="Показать пароль" data-password-toggle>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </span>
+                        </label>
+                    </div>
+                    <button class="btn btn--primary auth-submit" type="button" data-mock-action="Демо-макет: регистрация выполнена">
+                        Зарегистрироваться
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </button>
+                </form>
+                <p class="auth-alt">Уже есть аккаунт? <button class="auth-link" type="button" data-switch-tab="login">Войти</button></p>
+                <p class="auth-legal">Регистрируясь, вы принимаете <a href="/terms">условия использования</a> и <a href="/privacy">политику конфиденциальности</a>.</p>
+            </div>
+        </section>
+
+        <!-- ВОССТАНОВЛЕНИЕ ПАРОЛЯ -->
+        <section class="auth-shell auth-scene" data-tab-panel="recover" role="tabpanel" aria-label="Восстановление пароля" hidden>
+            <div class="auth-intro">
+                <div class="auth-intro__logo"><span>T</span> MARKET</div>
+                <h1>Восстановление доступа</h1>
+                <p>Если забыли пароль — восстановите доступ по номеру телефона. Код подтверждения придёт в Telegram.</p>
+                <ul class="auth-features">
+                    <li><span class="auth-features__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m21 4-3 15-6-4-3 3 .5-5L19 6 7 12.5 3 11l18-7Z"/></svg></span>Код приходит в Telegram — без звонков и ожидания</li>
+                    <li><span class="auth-features__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>Новый пароль задаёте сами</li>
+                    <li><span class="auth-features__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>Заказы и избранное остаются на месте</li>
+                </ul>
+            </div>
+            <div class="auth-card">
+                <h2>Восстановление пароля</h2>
+                <p class="auth-card__sub">Укажите телефон, к которому привязан аккаунт T-MARKET.</p>
+
+                <div class="recover-step" data-recover-step="1">
+                    <div class="recover-progress" aria-hidden="true">
+                        <span><i>1</i> Телефон</span><em></em><span class="is-next"><i>2</i> Новый пароль</span>
+                    </div>
+                    <form class="auth-fields" novalidate>
+                        <label class="field">
+                            <span class="field__label">Номер телефона</span>
+                            <span class="auth-field">
+                                <span class="auth-field__icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2.2 2A16 16 0 0 1 3 6.2 2 2 0 0 1 5 4Z"/></svg></span>
+                                <input class="field__control" type="tel" placeholder="+996 (700) 00-00-01" aria-label="Номер телефона">
+                            </span>
+                        </label>
+                        <div class="auth-note">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                            Если номер не привязан к аккаунту, напишите в поддержку — поможем восстановить доступ.
+                        </div>
+                        <button class="btn btn--primary auth-submit" type="button" data-recover-next>
+                            Получить код в Telegram
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </button>
+                    </form>
+                    <p class="auth-alt">Вспомнили пароль? <button class="auth-link" type="button" data-switch-tab="login">Войти</button></p>
+                </div>
+
+                <div class="recover-step" data-recover-step="2" hidden>
+                    <div class="recover-progress" aria-hidden="true">
+                        <span class="is-next"><i>1</i> Телефон</span><em></em><span><i>2</i> Новый пароль</span>
+                    </div>
+                    <form class="auth-fields" novalidate>
+                        <label class="field">
+                            <span class="field__label">Код из Telegram <span>4 цифры</span></span>
+                            <input class="field__control" type="text" inputmode="numeric" maxlength="4" placeholder="Например, 4821" aria-label="Код из Telegram" style="padding-left: 14px;">
+                        </label>
+                        <label class="field">
+                            <span class="field__label">Новый пароль <span>минимум 6 символов</span></span>
+                            <span class="auth-field">
+                                <span class="auth-field__icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+                                <input class="field__control" type="password" placeholder="Придумайте новый пароль" aria-label="Новый пароль" data-password-input>
+                                <button class="auth-field__toggle" type="button" aria-label="Показать пароль" data-password-toggle>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </span>
+                        </label>
+                        <label class="field">
+                            <span class="field__label">Повторите новый пароль</span>
+                            <span class="auth-field">
+                                <span class="auth-field__icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+                                <input class="field__control" type="password" placeholder="Ещё раз" aria-label="Повторите новый пароль" data-password-input>
+                                <button class="auth-field__toggle" type="button" aria-label="Показать пароль" data-password-toggle>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </span>
+                        </label>
+                        <button class="btn btn--primary auth-submit" type="button" data-mock-action="Демо-макет: пароль изменён, выполнен вход">
+                            Сохранить новый пароль
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </button>
+                    </form>
+                    <p class="auth-alt"><button class="auth-link" type="button" data-recover-back>← Изменить номер</button></p>
+                </div>
+                <p class="auth-alt" style="margin-top: 12px;"><button class="auth-link" type="button" data-switch-tab="login">Вернуться ко входу</button></p>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="site-footer"></div>
+<script src="/ux-preview/desktop-shell.js"></script>
+<script src="/ux-preview/desktop-base.js"></script>
+<script>
+(function () {
+    document.querySelectorAll('[data-password-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const input = btn.closest('.auth-field')?.querySelector('[data-password-input], input');
+            if (!input) return;
+            const next = input.type === 'password' ? 'text' : 'password';
+            input.type = next;
+            btn.setAttribute('aria-label', next === 'text' ? 'Скрыть пароль' : 'Показать пароль');
+        });
+    });
+
+    document.querySelectorAll('[data-switch-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const target = document.querySelector('[data-tab-btn="' + btn.dataset.switchTab + '"]');
+            target?.click();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+
+    const step1 = document.querySelector('[data-recover-step="1"]');
+    const step2 = document.querySelector('[data-recover-step="2"]');
+    document.querySelector('[data-recover-next]')?.addEventListener('click', () => {
+        if (step1) step1.hidden = true;
+        if (step2) step2.hidden = false;
+    });
+    document.querySelector('[data-recover-back]')?.addEventListener('click', () => {
+        if (step1) step1.hidden = false;
+        if (step2) step2.hidden = true;
+    });
+})();
+</script>
+</body>
+</html>

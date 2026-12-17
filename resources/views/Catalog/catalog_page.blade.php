@@ -1,40 +1,65 @@
 @extends('main')
+
+@section('title', ($categories_breadcrumbs ? end($categories_breadcrumbs)['name'] : 'Каталог') . ' — купить в Кыргызстане | T-MARKET')
+@section('meta_description', 'Купить ' . mb_strtolower($categories_breadcrumbs ? end($categories_breadcrumbs)['name'] : 'товары') . ' в интернет-магазине T-MARKET с доставкой по всем регионам Кыргызстана. Оплата при получении.')
+@section('canonical', $canonical_url ?? url()->current())
+
 @section('content')
     <div class="container py-3" id="col1" data-category="{{ $category }}" data-subcategory="{{ $subcategory }}"
          data-type="{{ $type }}">
-        @include('Search.search_form')
-        <!-- Каталог ссылок   -->
-        <nav class="breadcrumb">
-            <a href="/">Главная</a> /
-            @foreach($categories_breadcrumbs as $key => $cate)
-                @if(!$loop->last)
-                    <a href="/products/catalog?{{$cate["link"]}}">  {{$cate['name']}} {{$loop->last}}</a> /
-                @endif
-                @if ($loop->last)
-                    @php $span = $cate['name'] @endphp <!-- Последний элемент -->
-                @endif
-            @endforeach
-            <span>{{$span}}</span>
-        </nav>
+        @include('Partials.breadcrumbs', ['items' => $categories_breadcrumbs ?? []])
         <h2 class="similar-products-title mb-4">
-            <i class="bi bi-tags"></i> {{$span}}
+            <i class="bi bi-tags"></i> {{ $categories_breadcrumbs ? end($categories_breadcrumbs)['name'] : 'Каталог' }}
         </h2>
+        @php $span = $categories_breadcrumbs ? end($categories_breadcrumbs)['name'] : 'Каталог'; @endphp
 
-        <!-- Отображается продукты   -->
-        @if(!$products)
-            <div class="alert alert-info" role="alert">
-                <div>
-                    - Не удалось найти товаров в разделе «{{$span}}» попробуйте попозже
-                </div>
+        @if(!$products || count($products) === 0)
+            @php
+                $emptySectionLabel = 'этой категории';
+                $emptyLinks = [];
+                $emptyLinksTitle = '';
+                if ($subcategory && !$type) {
+                    $emptySectionLabel = 'этой подкатегории';
+                    foreach (($categoryTree['subcategories'] ?? []) as $treeSubcategory) {
+                        if ((int) ($treeSubcategory['id'] ?? 0) === (int) $subcategory) {
+                            $emptyLinks = $treeSubcategory['types'] ?? [];
+                            $emptyLinksTitle = 'Типы товаров в этой подкатегории';
+                            break;
+                        }
+                    }
+                } elseif ($type) {
+                    $emptySectionLabel = 'этом разделе';
+                } else {
+                    $emptyLinks = $categoryTree['subcategories'] ?? [];
+                    $emptyLinksTitle = 'Подкатегории этого раздела';
+                }
+            @endphp
+            <div class="empty-state text-center mx-auto" style="max-width: 720px;">
+                <div class="empty-state-icon"><i class="bi bi-box-seam"></i></div>
+                <h2 class="h4 fw-bold mb-2">Товаров пока нет</h2>
+                <p class="text-muted mb-4">В {{ $emptySectionLabel }} «{{ $span }}» пока нет товаров. Загляните в другие категории — каталог пополняется.</p>
+                <a href="{{ url('/catalog') }}" class="btn btn-brand">Вернуться в каталог</a>
+                @if(!empty($emptyLinks))
+                    <div class="empty-state-links">
+                        <div class="empty-state-links-title">{{ $emptyLinksTitle }}</div>
+                        <div class="empty-state-links-list">
+                            @foreach($emptyLinks as $emptyLink)
+                                <a class="empty-state-link" href="{{ url($emptyLink['url'] ?? '/catalog') }}">{{ $emptyLink['name'] ?? '' }}</a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            </div>
+        @else
+            @include('Products.products', ['products' => $products, 'productsTitle' => ''])
+            <div class="catalog-load-more-wrap" data-catalog-more-wrap @if(empty($hasMore)) hidden @endif>
+                <button type="button" class="catalog-load-more-btn" data-catalog-more>
+                    <span class="catalog-load-more-spinner" aria-hidden="true"></span>
+                    <span data-catalog-more-label>Показать ещё</span>
+                </button>
             </div>
         @endif
-        <!-- Если данные есть, то выводим их -->
-        @include('Products.products')
     </div>
-
-    <section id="product-list" class="container mt-2">
-        <!-- Здесь будут появляться продукты -->
-    </section>
     <head>
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <!-- другие мета-теги -->
@@ -85,66 +110,25 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const productList = document.querySelector('#product-list');
-            let currentPage = 1; // Текущая страница
-            let isLoading = false; // Флаг загрузки
-            let category;
-            let subcategory;
-            let type;
+            const root = document.getElementById('col1');
+            if (!root || typeof window.tmInitProductGridPager !== 'function') return;
 
-            document.querySelectorAll('#col1').forEach(function (element) {
-                category = element.dataset.category;
-                subcategory = element.dataset.subcategory;
-                type = element.dataset.type;
-            });
+            const category = root.dataset.category || '0';
+            const subcategory = root.dataset.subcategory || '0';
+            const type = root.dataset.type || '0';
 
-
-            const loadProducts = () => {
-                if (isLoading) return;
-                isLoading = true;
-                fetch('/products/scrollCatalog', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: JSON.stringify({
-                        page: currentPage,
-                        category: category, // Передаем product_id и номер страницы
-                        subcategory: subcategory,
-                        type: type
-                    })
+            window.tmInitProductGridPager({
+                endpoint: '/products/scrollCatalog',
+                wrapSelector: '[data-catalog-more-wrap]',
+                buttonSelector: '[data-catalog-more]',
+                labelSelector: '[data-catalog-more-label]',
+                payload: () => ({
+                    category: Number(category),
+                    subcategory: Number(subcategory),
+                    type: Number(type)
                 })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.html) {
-                            productList.insertAdjacentHTML('beforeend', data.html);
-                        }
-                        if (data.nextPageUrl) {
-                            currentPage++; // Увеличиваем номер страницы
-                        } else {
-                            window.removeEventListener('scroll', handleScroll);
-                        }
-                    })
-                    .catch(err => console.error('Ошибка загрузки продуктов:', err))
-                    .finally(() => {
-                        isLoading = false; // Сбрасываем флаг после завершения загрузки
-                    });
-            };
-
-            const handleScroll = () => {
-                const scrollPosition = window.scrollY + window.innerHeight;
-                const bottomPosition = document.body.offsetHeight - 100;
-
-                if (scrollPosition >= bottomPosition) {
-                    loadProducts();
-                }
-            };
-
-            window.addEventListener('scroll', handleScroll);
+            });
         });
-
     </script>
 
 @endsection

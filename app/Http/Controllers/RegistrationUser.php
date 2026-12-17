@@ -45,7 +45,11 @@ class RegistrationUser extends Controller
         $return_districts = [];
 
         foreach ($districts as $district) {
-            $return_districts[] = ['id' => $district->id, 'name' => $district->name];
+            $return_districts[] = [
+                'id' => $district->id,
+                'name' => $district->name,
+                'prise_delivery' => $district->prise_delivery ?? null,
+            ];
         }
 
         return response()->json($return_districts);
@@ -53,36 +57,62 @@ class RegistrationUser extends Controller
 
     public function registerUser(Request $request)
     {
+        $request->merge([
+            'name' => trim((string) $request->input('name', '')),
+        ]);
+
         $request->validate([
+            'name' => 'required|string|min:2|max:120',
             'region' => 'required|integer|min:1',
             'district' => 'required|integer|min:1',
             'address' => 'required|string|max:255',
-            //'email' => 'required|email|max:255',
+            'phone' => 'required|string|max:32',
             'password' => 'required|string|min:6|max:100',
+        ], [
+            'name.required' => 'Укажите имя.',
+            'name.min' => 'Имя должно содержать минимум 2 символа.',
+            'name.max' => 'Имя не должно превышать 120 символов.',
+            'region.required' => 'Выберите область.',
+            'region.min' => 'Выберите область.',
+            'district.required' => 'Выберите район.',
+            'district.min' => 'Выберите район.',
+            'address.required' => 'Укажите адрес доставки.',
+            'address.max' => 'Адрес не должен превышать 255 символов.',
+            'phone.required' => 'Введите номер телефона.',
+            'password.required' => 'Введите пароль.',
+            'password.min' => 'Пароль должен содержать минимум 6 символов.',
+            'password.max' => 'Пароль не должен превышать 100 символов.',
         ]);
 
+        $name = trim((string) $request->input('name'));
         $region_id = $request->input('region');
         $district_id = $request->input('district');
-        $address = $request->input('address');
-        //$email = $request->input('email');
-        $phone = $request->input('phone');
+        $address = trim((string) $request->input('address'));
+        $phone = BuyerUsersLM::normalizePhone($request->input('phone'));
         $password = $request->input('password');
         $token = bin2hex(random_bytes(16));
-        $phone = str_replace('+996', '', $phone  );
+
+        if (strlen($phone) < 9) {
+            return response()->json([
+                'message' => 'Введите корректный номер телефона.',
+                'errors' => ['phone' => ['Введите корректный номер телефона.']],
+            ], 422);
+        }
 
         $duplicate = BuyerUsersLM::getDuplicateUsers($phone);
         //Log:
         //info('Email:', [$duplicate]);
 
         if ($duplicate) {
-            if ($duplicate->phone == $phone) {
-                $error = 'Такой телефон уже зарегистрирован!';
-            }
-            return response()->json(['message' => $error, 'redirect_url' => '/registration']);
+            return response()->json([
+                'message' => 'Такой телефон уже зарегистрирован.',
+                'errors' => ['phone' => ['Такой телефон уже зарегистрирован.']],
+            ], 422);
         }
 
         BuyerUsersLM::setNuwUsers([
             //'email' => $email,
+            'name' => $name,
             'token' => $token,
             'password' => $password,
             'region_id' => $region_id,
@@ -92,15 +122,22 @@ class RegistrationUser extends Controller
             'created_at' => time(),
         ]);
 
+        try {
+            $newUserId = (int) \Illuminate\Support\Facades\DB::table('buyer_users')->where('phone', $phone)->value('id');
+            if ($newUserId > 0) {
+                \Database\Seeders\NotificationSeeder::createWelcomeForUser($newUserId, $name);
+            }
+        } catch (\Throwable $e) {
+            // Уведомления не должны мешать регистрации.
+        }
+
         $key = "kali150315";  // Это ключ шифрования
         $encrypted_data = openssl_encrypt($token, 'AES-128-ECB', $key);
 
-        setrawcookie('auth_token', $encrypted_data, time() + 60 * 60 * 24 * 90, '/');
-
         return response()->json([
-            'message' => 'Регистрация прошло успешно',
+            'message' => 'Регистрация прошла успешно.',
             'redirect_url' => '/'
-        ]);
+        ])->withCookie(cookie('auth_token', $encrypted_data, 60 * 24 * 90, '/'));
     }
 
 }

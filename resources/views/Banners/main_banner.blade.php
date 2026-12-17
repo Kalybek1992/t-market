@@ -1,230 +1,59 @@
-<div class="banners">
-    <img class="banner-img active" src="/image/banner/banner_hit_result1-1200x400.jpg">
-    <img class="banner-img" src="/image/banner/men.jpg">
-    <img class="banner-img" src="/image/banner/wumen.jpg">
+@php
+    $banners = config('banners.slides', []);
+    $autoplayMs = (int) config('banners.autoplay_ms', 6500);
+@endphp
 
-    <div class="banner-btn">
-        <button class="banner-back">
-            <img class="banner-img" src="/icon/back-btn.svg">
+@if(count($banners) > 0)
+    <section class="banners tm-banners"
+             data-tm-banner
+             data-autoplay-ms="{{ $autoplayMs }}"
+             aria-roledescription="carousel"
+             aria-label="Рекламные предложения TMarket"
+             tabindex="0">
+        <div class="tm-banner-track">
+            @foreach($banners as $index => $slide)
+                <article class="tm-slide tm-slide--{{ $slide['theme'] }} tm-slide--{{ $slide['id'] }} {{ $index === 0 ? 'is-active' : '' }}"
+                         data-tm-slide
+                         data-slide-index="{{ $index }}"
+                         aria-hidden="{{ $index === 0 ? 'false' : 'true' }}"
+                         aria-label="{{ $index + 1 }} из {{ count($banners) }}: {{ $slide['label'] }}">
+                    <div class="tm-slide__inner">
+                        <div class="tm-copy">
+                            @include('Banners.partials.copy', ['slide' => $slide])
+                        </div>
+
+                        @include($slide['view'], ['slide' => $slide])
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        <button type="button" class="tm-banner-arrow tm-banner-arrow--prev tm-glass-arrow" data-tm-banner-prev aria-label="Предыдущий баннер">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"/>
+            </svg>
+        </button>
+        <button type="button" class="tm-banner-arrow tm-banner-arrow--next tm-glass-arrow" data-tm-banner-next aria-label="Следующий баннер">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"/>
+            </svg>
         </button>
 
-        <button class="banner-forward">
-            <img class="banner-img" src="/icon/forward-btn.svg">
-        </button>
-    </div>
+        <div class="tm-banner-dots" role="tablist" aria-label="Слайды баннера">
+            @foreach($banners as $index => $slide)
+                <button type="button"
+                        class="tm-banner-dot {{ $index === 0 ? 'is-active' : '' }}"
+                        data-tm-banner-dot="{{ $index }}"
+                        role="tab"
+                        aria-selected="{{ $index === 0 ? 'true' : 'false' }}"
+                        aria-label="Баннер {{ $index + 1 }}: {{ $slide['label'] }}"></button>
+            @endforeach
+        </div>
+    </section>
 
-    <!-- Индикаторы -->
-    {{--    <div class="banner-indicators">--}}
-    {{--        <span class="indicator active"></span>--}}
-    {{--        <span class="indicator"></span>--}}
-    {{--        <span class="indicator"></span>--}}
-    {{--    </div>--}}
-</div>
+    @once
+        <link rel="stylesheet" href="{{ asset('css/tmarket-banners.css') }}?v=2">
+    @endonce
 
-
-<style>
-    .banner-img {
-        width: 100%;
-        height: 410px;
-        border-radius: 32px;
-        display: block;
-        object-fit: cover;
-    }
-
-    .banners {
-        position: relative;
-    }
-
-    .banner-btn {
-        position: absolute;
-        top: 50%;
-        left: 0;
-        right: 0;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        transform: translateY(-50%);
-        pointer-events: none;
-    }
-
-    .banner-btn button {
-        pointer-events: auto;
-        width: 100px;
-        height: 100px;
-        border: none;
-        background: transparent;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        position: relative;
-    }
-
-    .banner-btn .banner-back {
-        position: absolute;
-        left: -50px;
-        top: 50%;
-        transform: translateY(-50%);
-    }
-
-    .banner-btn .banner-forward {
-        position: absolute;
-        right: -50px;
-        top: 50%;
-        transform: translateY(-50%);
-    }
-
-    .banner-btn img {
-        width: 100%;
-        height: 100%;
-    }
-
-    .banners > .banner-img {
-        transition: opacity 0.6s ease;
-        opacity: 0;
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 410px;
-        border-radius: 32px;
-        object-fit: cover;
-    }
-
-    .banners > .banner-img.active {
-        opacity: 1;
-        position: relative;
-    }
-
-    /* Стили для индикаторов */
-    .banner-indicators {
-        position: absolute;
-        bottom: 15px;
-        left: 50%;
-        transform: translateX(-50%);
-        display: flex;
-        gap: 10px;
-        z-index: 10;
-    }
-
-    .banner-indicators .indicator {
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background: rgba(93, 93, 93, 1);
-        transition: all 0.3s ease;
-    }
-
-    .banner-indicators .indicator.active {
-        background: white;
-        transform: scale(1.3);
-    }
-
-    /* ======== АДАПТИВ ======== */
-    @media (max-width: 1024px) {
-        .banner-img,
-        .banners > .banner-img {
-            height: 220px;
-            border-radius: 20px;
-        }
-        .banner-btn {
-            display: none;
-        }
-        /* Уменьшаем кнопки и их отступы */
-        .banner-btn button {
-            width: 60px;
-            height: 60px;
-        }
-
-        .banner-btn .banner-back {
-            left: -30px;
-        }
-
-        .banner-btn .banner-forward {
-            right: -30px;
-        }
-    }
-
-    @media (max-width: 768px) {
-        .banner-img,
-        .banners > .banner-img {
-            height: 150px;
-            border-radius: 18px;
-        }
-        .banner-btn button {
-            width: 45px;
-            height: 45px;
-        }
-
-        .banner-btn .banner-back {
-            left: -15px;
-        }
-        .banners {
-            margin-top: -20px; /* или любое подходящее значение */
-        }
-    }
-
-    @media (max-width: 480px) {
-        .banner-img,
-        .banners > .banner-img {
-            height: 100px;
-            border-radius: 16px;
-        }
-
-        .banner-btn button {
-            width: 35px;
-            height: 35px;
-        }
-
-        .banner-btn .banner-back {
-            left: -20px;
-        }
-
-        .banner-btn .banner-forward {
-            right: -20px;
-        }
-
-        /* Если нужно уменьшить отступ сверху баннера */
-        .banners {
-            margin-top: -20px; /* или любое подходящее значение */
-        }
-
-    }
-
-</style>
-
-<script>
-    const banners = document.querySelectorAll('.banners > .banner-img');
-    const btnNext = document.querySelector('.banner-forward');
-    const btnPrev = document.querySelector('.banner-back');
-    let current = 0;
-
-    banners.forEach((banner, i) => {
-        banner.classList.remove('active');
-        if (i === current) banner.classList.add('active');
-    });
-
-    function showBanner(index) {
-        banners[current].classList.remove('active');
-        banners[index].classList.add('active');
-        current = index;
-    }
-
-    btnNext.addEventListener('click', () => {
-        let nextIndex = (current + 1) % banners.length;
-        showBanner(nextIndex);
-    });
-
-    btnPrev.addEventListener('click', () => {
-        let prevIndex = (current - 1 + banners.length) % banners.length;
-        showBanner(prevIndex);
-    });
-
-    const autoSwitchSeconds = 5;
-    const autoSwitchTime = autoSwitchSeconds * 1000;
-
-    setInterval(() => {
-        let nextIndex = (current + 1) % banners.length;
-        showBanner(nextIndex);
-    }, autoSwitchTime);
-</script>
+    <script src="{{ asset('js/tmarket-banners.js') }}?v=1" defer></script>
+@endif

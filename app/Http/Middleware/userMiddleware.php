@@ -17,7 +17,11 @@ class userMiddleware
     public function handle(Request $request, Closure $next): Response
     {
 
-        if (!BuyerUsers::$user){
+        if (!BuyerUsers::$user) {
+            if ($request->isMethod('GET')) {
+                return redirect('/login');
+            }
+
             return response()->json(['error' => 'not_found_user'], 404);
         }
 

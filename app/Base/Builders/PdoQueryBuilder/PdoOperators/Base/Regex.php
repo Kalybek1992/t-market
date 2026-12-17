@@ -105,52 +105,53 @@ class Regex
      */
     public static function updateQuery(array $conditions, string $table_name): string|null
     {
-        // This method processes the conditions array and creates an UPDATE query string.
-        $result = '';
-//        var_dump($conditions);//die;
+        $assignments = [];
+
         foreach ($conditions as $key => $value) {
-            $split = preg_split(
-                '/\s*<*>*=\s*/',
-                $value,
-                2,
-                PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY | PREG_SPLIT_OFFSET_CAPTURE
-            );
+            if (is_int($key)) {
+                $expression = trim((string) $value);
+                $equalsPosition = strpos($expression, '=');
 
-            if (is_numeric($key)) {
-                $replaced =  preg_replace(
-                    "/(?<!\\\\)'/",
-                    "\\'",
-                    $split[1][0]
-                );
+                if ($equalsPosition === false) {
+                    $assignments[] = $expression;
+                    continue;
+                }
 
-                $value = preg_replace(
-                    "#" . preg_quote($split[1][0], '#') . "#",
-                    str_contains($replaced, '`') || str_contains($replaced, 'RAND')
-                        ? $replaced
-                        : "'$replaced'",
-                    $value,
-                    1
-                );
+                $column = trim(substr($expression, 0, $equalsPosition));
+                $rawValue = trim(substr($expression, $equalsPosition + 1));
 
-                //Log:
-                //info('Email:', [$replaced]);
+                $isRawExpression = str_starts_with($rawValue, '(')
+                    || str_contains($rawValue, '`')
+                    || stripos($rawValue, 'RAND(') !== false;
 
-                $result .= ($result == '' ? $value : ', ' . $value);
+                $assignments[] = $column . ' = ' . ($isRawExpression
+                    ? $rawValue
+                    : self::quoteValue($rawValue));
             } else {
-                $key = preg_replace("#" . $split[1][0] . "#",
-                    preg_replace(
-                        "/(?<!\\\\)'/",
-                        "\\'",
-                        $split[1][0]
-                    ),
-                    $key,
-                    1);
-
-                $result .= ($result == '' ? $key : ', ' . $key);
+                $assignments[] = '`' . $key . '` = ' . self::quoteValue($value);
             }
         }
 
+        $result = implode(', ', $assignments);
+
         return preg_replace(['/{{table}}/', '/{{conditions}}/'], [$table_name, $result], self::$update_layout);
+    }
+
+    private static function quoteValue(mixed $value): string
+    {
+        if ($value === null) {
+            return 'NULL';
+        }
+
+        if (is_bool($value)) {
+            return $value ? '1' : '0';
+        }
+
+        if (is_int($value) || is_float($value)) {
+            return (string) $value;
+        }
+
+        return "'" . str_replace("'", "''", (string) $value) . "'";
     }
 
     /**
@@ -178,20 +179,23 @@ class Regex
         $insert_array = [];
 
         if ($conditions) {
-            if (isset($conditions[0])) {
+            $isBatch = array_is_list($conditions);
+
+            if ($isBatch) {
                 $keys_conditions = array_keys($conditions[0]);
 
                 foreach ($conditions as $condition) {
-                    foreach ($condition as $key => $value) {
-                        $condition[$key] = "'" . preg_replace(
-                                "/(?<!\\\\)'/",
-                                "\\'", $value) . "'";
-                    }
-                    $insert_array[] = "(" . implode(',', $condition) . ")";
+                    $insert_array[] = '(' . implode(',', array_map(
+                        static fn ($value) => self::quoteValue($value),
+                        $condition
+                    )) . ')';
                 }
             } else {
                 $keys_conditions = array_keys($conditions);
-                $insert_array[] = '(\'' . implode('\',\'', $conditions) . '\')';
+                $insert_array[] = '(' . implode(',', array_map(
+                    static fn ($value) => self::quoteValue($value),
+                    array_values($conditions)
+                )) . ')';
             }
         }
 

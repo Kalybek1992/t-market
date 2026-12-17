@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Десктоп-макет — Корзина | T-MARKET UX</title>
+    <link rel="stylesheet" href="/ux-preview/desktop-base.css">
+    <style>
+        .cart-surface {
+            width: calc(100% - 40px);
+            max-width: 1480px;
+            margin: 0 auto 48px;
+            padding: 32px 36px 38px;
+            border-radius: 28px;
+            background: linear-gradient(165deg, #eef7f2 0%, #f4faf7 55%, #edf6f1 100%);
+        }
+        .cart-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+        .cart-head__title {
+            margin: 0;
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -0.035em;
+        }
+        .cart-head__lead {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 14.5px;
+        }
+        .cart-head__actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .cart-clear {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 42px;
+            padding: 0 12px;
+            border: 0;
+            border-radius: 11px;
+            background: transparent;
+            color: #c04545;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cart-clear:hover {
+            background: rgba(192, 69, 69, 0.08);
+        }
+        .cart-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            gap: 22px;
+            align-items: start;
+        }
+        .cart-items {
+            overflow: hidden;
+            border: 1px solid rgba(214, 231, 222, 0.85);
+            border-radius: 22px;
+            background: #fff;
+            box-shadow: 0 18px 38px -30px rgba(18, 58, 40, 0.35);
+        }
+        .cart-items__head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--line-soft);
+        }
+        .cart-items__head h2 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+        }
+        .cart-items__head span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+        .cart-item {
+            display: grid;
+            grid-template-columns: 92px minmax(0, 1fr) auto;
+            gap: 16px;
+            align-items: center;
+            padding: 16px 20px;
+        }
+        .cart-item + .cart-item {
+            border-top: 1px solid var(--line-soft);
+        }
+        .cart-item__media {
+            width: 92px;
+            height: 92px;
+            overflow: hidden;
+            border: 1px solid var(--line-soft);
+            border-radius: 16px;
+            background: var(--soft);
+        }
+        .cart-item__media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .cart-item__body {
+            min-width: 0;
+        }
+        .cart-item__top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .cart-item__name {
+            margin: 0;
+            color: var(--ink);
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.35;
+            text-decoration: none;
+        }
+        .cart-item__name:hover {
+            color: var(--green-700);
+        }
+        .cart-item__rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            margin-left: 6px;
+            color: var(--amber);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .cart-item__chips {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .cart-tag {
+            display: inline-flex;
+            align-items: center;
+            height: 25px;
+            padding: 0 9px;
+            border-radius: 8px;
+            background: var(--soft);
+            color: var(--muted);
+            font-size: 11.5px;
+            line-height: 1;
+            white-space: nowrap;
+        }
+        .cart-tag b {
+            margin-left: 4px;
+            color: var(--ink-soft);
+            font-weight: 600;
+        }
+        .cart-item__more {
+            padding: 2px 0;
+            border: 0;
+            background: transparent;
+            color: var(--green-700);
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cart-item__more:hover {
+            text-decoration: underline;
+        }
+        .cart-item__controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .cart-qty {
+            display: inline-flex;
+            align-items: center;
+            height: 38px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: #fff;
+        }
+        .cart-qty button {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            font-size: 17px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .cart-qty button:hover {
+            background: var(--green-50);
+        }
+        .cart-qty output {
+            min-width: 26px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .cart-item__price {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .cart-item__price small {
+            display: block;
+            margin-top: 1px;
+            color: var(--muted);
+            font-size: 10.5px;
+            font-weight: 500;
+            text-align: right;
+        }
+        .cart-item__remove {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            padding: 0;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #fff;
+            color: #b05a5a;
+            cursor: pointer;
+            transition: background-color 0.18s, border-color 0.18s;
+        }
+        .cart-item__remove:hover {
+            border-color: #e7c1c1;
+            background: #fcf3f3;
+        }
+
+        .cart-summary {
+            position: sticky;
+            top: 106px;
+            padding: 22px;
+            border: 1px solid rgba(214, 231, 222, 0.95);
+            border-radius: 22px;
+            background: #fff;
+            box-shadow: 0 18px 38px -28px rgba(18, 58, 40, 0.4);
+        }
+        .cart-summary h2 {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .cart-summary__sub {
+            margin: 4px 0 16px;
+            color: var(--muted);
+            font-size: 12.5px;
+        }
+        .cart-delivery-box {
+            display: grid;
+            gap: 4px;
+            padding: 12px 14px;
+            border: 1px solid var(--line-soft);
+            border-radius: 14px;
+            background: var(--soft);
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+        .cart-delivery-box__row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .cart-delivery-box__label {
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .cart-delivery-box__value {
+            color: var(--ink);
+            font-weight: 600;
+            text-align: right;
+        }
+        .cart-delivery-box a {
+            color: var(--green-700);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .cart-delivery-box a:hover {
+            text-decoration: underline;
+        }
+        .cart-summary__list {
+            margin: 16px 0 0;
+        }
+        .cart-summary__row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 7px 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .cart-summary__row b {
+            color: var(--ink);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+        .cart-summary__row--total {
+            margin-top: 8px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+            color: var(--ink);
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .cart-summary__row--total b {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+        .cart-summary .btn--primary {
+            margin-top: 16px;
+            height: 50px;
+            border-radius: 14px;
+            font-size: 15px;
+        }
+        .cart-summary__note {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: 11.5px;
+            line-height: 1.5;
+        }
+        .cart-summary__note svg {
+            flex-shrink: 0;
+            margin-top: 1px;
+            color: var(--green-700);
+        }
+        .cart-perks {
+            display: grid;
+            gap: 10px;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line-soft);
+        }
+        .cart-perk {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--ink-soft);
+            font-size: 12px;
+        }
+        .cart-perk__icon {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+            border-radius: 9px;
+            background: var(--green-50);
+            color: var(--green-700);
+        }
+        .cart-perk b {
+            display: block;
+            color: var(--ink);
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .cart-perk small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+        }
+        @media (max-width: 1100px) {
+            .cart-grid {
+                grid-template-columns: 1fr;
+            }
+            .cart-summary {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="ux-ribbon">
+    <div class="container ux-ribbon__inner">
+        <a href="/ux-preview/">← Все макеты</a>
+        <span class="ux-ribbon__tag">Десктоп-макет</span>
+        <strong>Корзина</strong>
+        <span>Зелёная поверхность больше не прилипает к футеру — снизу добавлен белый отступ 48px. Карточки товаров компактнее: 2 характеристики + «ещё», в сводке видны адрес и телефон, кнопка «Оформить заказ» ведёт на подтверждение.</span>
+    </div>
+</div>
+<div id="site-header"></div>
+
+<main>
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Хлебные крошки">
+            <a href="/">Главная</a><span class="breadcrumbs__sep">›</span>
+            <span class="breadcrumbs__current">Корзина</span>
+        </nav>
+    </div>
+
+    <section class="cart-surface" aria-labelledby="cart-title">
+        <div class="cart-head">
+            <div>
+                <h1 class="cart-head__title" id="cart-title">Корзина</h1>
+                <p class="cart-head__lead">Проверьте товары и оформите заказ — оплата при получении, без предоплаты.</p>
+            </div>
+            <div class="cart-head__actions">
+                <a class="btn btn--ghost" href="/catalog">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+                    Продолжить покупки
+                </a>
+                <button class="cart-clear" type="button" data-mock-action="Демо-макет: открывается подтверждение очистки корзины">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/><path d="M10 11v5M14 11v5"/></svg>
+                    Очистить корзину
+                </button>
+            </div>
+        </div>
+
+        <div class="cart-grid">
+            <div class="cart-items">
+                <div class="cart-items__head">
+                    <h2>Товары в заказе</h2>
+                    <span>4 товара · 4 позиции</span>
+                </div>
+
+                <article class="cart-item">
+                    <a class="cart-item__media" href="#" data-mock-action="Демо-макет: карточка товара">
+                        <img src="/image/products/product-31.jpg" alt="Prime Кровать Classic 131">
+                    </a>
+                    <div class="cart-item__body">
+                        <div class="cart-item__top">
+                            <h3 style="margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35;">
+                                <a class="cart-item__name" href="#" data-mock-action="Демо-макет: карточка товара">Prime Кровать Classic 131</a>
+                                <span class="cart-item__rating">★ 4.4</span>
+                            </h3>
+                        </div>
+                        <div class="cart-item__chips">
+                            <span class="cart-tag">Бренд<b>Prime</b></span>
+                            <span class="cart-tag">Цвет<b>Серый</b></span>
+                            <button class="cart-item__more" type="button" data-mock-action="Демо-макет: раскрытие всех характеристик">Ещё 4 характеристики</button>
+                        </div>
+                        <div class="cart-item__controls">
+                            <div class="cart-qty" aria-label="Количество">
+                                <button type="button" aria-label="Уменьшить количество" data-mock-action="Демо-макет: количество уменьшено">−</button>
+                                <output>1</output>
+                                <button type="button" aria-label="Увеличить количество" data-mock-action="Демо-макет: количество увеличено">+</button>
+                            </div>
+                            <span class="cart-item__price">9 000 KGS<small>9 000 KGS за шт.</small></span>
+                        </div>
+                    </div>
+                    <button class="cart-item__remove" type="button" aria-label="Удалить Prime Кровать Classic 131 из корзины" data-mock-action="Демо-макет: товар удалён из корзины">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/><path d="M10 11v5M14 11v5"/></svg>
+                    </button>
+                </article>
+
+                <article class="cart-item">
+                    <a class="cart-item__media" href="#" data-mock-action="Демо-макет: карточка товара">
+                        <img src="/image/products/product-89.jpg" alt="Vega Стул Max 189">
+                    </a>
+                    <div class="cart-item__body">
+                        <div class="cart-item__top">
+                            <h3 style="margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35;">
+                                <a class="cart-item__name" href="#" data-mock-action="Демо-макет: карточка товара">Vega Стул Max 189</a>
+                                <span class="cart-item__rating">★ 5.0</span>
+                            </h3>
+                        </div>
+                        <div class="cart-item__chips">
+                            <span class="cart-tag">Бренд<b>Vega</b></span>
+                            <span class="cart-tag">Цвет<b>Зелёный</b></span>
+                            <button class="cart-item__more" type="button" data-mock-action="Демо-макет: раскрытие всех характеристик">Ещё 4 характеристики</button>
+                        </div>
+                        <div class="cart-item__controls">
+                            <div class="cart-qty" aria-label="Количество">
+                                <button type="button" aria-label="Уменьшить количество" data-mock-action="Демо-макет: количество уменьшено">−</button>
+                                <output>1</output>
+                                <button type="button" aria-label="Увеличить количество" data-mock-action="Демо-макет: количество увеличено">+</button>
+                            </div>
+                            <span class="cart-item__price">17 250 KGS<small>17 250 KGS за шт.</small></span>
+                        </div>
+                    </div>
+                    <button class="cart-item__remove" type="button" aria-label="Удалить Vega Стул Max 189 из корзины" data-mock-action="Демо-макет: товар удалён из корзины">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/><path d="M10 11v5M14 11v5"/></svg>
+                    </button>
+                </article>
+
+                <article class="cart-item">
+                    <a class="cart-item__media" href="#" data-mock-action="Демо-макет: карточка товара">
+                        <img src="/image/products/product-22.jpg" alt="Apex Мягкая игрушка Lite 122">
+                    </a>
+                    <div class="cart-item__body">
+                        <div class="cart-item__top">
+                            <h3 style="margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35;">
+                                <a class="cart-item__name" href="#" data-mock-action="Демо-макет: карточка товара">Apex Мягкая игрушка Lite 122</a>
+                                <span class="cart-item__rating">★ 4.5</span>
+                            </h3>
+                        </div>
+                        <div class="cart-item__chips">
+                            <span class="cart-tag">Бренд<b>Apex</b></span>
+                            <span class="cart-tag">Цвет<b>Чёрный</b></span>
+                            <button class="cart-item__more" type="button" data-mock-action="Демо-макет: раскрытие всех характеристик">Ещё 3 характеристики</button>
+                        </div>
+                        <div class="cart-item__controls">
+                            <div class="cart-qty" aria-label="Количество">
+                                <button type="button" aria-label="Уменьшить количество" data-mock-action="Демо-макет: количество уменьшено">−</button>
+                                <output>1</output>
+                                <button type="button" aria-label="Увеличить количество" data-mock-action="Демо-макет: количество увеличено">+</button>
+                            </div>
+                            <span class="cart-item__price">2 040 KGS<small>2 040 KGS за шт.</small></span>
+                        </div>
+                    </div>
+                    <button class="cart-item__remove" type="button" aria-label="Удалить Apex Мягкая игрушка Lite 122 из корзины" data-mock-action="Демо-макет: товар удалён из корзины">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/><path d="M10 11v5M14 11v5"/></svg>
+                    </button>
+                </article>
+
+                <article class="cart-item">
+                    <a class="cart-item__media" href="#" data-mock-action="Демо-макет: карточка товара">
+                        <img src="/image/products/product-99.jpg" alt="Sfera Кондиционер для белья Plus 199">
+                    </a>
+                    <div class="cart-item__body">
+                        <div class="cart-item__top">
+                            <h3 style="margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35;">
+                                <a class="cart-item__name" href="#" data-mock-action="Демо-макет: карточка товара">Sfera Кондиционер для белья Plus 199</a>
+                                <span class="cart-item__rating">★ 4.0</span>
+                            </h3>
+                        </div>
+                        <div class="cart-item__chips">
+                            <span class="cart-tag">Бренд<b>Sfera</b></span>
+                            <span class="cart-tag">Цвет<b>Чёрный</b></span>
+                            <button class="cart-item__more" type="button" data-mock-action="Демо-макет: раскрытие всех характеристик">Ещё 2 характеристики</button>
+                        </div>
+                        <div class="cart-item__controls">
+                            <div class="cart-qty" aria-label="Количество">
+                                <button type="button" aria-label="Уменьшить количество" data-mock-action="Демо-макет: количество уменьшено">−</button>
+                                <output>1</output>
+                                <button type="button" aria-label="Увеличить количество" data-mock-action="Демо-макет: количество увеличено">+</button>
+                            </div>
+                            <span class="cart-item__price">590 KGS<small>590 KGS за шт.</small></span>
+                        </div>
+                    </div>
+                    <button class="cart-item__remove" type="button" aria-label="Удалить Sfera Кондиционер для белья Plus 199 из корзины" data-mock-action="Демо-макет: товар удалён из корзины">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/><path d="M10 11v5M14 11v5"/></svg>
+                    </button>
+                </article>
+            </div>
+
+            <aside class="cart-summary" aria-label="Итог заказа">
+                <h2>Ваш заказ</h2>
+                <p class="cart-summary__sub">Остался один шаг до оформления</p>
+
+                <div class="cart-delivery-box">
+                    <div class="cart-delivery-box__row">
+                        <span class="cart-delivery-box__label">Получатель</span>
+                        <span class="cart-delivery-box__value">Азамат Осмонов<br>+996 (700) 00-00-01</span>
+                    </div>
+                    <div class="cart-delivery-box__row" style="margin-top: 6px;">
+                        <span class="cart-delivery-box__label">Адрес</span>
+                        <span class="cart-delivery-box__value">Ленинский район, г. Бишкек, ул. Чуй 100, кв. 12</span>
+                    </div>
+                    <a href="#" style="margin-top: 6px;" data-mock-action="Демо-макет: переход в профиль для изменения адреса">Изменить в профиле →</a>
+                </div>
+
+                <div class="cart-summary__list">
+                    <div class="cart-summary__row"><span>Товары <span style="color: var(--muted);">4 шт.</span></span><b>28 880 KGS</b></div>
+                    <div class="cart-summary__row"><span>Доставка <span style="color: var(--muted);">Ленинский район</span></span><b>300 KGS</b></div>
+                    <div class="cart-summary__row cart-summary__row--total"><span>К оплате</span><b>29 180 KGS</b></div>
+                </div>
+
+                <button class="btn btn--primary btn--wide" type="button" data-mock-action="Демо-макет: открывается шаг подтверждения заказа (состав, адрес, итог) — без мгновенного создания заказа">
+                    Оформить заказ
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+                <p class="cart-summary__note">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                    Оплата при получении. После подтверждения заказа менеджер позвонит и уточнит детали.
+                </p>
+
+                <div class="cart-perks">
+                    <div class="cart-perk">
+                        <span class="cart-perk__icon" aria-hidden="true">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="12" cy="14.5" r="1.5"/></svg>
+                        </span>
+                        <span><b>Без предоплаты</b><small>Оплата при получении</small></span>
+                    </div>
+                    <div class="cart-perk">
+                        <span class="cart-perk__icon" aria-hidden="true">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
+                        </span>
+                        <span><b>Доставка 2–7 рабочих дней</b><small>Тариф зависит от района</small></span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="/ux-preview/desktop-shell.js"></script>
+<script src="/ux-preview/desktop-base.js"></script>
+</body>
+</html>

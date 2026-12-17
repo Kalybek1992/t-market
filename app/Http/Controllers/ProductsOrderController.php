@@ -16,38 +16,27 @@ class ProductsOrderController extends Controller
 {
     public function productsOrder(Request $request)
     {
-        $quantity = $request->input('quantity');
-        $attributes = $request->input('attributes') ?? NULL;
-
-        if ($attributes) {
-            $attributes = json_decode($request->input('attributes', '{}'), true);
-        }
+        $quantity = max(1, (int) $request->input('quantity', 1));
+        $attributes = $request->input('attributes');
 
         $check_user = BuyerUsers::$user;
         $product = Products::$product;
 
-
         if ($attributes) {
-            $product_attributes = json_decode($product->attributes, true);
-            $attributes = json_decode($attributes, true);
+            $selected_attributes = is_string($attributes)
+                ? json_decode($attributes, true)
+                : $attributes;
+            $product_attributes = json_decode($product->attributes ?? '{}', true);
 
-            foreach ($product_attributes as $key => $value) {
-                if (isset($attributes[$key])) {
-                    if (is_array($attributes[$key])) {
-                        $attributes[$key] = [$value];
+            if (is_array($selected_attributes) && is_array($product_attributes)) {
+                foreach ($selected_attributes as $key => $value) {
+                    if (array_key_exists($key, $product_attributes)) {
+                        $product_attributes[$key] = $value;
                     }
                 }
+                $product->attributes = json_encode($product_attributes, JSON_UNESCAPED_UNICODE);
             }
-            foreach ($attributes as $key => $value) {
-                if (is_array($product_attributes[$key])) {
-                    $product_attributes[$key] = $value;
-                }
-
-            }
-
-            $product->attributes = json_encode($product_attributes, JSON_UNESCAPED_UNICODE);
         }
-
 
         return view('Order.order_buy_user', [
             'product' => $product,
@@ -59,8 +48,13 @@ class ProductsOrderController extends Controller
 
     public function confirmOrder(Request $request)
     {
-        $quantity = $request->input('quantity');
-        $attributes = $request->input('properties') ?? NULL;
+        $request->validate([
+            'product_id' => 'required|integer',
+            'quantity' => 'required|integer|min:1',
+        ]);
+
+        $quantity = (int) $request->input('quantity');
+        $attributes = $request->input('properties') ?? null;
 
         $check_user = BuyerUsers::$user;
         $product = Products::$product;
@@ -129,6 +123,7 @@ class ProductsOrderController extends Controller
 
         CartItemsOrdersLM::setProductCart($cart_items_insert);
         OrdersLM::setProductOrder($cart_orders_insert);
+        CartItemsLM::clearBasket($basket->id);
 
 
         OrderSendMassageLM::orderProductBasket(

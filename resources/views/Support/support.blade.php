@@ -1,209 +1,297 @@
 @extends('main')
+
+@section('title', 'Поддержка — T-MARKET Кыргызстан')
+@section('meta_description', 'Служба поддержки T-MARKET: задайте вопрос по заказу, доставке или товару. Обращения обрабатываются менеджером в Telegram.')
+@section('canonical', url('/support'))
+
 @section('content')
-    <h2 class="profile-title mt-5 mb-2 text"><i class="bi bi-chat-dots"></i> Поддержка</h2>
-
-    <div class="mb-3">
-        <label for="exampleFormControlInput1" class="form-label col-md-3 col-form-label fw-bold">Номер телефона</label>
-        @if($user_phone)
-            <input
-                type="tel"
-                class="form-control"
-                id="exampleFormControlInput1"
-                value="+996{{$user_phone}}"
-                disabled
-            >
-        @else
-            <input
-                type="tel"
-                class="form-control"
-                id="exampleFormControlInput1"
-                placeholder="+996(555)55-55-55"
-                required
-            >
-        @endif
-        <div class="invalid-feedback">
-            Пожалуйста, введите корректный номер телефона.
-        </div>
-    </div>
-
-    <div class="mb-3">
-        <label for="exampleFormControlTextarea1" class="form-label col-md-3 col-form-label fw-bold">Сообщение</label>
-        <textarea class="form-control" id="exampleFormControlTextarea1" rows="6" maxlength="250" required></textarea>
-        <div class="invalid-feedback">
-            Пожалуйста, введите сообщение (не более 250 символов).
-        </div>
-        <small id="charCount" class="text-muted">0 / 250</small>
-    </div>
-
-
-    <div class="d-flex justify-content-center align-items-center">
-        <button type="button" class="btn btn-outline-dark px-2 py-2" id="liveToastBtn">Отправить сообщение</button>
-    </div>
-
-    <div class="position-fixed bottom-0 end-0 p-3 toast-container" style="right: 0; z-index: 1050; width: auto;">
-        <div id="liveToast" class="toast hide" role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="toast-header">
-                <a href="/" class="logoSupport d-flex align-items-center flex-grow-1">
-                    <div class="circleSupport">T</div>
-                    <div class="marketSupport">MARKET</div>
-                </a>
-                <button type="button" class="btn-close text-white ms-auto" data-bs-dismiss="toast" aria-label="Закрыть"></button>
-            </div>
-            <div class="toast-body">
-                Сообщение отправлено. Ожидайте ответа по SMS на ваш номер.
-            </div>
-        </div>
-    </div>
-
-
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            let messageInput = document.getElementById("exampleFormControlTextarea1");
-            let charCount = document.getElementById("charCount");
-
-            messageInput.addEventListener("input", function () {
-                let length = messageInput.value.length;
-                charCount.textContent = `${length} / 250`;
-
-                if (length > 250) {
-                    messageInput.classList.add("is-invalid");
-                } else {
-                    messageInput.classList.remove("is-invalid");
-                }
-            });
-        });
-
-        document.getElementById("exampleFormControlTextarea1").addEventListener("click", function () {
-            this.setSelectionRange(0, 0);
-        });
-
-        function supportMessage(phone, message){
-            let toastLive = document.getElementById("liveToast");
-            let toast = new bootstrap.Toast(toastLive);
-
-            fetch('/support/supportMessage', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',  // Устанавливаем заголовок для JSON
-                },
-                body: JSON.stringify({
-                    phone: phone,
-                    message: message,
-                }),
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if(data.success){
-                        toast.show();
-                    }
-                })
-                .catch(error => console.error('Ошибка:', error));
-        }
-
-        document.addEventListener("DOMContentLoaded", function () {
-            let toastTrigger = document.getElementById("liveToastBtn");
-            let toastLive = document.getElementById("liveToast");
-            let phoneInput = document.getElementById("exampleFormControlInput1");
-            let messageInput = document.getElementById("exampleFormControlTextarea1");
-            let charCount = document.getElementById("charCount");
-
-            function formatPhone(value) {
-                let numbers = value.replace(/\D/g, '').substring(0, 12);
-                if (numbers.startsWith("996")) {
-                    numbers = numbers.slice(3);
-                }
-                let formatted = "+996";
-                if (numbers.length > 0) formatted += `(${numbers.substring(0, 3)}`;
-                if (numbers.length > 3) formatted += `) ${numbers.substring(3, 5)}`;
-                if (numbers.length > 5) formatted += `-${numbers.substring(5, 7)}`;
-                if (numbers.length > 7) formatted += `-${numbers.substring(7, 9)}`;
-
-                return formatted;
+    @php
+        $formatSupportPhone = static function ($phone) {
+            $digits = preg_replace('/\D+/', '', (string) $phone);
+            if (str_starts_with($digits, '996') && strlen($digits) >= 12) {
+                $digits = substr($digits, -9);
             }
-
-            phoneInput.addEventListener("input", function () {
-                let formatted = formatPhone(phoneInput.value);
-                phoneInput.value = formatted;
-            });
-
-            toastTrigger.addEventListener("click", function () {
-                let isValid = true;
-
-                if (phoneInput.value.length < 16) {
-                    phoneInput.classList.add("is-invalid");
-                    isValid = false;
-                } else {
-                    phoneInput.classList.remove("is-invalid");
-                }
-
-                if (messageInput.value.trim() === "") {
-                    messageInput.classList.add("is-invalid");
-                    isValid = false;
-                } else {
-                    messageInput.classList.remove("is-invalid");
-                }
-
-                if (isValid) {
-                    supportMessage(phoneInput.value, messageInput.value)
-                    charCount.textContent = "0 / 250";
-                    messageInput.value = '';
-                }
-            });
-        });
-    </script>
-
-    <style>
-        .btn-close {
-            filter: invert(1); /* Делаем иконку крестика белой */
-        }
-
-        /* Слово "MARKET" */
-        .marketSupport {
-            font-size: 15px; /* Устанавливаем размер шрифта */
-            color: white; /* Делаем текст белым */
-            font-family: 'Roboto', sans-serif; /* Применяем стильный шрифт */
-            font-weight: bold; /* Делаем текст жирным */
-        }
-
-        /* Круг с буквой "T" */
-        .circleSupport {
-            width: 25px; /* Устанавливаем ширину круга */
-            height: 25px; /* Устанавливаем высоту круга (равную ширине, чтобы был круг) */
-            border-radius: 50%; /* Делаем форму круга */
-            background-color: white; /* Устанавливаем белый фон */
-            color: #212529; /* Цвет буквы "T" черный */
-            display: flex; /* Делаем flex-контейнером для центрирования */
-            justify-content: center; /* Горизонтальное выравнивание буквы "T" */
-            align-items: center; /* Вертикальное выравнивание буквы "T" */
-            font-size: 15px; /* Размер буквы "T" */
-            font-weight: bold; /* Делаем букву "T" жирной */
-            line-height: 1; /* Убираем дополнительные отступы внутри текста */
-            margin-right: 5px; /* Добавляем небольшой отступ справа перед словом "MARKET" */
-        }
-
-        /* Логотип (ссылка) */
-        .logoSupport {
-            display: flex; /* Размещаем элементы в строку */
-            align-items: center; /* Выравниваем элементы по центру */
-            font-family: 'Roboto', sans-serif; /* Применяем стильный шрифт */
-            font-weight: bold; /* Делаем текст жирным */
-            text-decoration: none; /* Убираем подчеркивание ссылки */
-        }
-
-        .toast-header{
-            background-color: #212529; /* Устанавливаем белый фон */
-        }
-
-
-        @media (max-width: 1000px) { /* Для мобильных устройств */
-            .toast-container {
-                bottom: 50px !important; /* Поднимаем вверх */
+            if (str_starts_with($digits, '0') && strlen($digits) === 10) {
+                $digits = substr($digits, 1);
             }
-        }
+            $digits = substr($digits, 0, 9);
+            $out = '+996';
+            if (strlen($digits) > 0) $out .= ' (' . substr($digits, 0, 3);
+            if (strlen($digits) >= 3) $out .= ')';
+            if (strlen($digits) > 3) $out .= ' ' . substr($digits, 3, 2);
+            if (strlen($digits) > 5) $out .= '-' . substr($digits, 5, 2);
+            if (strlen($digits) > 7) $out .= '-' . substr($digits, 7, 2);
+            return $out;
+        };
 
-    </style>
+        $supportPhoneFormatted = $user_phone ? $formatSupportPhone($user_phone) : '';
+    @endphp
 
+    @include('Partials.breadcrumbs', ['items' => [['name' => 'Поддержка']]])
 
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261217b">
+
+    <div class="tm-redesign tm-page-support">
+        <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
+
+        <div class="tm-wrap" id="tm-main-content">
+            <header class="tm-page-head tm-reveal">
+                <div>
+                    <h1 class="tm-display">Поддержка покупателей</h1>
+                    <p class="tm-lead">Поможем с заказом, доставкой или товаром. Опишите ситуацию — менеджер получит обращение в Telegram и свяжется с вами.</p>
+                </div>
+                <div class="tm-page-head__actions">
+                    <span class="tm-support-status">
+                        <span class="tm-support-status__dot" aria-hidden="true"></span>
+                        Отвечаем в течение дня
+                    </span>
+                </div>
+            </header>
+
+            <div class="tm-support-layout">
+                <div class="tm-support-main">
+                    <article class="tm-bezel tm-bezel--soft tm-reveal">
+                        <div class="tm-bezel__inner tm-support-card">
+                            <div data-support-form-wrap>
+                                <div class="tm-panel-head">
+                                    <div>
+                                        <h2>Опишите вопрос</h2>
+                                        <p>Сообщение сразу поступит менеджеру поддержки T-MARKET.</p>
+                                    </div>
+                                    <span class="tm-tag">Обращение</span>
+                                </div>
+
+                                <form class="tm-support-form" id="supportForm" data-support-form novalidate>
+                                    <div class="tm-field" data-field="phone">
+                                        <div class="tm-support-label-row">
+                                            <label for="supportPhone">Номер телефона</label>
+                                            @if($user_phone)
+                                                <span class="tm-field-hint tm-support-profile-hint">
+                                                    @include('Partials.icon', ['name' => 'user', 'size' => 12])
+                                                    Из личного кабинета
+                                                </span>
+                                            @endif
+                                        </div>
+                                        <div class="tm-input-wrap">
+                                            <span class="tm-input-wrap__icon" aria-hidden="true">@include('Partials.icon', ['name' => 'phone', 'size' => 18])</span>
+                                            <input class="tm-input tm-input--icon"
+                                                   type="tel"
+                                                   id="supportPhone"
+                                                   name="phone"
+                                                   value="{{ $supportPhoneFormatted }}"
+                                                   placeholder="+996 (700) 00-00-01"
+                                                   autocomplete="tel"
+                                                   inputmode="tel"
+                                                   @if($user_phone) readonly @endif
+                                                   required>
+                                        </div>
+                                        <p class="tm-field-error" id="supportPhoneError" role="alert" hidden></p>
+                                    </div>
+
+                                    <div class="tm-support-topics-block">
+                                        <span class="tm-support-topics-label">Быстрая тема</span>
+                                        <div class="tm-support-topics" role="group" aria-label="Быстрая тема обращения">
+                                            <button type="button" class="tm-support-topic" data-support-topic="Здравствуйте! У меня вопрос по заказу: ">
+                                                @include('Partials.icon', ['name' => 'package', 'size' => 14])
+                                                Заказ
+                                            </button>
+                                            <button type="button" class="tm-support-topic" data-support-topic="Здравствуйте! Хочу уточнить по доставке: ">
+                                                @include('Partials.icon', ['name' => 'truck', 'size' => 14])
+                                                Доставка
+                                            </button>
+                                            <button type="button" class="tm-support-topic" data-support-topic="Здравствуйте! Подскажите, пожалуйста, по возврату или обмену товара: ">
+                                                @include('Partials.icon', ['name' => 'refresh', 'size' => 14])
+                                                Возврат
+                                            </button>
+                                            <button type="button" class="tm-support-topic" data-support-topic="Здравствуйте! У меня вопрос о товаре: ">
+                                                @include('Partials.icon', ['name' => 'tag', 'size' => 14])
+                                                Товар
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="tm-field" data-field="message">
+                                        <div class="tm-support-label-row">
+                                            <label for="supportMessage">Сообщение</label>
+                                            <span class="tm-field-hint">До 250 символов</span>
+                                        </div>
+                                        <textarea class="tm-support-textarea"
+                                                  id="supportMessage"
+                                                  name="message"
+                                                  rows="5"
+                                                  maxlength="250"
+                                                  placeholder="Например: заказ № 8 задерживается, подскажите, когда ожидать доставку…"
+                                                  required></textarea>
+                                        <div class="tm-support-counter-row">
+                                            <p class="tm-field-error" id="supportMessageError" role="alert" hidden></p>
+                                            <span class="tm-support-counter" id="charCount" data-support-counter>0 / 250</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="tm-note tm-note--error tm-support-form-error" data-support-form-error role="alert" hidden>
+                                        @include('Partials.icon', ['name' => 'alert-circle'])
+                                        <span data-support-form-error-text></span>
+                                    </div>
+
+                                    <div class="tm-support-actions">
+                                        <p class="tm-support-actions__note">
+                                            @include('Partials.icon', ['name' => 'clock', 'size' => 15])
+                                            Обычно отвечаем в течение дня в рабочее время.
+                                        </p>
+                                        <button type="submit" class="tm-btn tm-btn--primary tm-support-submit" id="supportSubmit">
+                                            <span class="tm-btn__spinner" aria-hidden="true"></span>
+                                            <span class="tm-btn__label" data-submit-label>Отправить сообщение</span>
+                                            <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'send', 'size' => 15])</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="tm-support-success" data-support-success hidden>
+                                <span class="tm-support-success__icon" aria-hidden="true">
+                                    @include('Partials.icon', ['name' => 'check-circle', 'size' => 28])
+                                </span>
+                                <span class="tm-tag">Обращение отправлено</span>
+                                <h3>Спасибо, сообщение у нас!</h3>
+                                <p>
+                                    Менеджер поддержки уже получил ваше обращение и свяжется с вами по номеру
+                                    <span class="tm-support-success__phone" data-support-success-phone>{{ $supportPhoneFormatted ?: '+996 …' }}</span>.
+                                    Обычно отвечаем в течение дня в рабочее время.
+                                </p>
+                                <div class="tm-support-success__actions">
+                                    <button type="button" class="tm-btn tm-btn--secondary" data-support-reset>
+                                        @include('Partials.icon', ['name' => 'edit', 'size' => 15])
+                                        Написать ещё
+                                    </button>
+                                    <a href="{{ url('/orders') }}" class="tm-btn tm-btn--ghost">
+                                        @include('Partials.icon', ['name' => 'package', 'size' => 15])
+                                        Мои заказы
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <aside class="tm-support-side" aria-label="Способы связи с поддержкой">
+                    <article class="tm-bezel tm-bezel--accent tm-reveal">
+                        <div class="tm-bezel__inner">
+                            <div class="tm-panel-head">
+                                <div>
+                                    <h2>Быстрее всего — в Telegram</h2>
+                                    <p>Ответим в рабочее время</p>
+                                </div>
+                                <span class="tm-tag">Онлайн</span>
+                            </div>
+                            <p class="tm-support-telegram-text">Напишите менеджеру T-MARKET напрямую: поможем с заказом, доставкой, оплатой и возвратом.</p>
+                            <a href="https://t.me/Kali6789" target="_blank" rel="noopener" class="tm-btn tm-btn--primary tm-btn--wide tm-support-telegram-btn">
+                                @include('Partials.icon', ['name' => 'send', 'size' => 17])
+                                Написать в Telegram
+                                <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'arrow-right', 'size' => 15])</span>
+                            </a>
+                            <div class="tm-support-direct-phone">
+                                <span class="tm-support-direct-phone__icon" aria-hidden="true">
+                                    @include('Partials.icon', ['name' => 'phone', 'size' => 19])
+                                </span>
+                                <span>
+                                    <small>Телефон поддержки</small>
+                                    <a href="tel:+996558558899">+996 (558) 558-899</a>
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="tm-bezel tm-reveal">
+                        <div class="tm-bezel__inner">
+                            <div class="tm-panel-head">
+                                <div>
+                                    <h2>Другие способы связи</h2>
+                                    <p>Почта и график работы</p>
+                                </div>
+                            </div>
+
+                            <nav class="tm-action-list tm-support-contact-list" aria-label="Контакты поддержки">
+                                <a href="tel:+996558558899" class="tm-action-row tm-support-contact-row">
+                                    <span class="tm-action-row__label">
+                                        <span class="tm-action-row__icon">@include('Partials.icon', ['name' => 'phone'])</span>
+                                        <span class="tm-support-contact-row__text">
+                                            <b>Телефон</b>
+                                            <small>+996 (558) 558-899</small>
+                                        </span>
+                                    </span>
+                                    <span class="tm-action-row__side">@include('Partials.icon', ['name' => 'chevron-right'])</span>
+                                </a>
+                                <a href="mailto:uzakbaevaanar60@gmail.com" class="tm-action-row tm-support-contact-row">
+                                    <span class="tm-action-row__label">
+                                        <span class="tm-action-row__icon">@include('Partials.icon', ['name' => 'mail'])</span>
+                                        <span class="tm-support-contact-row__text">
+                                            <b>Email</b>
+                                            <small>uzakbaevaanar60@gmail.com</small>
+                                        </span>
+                                    </span>
+                                    <span class="tm-action-row__side">@include('Partials.icon', ['name' => 'chevron-right'])</span>
+                                </a>
+                            </nav>
+
+                            <dl class="tm-info-list tm-support-hours">
+                                <div>
+                                    <dt>График работы</dt>
+                                    <dd>Пн–Сб, 09:00–20:00</dd>
+                                </div>
+                                <div>
+                                    <dt>Среднее время ответа</dt>
+                                    <dd><span class="tm-info-value--accent">В течение дня</span></dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </article>
+                </aside>
+            </div>
+
+            <article class="tm-bezel tm-bezel--soft tm-reveal tm-support-faq-card">
+                <div class="tm-bezel__inner">
+                    <div class="tm-panel-head">
+                        <div>
+                            <h2>Частые вопросы</h2>
+                            <p>Короткие ответы на то, что спрашивают чаще всего</p>
+                        </div>
+                    </div>
+
+                    <div class="tm-support-faq-grid">
+                        <details class="tm-support-faq">
+                            <summary>
+                                <span>Где посмотреть статус заказа?</span>
+                                @include('Partials.icon', ['name' => 'chevron-down'])
+                            </summary>
+                            <p>Откройте раздел <a href="{{ url('/orders') }}">«Мои заказы»</a> — там видны статус, состав заказа и сумма к оплате. Когда статус изменится, мы также пришлём уведомление.</p>
+                        </details>
+                        <details class="tm-support-faq">
+                            <summary>
+                                <span>Заказ задерживается. Что делать?</span>
+                                @include('Partials.icon', ['name' => 'chevron-down'])
+                            </summary>
+                            <p>Проверьте <a href="{{ url('/notifications') }}">уведомления</a> — там может быть указана причина задержки. Если объяснения нет, напишите нам в Telegram или через форму на этой странице.</p>
+                        </details>
+                        <details class="tm-support-faq">
+                            <summary>
+                                <span>Можно ли изменить адрес или телефон?</span>
+                                @include('Partials.icon', ['name' => 'chevron-down'])
+                            </summary>
+                            <p>Контактные данные и адрес можно обновить в <a href="{{ url('/profile') }}">личном кабинете</a>. Если заказ уже собран, напишите менеджеру — постараемся внести изменения до передачи курьеру.</p>
+                        </details>
+                        <details class="tm-support-faq">
+                            <summary>
+                                <span>Что делать, если товар не подошёл?</span>
+                                @include('Partials.icon', ['name' => 'chevron-down'])
+                            </summary>
+                            <p>Опишите ситуацию в обращении и укажите номер заказа — менеджер подскажет порядок возврата или обмена с учётом состояния товара и условий продавца.</p>
+                        </details>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <script src="{{ asset('js/tmarket-redesign.js') }}" defer></script>
+    <script src="{{ asset('js/tmarket-support.js') }}" defer></script>
 @endsection

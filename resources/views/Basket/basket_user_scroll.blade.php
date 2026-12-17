@@ -20,7 +20,7 @@
 
                     <!-- Описание товара -->
                     <div class="flex-grow-1">
-                        <a href="/product/productOrderPage?product_id={{$product->id}}"
+                        <a href="{{ product_path($product) }}"
                            style="text-decoration: none;">
                             <h5 class="fw-bold text-dark mb-1">{{ $product->name }}</h5>
                             <div class="rating text-warning">

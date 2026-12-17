@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Шаблон C — Карточки и горизонтальные рекомендации · Карточка товара (мобильный)</title>
+    <link rel="stylesheet" href="/ux-preview/mobile-product-base.css">
+    <style>
+        .mp-search { width: 100%; cursor: pointer; text-align: left; }
+        #about, #specs, #reviews, #delivery { scroll-margin-top: calc(var(--mp-header-h, 106px) + 58px); }
+        .mp-hero { position: relative; margin-top: 0; padding: 0 0 30px; background: linear-gradient(180deg, #ffffff 0%, #f5f8f6 100%); border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; }
+        .mp-hero .mp-gallery { margin: 0; padding: 12px 16px 0; }
+        .mp-hero .mp-gallery__main { border-radius: 24px; }
+        .mp-hero .mp-gallery__thumbs { padding: 0 2px 2px; }
+        .mp-info-card { position: relative; z-index: 2; margin: -18px 12px 0; padding: 16px; border: 1px solid var(--line); border-radius: 24px; background: #fff; box-shadow: 0 22px 44px -26px rgba(18, 58, 40, 0.38); }
+        .mp-chips-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+        .mp-chips-scroll::-webkit-scrollbar { display: none; }
+        .mp-fact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .mp-fact { padding: 11px 12px; border: 1px solid var(--line-soft); border-radius: 14px; background: #f8fbf9; }
+        .mp-fact span { display: block; color: var(--muted); font-size: 11px; line-height: 1.3; }
+        .mp-fact b { display: block; margin-top: 3px; font-size: 13px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+        .mp-desc { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+        .mp-review-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+        .mp-rating-big { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--green-50); }
+        .mp-rating-big .mp-score { font-size: 30px; }
+        .mp-review-scroller { display: flex; gap: 10px; margin: 12px -16px 0; padding: 2px 16px 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+        .mp-review-scroller::-webkit-scrollbar { display: none; }
+        .mp-review-card { flex: 0 0 86%; display: flex; flex-direction: column; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 10px 24px -22px rgba(18, 58, 40, 0.4); scroll-snap-align: start; }
+        .mp-review-card .mp-review { padding-top: 0; }
+        .mp-review-card .mp-review + .mp-review { margin-top: 0; border-top: 0; }
+        .mp-scroll-hint { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--muted); font-size: 11px; }
+        .mp-scroll-hint svg { color: var(--green-700); }
+        .mp-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 16px 0; }
+        .mp-bento .mp-section { margin: 0; padding: 14px; }
+        .mp-bento .mp-section--wide { grid-column: 1 / -1; }
+        .mp-bento__title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+        .mp-bento__icon { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 9px; background: var(--green-50); color: var(--green-700); }
+        .mp-bento p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+        .mp-bento p b { display: block; margin-bottom: 2px; color: var(--ink); font-size: 12.5px; font-weight: 600; }
+        .mp-shop-card { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--green-50); text-decoration: none; }
+        .mp-shop-card__logo { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #fff; color: var(--green-700); }
+        .mp-shop-card__name { display: block; font-size: 13.5px; font-weight: 700; }
+        .mp-shop-card__meta { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+        .mp-shop-card__arrow { margin-left: auto; color: var(--green-700); }
+        .mp-similar--rail { margin-top: 20px; }
+        .mp-similar__rail { display: flex; gap: 10px; padding: 2px 16px 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+        .mp-similar__rail::-webkit-scrollbar { display: none; }
+        .mp-similar__rail .mp-pcard { flex: 0 0 46%; scroll-snap-align: start; }
+        .mp-similar__all { display: inline-flex; align-items: center; gap: 4px; color: var(--green-700); font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    </style>
+</head>
+<body>
+<div class="mp-app">
+    <header class="mp-header">
+        <div class="mp-header__row">
+            <a class="mp-logo" href="/" aria-label="T-MARKET — на главную"><b>T</b> MARKET</a>
+            <div class="mp-header__actions">
+                <button class="mp-iconbtn" type="button" aria-label="Уведомления, 3 непрочитанных" data-mock-action="Демо-шаблон: уведомления">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+                    <span class="mp-badge">3</span>
+                </button>
+                <span class="mp-lang">RU</span>
+            </div>
+        </div>
+        <button class="mp-search" type="button" data-mock-action="Демо-шаблон: поиск по товарам">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            <span>Поиск по товарам</span>
+        </button>
+    </header>
+
+    <div class="mp-hero">
+        <div class="mp-gallery" data-gallery>
+            <div class="mp-gallery__main">
+                <span class="mp-gallery__counter" data-gallery-counter>1 / 2</span>
+                <img src="/image/products/product-1.jpg" alt="Nova Смартфон Classic 101 — вид спереди" data-gallery-main>
+                <button class="mp-gallery__heart" type="button" data-toggle-heart aria-label="Добавить в избранное" aria-pressed="false">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                </button>
+                <button class="mp-gallery__zoom" type="button" aria-label="Открыть фото товара" data-mock-action="Демо-шаблон: открытие фото">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M21 15v6h-6M3 15v6h6"/></svg>
+                </button>
+            </div>
+            <div class="mp-gallery__thumbs" aria-label="Фотографии товара">
+                <button class="mp-gallery__thumb is-active" type="button" data-gallery-thumb data-src="/image/products/product-1.jpg" aria-label="Фото 1">
+                    <img src="/image/products/product-1.jpg" alt="">
+                </button>
+                <button class="mp-gallery__thumb" type="button" data-gallery-thumb data-src="/image/products/product-61.jpg" aria-label="Фото 2">
+                    <img src="/image/products/product-61.jpg" alt="">
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <section class="mp-info-card" aria-labelledby="product-title">
+        <h1 class="mp-title" id="product-title">Nova Смартфон Classic 101</h1>
+        <div class="mp-meta-row">
+            <a class="mp-rating-link" href="#reviews">
+                <svg class="mp-star" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                4.2 <span style="color: var(--muted); font-weight: 500;">· 3 отзыва</span>
+            </a>
+            <span>Артикул: 1</span>
+            <button class="mp-linkbtn" type="button" data-mock-action="Демо-шаблон: ссылка скопирована">Поделиться</button>
+        </div>
+
+        <div class="mp-price-row">
+            <div>
+                <div class="mp-price">18 000 KGS</div>
+                <div class="mp-price-note">Оплата при получении · доставка 300 сом</div>
+            </div>
+            <span class="mp-stock"><i class="mp-dot"></i>В наличии: 12 шт.</span>
+        </div>
+
+        <div class="mp-option-group" data-option-root>
+            <div class="mp-option-label">Память <span>Выбрано: <b data-option-value>64 ГБ</b></span></div>
+            <div class="mp-chips" data-chip-group role="group" aria-label="Память">
+                <button class="mp-chip is-active" type="button" aria-pressed="true">64 ГБ</button>
+                <button class="mp-chip" type="button" aria-pressed="false">128 ГБ</button>
+                <button class="mp-chip" type="button" aria-pressed="false">256 ГБ</button>
+            </div>
+        </div>
+
+        <div class="mp-buy-row">
+            <div class="mp-qty" data-qty role="group" aria-label="Количество">
+                <button type="button" data-qty-step="-1" aria-label="Уменьшить количество">−</button>
+                <output aria-live="polite">1</output>
+                <button type="button" data-qty-step="1" aria-label="Увеличить количество">+</button>
+            </div>
+            <button class="mp-btn-secondary" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-шаблон: товар добавлен в корзину">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+            </button>
+            <button class="mp-btn-primary" type="button" data-mock-action="Демо-шаблон: переход к оформлению">Купить</button>
+        </div>
+
+        <div class="mp-seller-line">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M9 20v-6h6v6"/></svg>
+            Продавец: <a href="#delivery">T-MARKET Официальный</a>
+        </div>
+    </section>
+
+    <nav class="mp-anchor-nav" aria-label="Разделы товара">
+        <a href="#about" class="is-active">Описание</a>
+        <a href="#specs">Характеристики</a>
+        <a href="#reviews">Отзывы <small>3</small></a>
+        <a href="#delivery">Доставка</a>
+    </nav>
+
+    <section class="mp-section" id="about" aria-labelledby="about-title">
+        <div class="mp-section__head">
+            <h2 class="mp-section__title" id="about-title">
+                <span class="mp-section__icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l3 3v13H6zM15 4v3h3"/><path d="M9 11h6M9 14h6M9 17h4"/></svg>
+                </span>
+                Описание
+            </h2>
+        </div>
+        <p class="mp-desc">Nova Смартфон из категории «Электроника» сочетает современный дизайн, качественные материалы и надёжность в ежедневном использовании. Товар проходит проверку качества и подходит для дома, работы и отдыха. Модель Classic 101.</p>
+    </section>
+
+    <section class="mp-section" id="specs" aria-labelledby="specs-title">
+        <div class="mp-section__head">
+            <h2 class="mp-section__title" id="specs-title">
+                <span class="mp-section__icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="#eef7f2"/><circle cx="15" cy="12" r="2" fill="#eef7f2"/><circle cx="10" cy="17" r="2" fill="#eef7f2"/></svg>
+                </span>
+                Характеристики
+            </h2>
+        </div>
+        <div class="mp-fact-grid">
+            <div class="mp-fact"><span>Бренд</span><b>Nova</b></div>
+            <div class="mp-fact"><span>Цвет</span><b>Чёрный</b></div>
+            <div class="mp-fact"><span>Память</span><b>64 / 128 / 256 ГБ</b></div>
+            <div class="mp-fact"><span>Гарантия</span><b>12 месяцев</b></div>
+            <div class="mp-fact"><span>Страна производства</span><b>Кыргызстан</b></div>
+            <div class="mp-fact"><span>Цвет корпуса</span><b>Чёрный</b></div>
+        </div>
+    </section>
+
+    <section class="mp-section" id="reviews" aria-labelledby="reviews-title">
+        <div class="mp-review-head">
+            <h2 class="mp-section__title" id="reviews-title">
+                <span class="mp-section__icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.6A8 8 0 1 1 21 12Z"/></svg>
+                </span>
+                Отзывы
+            </h2>
+            <span class="mp-rating-link" style="font-size: 12px;">3 отзыва</span>
+        </div>
+
+        <div class="mp-rating-big">
+            <div class="mp-review-summary__score">
+                <div class="mp-score">4.2<small> / 5</small></div>
+                <span class="mp-stars" aria-label="Оценка 4.2 из 5">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                </span>
+            </div>
+            <div class="mp-bars" aria-hidden="true">
+                <div class="mp-bar-row"><span>5 звёзд</span><span class="mp-bar"><i style="width: 48%"></i></span></div>
+                <div class="mp-bar-row"><span>4 звезды</span><span class="mp-bar"><i style="width: 34%"></i></span></div>
+                <div class="mp-bar-row"><span>3 звезды</span><span class="mp-bar"><i style="width: 12%"></i></span></div>
+                <div class="mp-bar-row"><span>2 звезды</span><span class="mp-bar"><i style="width: 4%"></i></span></div>
+                <div class="mp-bar-row"><span>1 звезда</span><span class="mp-bar"><i style="width: 2%"></i></span></div>
+            </div>
+        </div>
+
+        <div class="mp-review-scroller" aria-label="Отзывы покупателей">
+            <article class="mp-review-card">
+                <div class="mp-review">
+                    <div class="mp-review__head">
+                        <span class="mp-avatar" aria-hidden="true">Г</span>
+                        <span class="mp-review__author">Гульнара С.</span>
+                        <span class="mp-stars" aria-label="5 из 5">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                        </span>
+                        <span class="mp-review__date">15.12.2026</span>
+                    </div>
+                    <p class="mp-review__text">Хорошее соотношение цены и качества. Продавец отвечал быстро, спасибо за помощь.</p>
+                    <div class="mp-review__photos">
+                        <img src="/image/products/product-1.jpg" alt="Фото покупателя: смартфон Nova">
+                        <img src="/image/products/product-61.jpg" alt="Фото покупателя: смартфон Nova в руке">
+                    </div>
+                    <div class="mp-review__actions">
+                        <button class="mp-react" type="button" data-react data-base-count="25" aria-pressed="false" aria-label="Нравится">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3Zm0 0 4-7a2 2 0 0 1 3 1.8V9h4.4a2 2 0 0 1 2 2.4l-1.4 6.6a2 2 0 0 1-2 1.6H7"/></svg>
+                            <span data-react-count>25</span>
+                        </button>
+                        <button class="mp-linkbtn" type="button" data-comments-toggle aria-expanded="false" aria-controls="comments-c1">Комментарии · 2</button>
+                    </div>
+                    <div class="mp-comments" id="comments-c1">
+                        <div class="mp-comment"><b>Бакыт Ж.</b> · 14.12.2026<br>Хороший выбор, тоже доволен покупкой.</div>
+                        <div class="mp-comment"><b>Тимур М.</b> · 14.12.2026<br>У меня был похожий опыт — заказывал здесь, всё прошло отлично.</div>
+                    </div>
+                </div>
+            </article>
+            <article class="mp-review-card">
+                <div class="mp-review">
+                    <div class="mp-review__head">
+                        <span class="mp-avatar" aria-hidden="true">Т</span>
+                        <span class="mp-review__author">Тимур Б.</span>
+                        <span class="mp-stars" aria-label="5 из 5">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                        </span>
+                        <span class="mp-review__date">10.12.2026</span>
+                    </div>
+                    <p class="mp-review__text">Все характеристики совпадают с карточкой товара. Оплатил при получении — удобно.</p>
+                    <div class="mp-review__actions">
+                        <button class="mp-react" type="button" data-react data-base-count="36" aria-pressed="false" aria-label="Нравится">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3Zm0 0 4-7a2 2 0 0 1 3 1.8V9h4.4a2 2 0 0 1 2 2.4l-1.4 6.6a2 2 0 0 1-2 1.6H7"/></svg>
+                            <span data-react-count>36</span>
+                        </button>
+                        <button class="mp-linkbtn" type="button" data-mock-action="Демо-шаблон: комментарии к отзыву">Комментарии · 3</button>
+                    </div>
+                </div>
+            </article>
+            <article class="mp-review-card">
+                <div class="mp-review">
+                    <div class="mp-review__head">
+                        <span class="mp-avatar" aria-hidden="true">А</span>
+                        <span class="mp-review__author">Алина К.</span>
+                        <span class="mp-stars" aria-label="4 из 5">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                        </span>
+                        <span class="mp-review__date">08.12.2026</span>
+                    </div>
+                    <p class="mp-review__text">Внешний вид и качество порадовали, буду заказывать здесь ещё.</p>
+                    <div class="mp-review__actions">
+                        <button class="mp-react" type="button" data-react data-base-count="47" aria-pressed="false" aria-label="Нравится">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3Zm0 0 4-7a2 2 0 0 1 3 1.8V9h4.4a2 2 0 0 1 2 2.4l-1.4 6.6a2 2 0 0 1-2 1.6H7"/></svg>
+                            <span data-react-count>47</span>
+                        </button>
+                        <button class="mp-linkbtn" type="button" data-mock-action="Демо-шаблон: комментарии к отзыву">Комментарии · 4</button>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="mp-scroll-hint" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            Листайте вправо, чтобы прочитать все отзывы
+        </div>
+    </section>
+
+    <div class="mp-bento" id="delivery">
+        <section class="mp-section">
+            <h2 class="mp-bento__title">
+                <span class="mp-bento__icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
+                </span>
+                Доставка
+            </h2>
+            <p><b>2–7 рабочих дней</b>Курьер по Кыргызстану, 300 сом по вашему району.</p>
+        </section>
+        <section class="mp-section">
+            <h2 class="mp-bento__title">
+                <span class="mp-bento__icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                </span>
+                Оплата
+            </h2>
+            <p><b>При получении</b>Без предоплаты. Менеджер позвонит и уточнит детали.</p>
+        </section>
+        <section class="mp-section mp-section--wide">
+            <a class="mp-shop-card" href="#" data-mock-action="Демо-шаблон: переход в магазин продавца">
+                <span class="mp-shop-card__logo" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M9 20v-6h6v6"/></svg>
+                </span>
+                <span>
+                    <span class="mp-shop-card__name">T-MARKET Официальный</span>
+                    <span class="mp-shop-card__meta">Официальный магазин · 47 товаров</span>
+                </span>
+                <svg class="mp-shop-card__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </a>
+        </section>
+    </div>
+
+    <section class="mp-similar mp-similar--rail" aria-labelledby="similar-title">
+        <div class="mp-similar__head">
+            <h2 class="mp-similar__title" id="similar-title">Похожие товары</h2>
+            <a class="mp-similar__all" href="#" data-mock-action="Демо-шаблон: все похожие товары">Все <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+        </div>
+        <div class="mp-similar__rail" aria-label="Похожие товары, горизонтальная лента">
+            <article class="mp-pcard">
+                <div class="mp-pcard__media">
+                    <img src="/image/products/product-3.jpg" alt="Favorit Смартфон Lite 202" loading="lazy">
+                    <button class="mp-pcard__fav" type="button" data-toggle-heart aria-label="Добавить Favorit Смартфон Lite 202 в избранное" aria-pressed="false">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                    </button>
+                    <span class="mp-pcard__rating"><svg class="mp-star" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5 1-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.5l6.5-1L12 2.6Z"/></svg>5.0</span>
+                </div>
+                <div class="mp-pcard__body">
+                    <span class="mp-pcard__name">Favorit Смартфон Lite 202</span>
+                    <span class="mp-pcard__price">20 600 KGS</span>
+                    <span class="mp-pcard__seller">Азия Электро</span>
+                    <button class="mp-pcard__cart" type="button" data-mock-action="Демо-шаблон: товар добавлен в корзину">В корзину</button>
+                </div>
+            </article>
+            <article class="mp-pcard">
+                <div class="mp-pcard__media">
+                    <img src="/image/products/product-4.jpg" alt="KidLand Наушники Max 211" loading="lazy">
+                    <button class="mp-pcard__fav" type="button" data-toggle-heart aria-label="Добавить KidLand Наушники Max 211 в избранное" aria-pressed="false">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                    </button>
+                    <span class="mp-pcard__rating"><svg class="mp-star" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5 1-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.5l6.5-1L12 2.6Z"/></svg>3.8</span>
+                </div>
+                <div class="mp-pcard__body">
+                    <span class="mp-pcard__name">KidLand Наушники Max 211</span>
+                    <span class="mp-pcard__price">4 670 KGS</span>
+                    <span class="mp-pcard__seller">Дом и Уют</span>
+                    <button class="mp-pcard__cart" type="button" data-mock-action="Демо-шаблон: товар добавлен в корзину">В корзину</button>
+                </div>
+            </article>
+            <article class="mp-pcard">
+                <div class="mp-pcard__media">
+                    <img src="/image/products/product-63.jpg" alt="EcoLine Проектор Smart 230" loading="lazy">
+                    <button class="mp-pcard__fav" type="button" data-toggle-heart aria-label="Добавить EcoLine Проектор Smart 230 в избранное" aria-pressed="false">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                    </button>
+                    <span class="mp-pcard__rating"><svg class="mp-star" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5 1-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.5l6.5-1L12 2.6Z"/></svg>3.6</span>
+                </div>
+                <div class="mp-pcard__body">
+                    <span class="mp-pcard__name">EcoLine Проектор Smart 230</span>
+                    <span class="mp-pcard__price">22 090 KGS</span>
+                    <span class="mp-pcard__seller">ЗооЛэнд</span>
+                    <button class="mp-pcard__cart" type="button" data-mock-action="Демо-шаблон: товар добавлен в корзину">В корзину</button>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <div class="mp-buybar" role="region" aria-label="Покупка товара">
+        <div class="mp-buybar__price">
+            <strong>18 000 KGS</strong>
+            <span><i class="mp-dot" aria-hidden="true"></i>В наличии · 12 шт.</span>
+        </div>
+        <button class="mp-cartbtn" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-шаблон: товар добавлен в корзину">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        </button>
+        <button class="mp-buybtn" type="button" data-mock-action="Демо-шаблон: переход к оформлению">
+            Купить
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+    </div>
+
+    <nav class="mp-bottomnav" aria-label="Основная навигация">
+        <a href="#" data-mock-action="Демо-шаблон: главная" aria-label="Главная">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z"/></svg>
+        </a>
+        <a href="#" class="is-active" data-mock-action="Демо-шаблон: каталог" aria-label="Каталог" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+        </a>
+        <a href="#" data-mock-action="Демо-шаблон: корзина" aria-label="Корзина">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        </a>
+        <a href="#" data-mock-action="Демо-шаблон: избранное" aria-label="Избранное">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+        </a>
+        <a href="#" data-mock-action="Демо-шаблон: профиль" aria-label="Профиль">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.2 3.1-5.2 7-5.2s7 2 7 5.2"/></svg>
+        </a>
+    </nav>
+</div>
+<script src="/ux-preview/mobile-product-base.js"></script>
+</body>
+</html>

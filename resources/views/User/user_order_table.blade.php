@@ -20,12 +20,12 @@
             <tr>
                 <td>
                     <strong>
-                        <a href="/product/productOrderPage?product_id={{$order->product_id}}" class="text-decoration-none">
+                        <a href="{{ product_path(['id' => $order->product_id, 'slug' => $order->product_slug ?? '']) }}" class="text-decoration-none">
                             {{ $order->product_name }}
                         </a>
                     </strong>
                 </td>
-                <td class="fw-bold fst-italic">{{date('m.d', $order->order_date)}}</td>
+                <td class="fw-bold fst-italic">{{date('m.d', (int) $order->order_date)}}</td>
                 <td class="fw-bold fst-italic">{{$order->quantity}}</td>
                 @php
                     $order_status = [

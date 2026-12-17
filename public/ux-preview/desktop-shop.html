@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Десктоп-макет — Страница магазина | T-MARKET UX</title>
+    <link rel="stylesheet" href="/ux-preview/desktop-base.css">
+    <style>
+        .shop-head {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 28px;
+            align-items: center;
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: #fff;
+            box-shadow: var(--shadow);
+        }
+        .shop-head__cover {
+            position: relative;
+            aspect-ratio: 16 / 10;
+            overflow: hidden;
+            border-radius: 18px;
+            background: var(--soft);
+        }
+        .shop-head__cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .shop-head__cover::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 55%, rgba(15, 42, 28, 0.28));
+            pointer-events: none;
+        }
+        .shop-head__badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 26px;
+            padding: 0 10px;
+            border-radius: 99px;
+            background: var(--green-50);
+            color: var(--green-700);
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+        .shop-head__title {
+            margin: 10px 0 0;
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -0.035em;
+            text-wrap: balance;
+        }
+        .shop-head__desc {
+            max-width: 64ch;
+            margin: 10px 0 0;
+            color: var(--muted);
+            font-size: 14.5px;
+            line-height: 1.55;
+        }
+        .shop-head__facts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 12px;
+            margin-top: 18px;
+        }
+        .shop-fact {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 38px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: var(--soft);
+            color: var(--ink-soft);
+            font-size: 12.5px;
+            font-weight: 500;
+        }
+        .shop-fact svg {
+            color: var(--green-700);
+        }
+        .shop-fact b {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .shop-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 26px;
+        }
+        .shop-toolbar__search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1 1 280px;
+            max-width: 380px;
+            height: 44px;
+            padding: 0 12px 0 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+            color: var(--muted);
+        }
+        .shop-toolbar__search input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            background: transparent;
+            outline: none;
+            font-size: 13.5px;
+            color: var(--ink);
+        }
+        .shop-toolbar__select {
+            height: 44px;
+            min-width: 176px;
+            padding: 0 36px 0 13px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background-color: #fff;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2369776f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            appearance: none;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink);
+            cursor: pointer;
+        }
+        .shop-toolbar__count {
+            margin-left: auto;
+            color: var(--muted);
+            font-size: 12.5px;
+            white-space: nowrap;
+        }
+        .shop-catalog {
+            margin-top: 18px;
+        }
+        .shop-empty {
+            margin-top: 28px;
+            padding: 52px 24px;
+            border: 1px dashed #cbdcd2;
+            border-radius: 22px;
+            background: var(--soft);
+            text-align: center;
+        }
+        .shop-empty h2 {
+            margin: 0 0 8px;
+            font-size: 21px;
+            font-weight: 700;
+        }
+        .shop-empty p {
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: 13.5px;
+        }
+        .shop-more {
+            display: flex;
+            justify-content: center;
+            margin-top: 24px;
+        }
+    </style>
+</head>
+<body>
+<div class="ux-ribbon">
+    <div class="container ux-ribbon__inner">
+        <a href="/ux-preview/">← Все макеты</a>
+        <span class="ux-ribbon__tag">Десктоп-макет</span>
+        <strong>Страница магазина</strong>
+        <span>Вместо мелкой обложки 120×80 и случайной иерархии — полноценная шапка магазина, читабельные карточки, поиск/категории/сортировка по товарам магазина и ровные отступы до футера.</span>
+    </div>
+</div>
+<div id="site-header"></div>
+
+<main class="container page-shell">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a><span class="breadcrumbs__sep">›</span>
+        <a href="/catalog">Каталог</a><span class="breadcrumbs__sep">›</span>
+        <span class="breadcrumbs__current">T-MARKET Официальный</span>
+    </nav>
+
+    <section class="shop-head" aria-labelledby="shop-title">
+        <div class="shop-head__cover">
+            <img src="/image/Shops/shop-1.jpg" alt="T-MARKET Официальный — магазин">
+        </div>
+        <div>
+            <span class="shop-head__badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                Официальный магазин
+            </span>
+            <h1 class="shop-head__title" id="shop-title">T-MARKET Официальный</h1>
+            <p class="shop-head__desc">Товары официального магазина T-MARKET с доставкой по всем областям Кыргызстана. Оплата при получении — без предоплаты.</p>
+            <div class="shop-head__facts">
+                <span class="shop-fact">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                    <b>47 товаров</b> в наличии
+                </span>
+                <span class="shop-fact">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
+                    Доставка 2–7 рабочих дней
+                </span>
+                <span class="shop-fact">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                    Оплата при получении
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <div class="shop-toolbar" role="search" aria-label="Поиск и фильтры по товарам магазина">
+        <label class="shop-toolbar__search">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            <input type="search" placeholder="Поиск по товарам магазина" aria-label="Поиск по товарам магазина">
+        </label>
+        <select class="shop-toolbar__select" aria-label="Категория">
+            <option>Все категории</option>
+            <option>Электроника</option>
+            <option>Дом и сад</option>
+            <option>Детские товары</option>
+            <option>Красота и здоровье</option>
+        </select>
+        <select class="shop-toolbar__select" aria-label="Сортировка">
+            <option>Сначала популярные</option>
+            <option>Сначала дешёвые</option>
+            <option>Сначала дорогие</option>
+            <option>С высоким рейтингом</option>
+        </select>
+        <span class="shop-toolbar__count">Показано 9 из 47 товаров</span>
+    </div>
+
+    <section class="shop-catalog" aria-label="Товары магазина">
+        <div class="p-grid">
+            <article class="p-card">
+                <div class="p-card__media">
+                    <img src="/image/products/product-82.jpg" alt="Favorit Развивающий коврик Fun 389" loading="lazy">
+                    <button class="p-card__fav" type="button" data-heart aria-pressed="false" aria-label="Добавить Favorit Развивающий коврик Fun 389 в избранное"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+                    <span class="p-card__rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>3.9</span>
+                </div>
+                <div class="p-card__body">
+                    <a class="p-card__name" href="#" data-mock-action="Демо-макет: карточка товара">Favorit Развивающий коврик Fun 389</a>
+                    <div class="p-card__price-row">
+                        <span class="p-card__price">1 890 KGS</span>
+                        <button class="p-card__cart" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-макет: товар добавлен в корзину"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></button>
+                    </div>
+                </div>
+            </article>
+            <article class="p-card">
+                <div class="p-card__media">
+                    <img src="/image/products/product-62.jpg" alt="Vesta Монитор Ultra 221" loading="lazy">
+                    <button class="p-card__fav" type="button" data-heart aria-pressed="false" aria-label="Добавить Vesta Монитор Ultra 221 в избранное"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+                    <span class="p-card__rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>4.8</span>
+                </div>
+                <div class="p-card__body">
+                    <a class="p-card__name" href="#" data-mock-action="Демо-макет: карточка товара">Vesta Монитор Ultra 221</a>
+                    <div class="p-card__price-row">
+                        <span class="p-card__price">16 850 KGS</span>
+                        <button class="p-card__cart" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-макет: товар добавлен в корзину"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></button>
+                    </div>
+                </div>
+            </article>
+            <article class="p-card">
+                <div class="p-card__media">
+                    <img src="/image/products/product-42.jpg" alt="AutoDrive Игрушка для кошек Premium 545" loading="lazy">
+                    <button class="p-card__fav" type="button" data-heart aria-pressed="false" aria-label="Добавить AutoDrive Игрушка для кошек Premium 545 в избранное"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+                    <span class="p-card__rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>3.6</span>
+                </div>
+                <div class="p-card__body">
+                    <a class="p-card__name" href="#" data-mock-action="Демо-макет: карточка товара">AutoDrive Игрушка для кошек Premium 545</a>
+                    <div class="p-card__price-row">
+                        <span class="p-card__price">800 KGS</span>
+                        <button class="p-card__cart" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-макет: товар добавлен в корзину"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></button>
+                    </div>
+                </div>
+            </article>
+            <article class="p-card">
+                <div class="p-card__media">
+                    <img src="/image/products/product-46.jpg" alt="Vesta Спальный мешок Pro 581" loading="lazy">
+                    <button class="p-card__fav" type="button" data-heart aria-pressed="false" aria-label="Добавить Vesta Спальный мешок Pro 581 в избранное"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+                    <span class="p-card__rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>4.8</span>
+                </div>
+                <div class="p-card__body">
+                    <a class="p-card__name" href="#" data-mock-action="Демо-макет: карточка товара">Vesta Спальный мешок Pro 581</a>
+                    <div class="p-card__price-row">
+                        <span class="p-card__price">5 290 KGS</span>
+                        <button class="p-card__cart" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-макет: товар добавлен в корзину"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></button>
+                    </div>
+                </div>
+            </article>
+            <article class="p-card">
+                <div class="p-card__media">
+                    <img src="/image/products/product-18.jpg" alt="Ultra Дезодорант Intense 353" loading="lazy">
+                    <button class="p-card__fav" type="button" data-heart aria-pressed="false" aria-label="Добавить Ultra Дезодорант Intense 353 в избранное"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+                    <span class="p-card__rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>4.2</span>
+                </div>
+                <div class="p-card__body">
+                    <a class="p-card__name" href="#" data-mock-action="Демо-макет: карточка товара">Ultra Дезодорант Intense 353</a>
+                    <div class="p-card__price-row">
+                        <span class="p-card__price">1 090 KGS</span>
+                        <button class="p-card__cart" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-макет: товар добавлен в корзину"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></button>
+                    </div>
+                </div>
+            </article>
+            <article class="p-card">
+                <div class="p-card__media">
+                    <img src="/image/products/product-34.jpg" alt="EcoLine Мультиварка Smart 497" loading="lazy">
+                    <button class="p-card__fav" type="button" data-heart aria-pressed="false" aria-label="Добавить EcoLine Мультиварка Smart 497 в избранное"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+                    <span class="p-card__rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>4.5</span>
+                </div>
+                <div class="p-card__body">
+                    <a class="p-card__name" href="#" data-mock-action="Демо-макет: карточка товара">EcoLine Мультиварка Smart 497</a>
+                    <div class="p-card__price-row">
+                        <span class="p-card__price">6 990 KGS</span>
+                        <button class="p-card__cart" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-макет: товар добавлен в корзину"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></button>
+                    </div>
+                </div>
+            </article>
+            <article class="p-card">
+                <div class="p-card__media">
+                    <img src="/image/products/product-54.jpg" alt="Ultra Диск колёсный Pro 653" loading="lazy">
+                    <button class="p-card__fav" type="button" data-heart aria-pressed="false" aria-label="Добавить Ultra Диск колёсный Pro 653 в избранное"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+                    <span class="p-card__rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>4.2</span>
+                </div>
+                <div class="p-card__body">
+                    <a class="p-card__name" href="#" data-mock-action="Демо-макет: карточка товара">Ultra Диск колёсный Pro 653</a>
+                    <div class="p-card__price-row">
+                        <span class="p-card__price">12 610 KGS</span>
+                        <button class="p-card__cart" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-макет: товар добавлен в корзину"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></button>
+                    </div>
+                </div>
+            </article>
+            <article class="p-card">
+                <div class="p-card__media">
+                    <img src="/image/products/product-61.jpg" alt="Nova Смартфон Classic 161" loading="lazy">
+                    <button class="p-card__fav" type="button" data-heart aria-pressed="false" aria-label="Добавить Nova Смартфон Classic 161 в избранное"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+                    <span class="p-card__rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>4.6</span>
+                </div>
+                <div class="p-card__body">
+                    <a class="p-card__name" href="#" data-mock-action="Демо-макет: карточка товара">Nova Смартфон Classic 161</a>
+                    <div class="p-card__price-row">
+                        <span class="p-card__price">18 000 KGS</span>
+                        <button class="p-card__cart" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-макет: товар добавлен в корзину"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></button>
+                    </div>
+                </div>
+            </article>
+            <article class="p-card">
+                <div class="p-card__media">
+                    <img src="/image/products/product-50.jpg" alt="EcoLine Степлер School 617" loading="lazy">
+                    <button class="p-card__fav" type="button" data-heart aria-pressed="false" aria-label="Добавить EcoLine Степлер School 617 в избранное"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+                    <span class="p-card__rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>4.5</span>
+                </div>
+                <div class="p-card__body">
+                    <a class="p-card__name" href="#" data-mock-action="Демо-макет: карточка товара">EcoLine Степлер School 617</a>
+                    <div class="p-card__price-row">
+                        <span class="p-card__price">750 KGS</span>
+                        <button class="p-card__cart" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-макет: товар добавлен в корзину"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></button>
+                    </div>
+                </div>
+            </article>
+            <article class="p-card p-card--filler">
+                <span class="p-card--filler__icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>
+                </span>
+                <h3>Больше товаров в каталоге</h3>
+                <p>Посмотрите другие категории и предложения</p>
+                <a href="/catalog">Перейти в каталог →</a>
+            </article>
+        </div>
+        <div class="shop-more">
+            <button class="btn btn--ghost" type="button" data-mock-action="Демо-макет: загрузка следующих товаров магазина">Показать ещё</button>
+        </div>
+    </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="/ux-preview/desktop-shell.js"></script>
+<script src="/ux-preview/desktop-base.js"></script>
+</body>
+</html>

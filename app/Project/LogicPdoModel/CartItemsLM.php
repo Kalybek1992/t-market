@@ -68,6 +68,17 @@ class CartItemsLM
         return PdoConnector::execute($build);
     }
 
+    public static function clearBasket($basket_id)
+    {
+        $build = CartItems::newQueryBuilder()
+            ->delete()
+            ->where([
+                'basket_id =' . (int) $basket_id,
+            ]);
+
+        return PdoConnector::execute($build);
+    }
+
     public static function getProductSum($basket_id)
     {
         $build = CartItems::newQueryBuilder()

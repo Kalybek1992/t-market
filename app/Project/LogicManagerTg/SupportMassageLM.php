@@ -17,9 +17,17 @@ class SupportMassageLM
 {
 
 
-    public static function supportMassage($phone, $massage):void
+    public static function supportMassage($phone, $massage): void
     {
-        $tg_bot = new TgBot('7659877584:AAF5hg1qtgANYRrhguwIPZFftbViFv_FIPE', '5204778806');
+        $token = config('services.telegram.bot_token');
+        $chatId = config('services.telegram.chat_id');
+
+        if (!$token || !$chatId) {
+            \Illuminate\Support\Facades\Log::info('Сообщение поддержки пропущено: не настроены TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID.');
+            return;
+        }
+
+        $tg_bot = new TgBot($token, $chatId);
 
         $user = BuyerUsers::$user;
         $user_id = $user->id ?? "нет";

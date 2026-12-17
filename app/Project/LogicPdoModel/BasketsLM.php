@@ -26,11 +26,11 @@ class BasketsLM
     {
         $build = Baskets::newQueryBuilder()
             ->select([
-                'SUM(сi.quantity) as quantity',
+                'SUM(ci.quantity) as quantity',
             ])
-            ->leftJoin('cart_items сi')
+            ->leftJoin('cart_items ci')
             ->on([
-                'сi.basket_id = id'
+                'ci.basket_id = id'
             ])
             ->where([
                 'basket_id =' . "'" . $basket_id . "'",
@@ -71,17 +71,17 @@ class BasketsLM
                 'p.price as price',
                 'pi.image_urls as image_urls',
                 'pr.rating as rating',
-                'сi.quantity as quantity',
-                'сi.product_attributes as product_attributes',
+                'ci.quantity as quantity',
+                'ci.product_attributes as product_attributes',
                 'pa.attributes as attributes',
             ])
-            ->leftJoin('cart_items сi')
+            ->leftJoin('cart_items ci')
             ->on([
-                'сi.basket_id = id'
+                'ci.basket_id = id'
             ])
-            ->leftJoin('products p')
+            ->innerJoin('products p')
             ->on([
-                'p.id = сi.product_id'
+                'p.id = ci.product_id'
             ])
             ->leftJoin('product_images pi')
             ->on([
@@ -98,7 +98,7 @@ class BasketsLM
             ->where([
                 'basket_id =' . "'" . $basket_id . "'",
             ])
-            ->orderBy('сi.created_at', 'DESC')
+            ->orderBy('ci.created_at', 'DESC')
             ->limit($limit);
 
         if ($offset) {
@@ -143,12 +143,12 @@ class BasketsLM
                 'p.price as price',
                 'pi.image_urls as image_urls',
                 'pr.rating as rating',
-                'сi.quantity as quantity',
+                'ci.quantity as quantity',
             ])
-            ->leftJoin('cart_items сi')
+            ->leftJoin('cart_items ci')
             ->on([
-                'сi.basket_id = id',
-                'сi.product_id =' . $product_id,
+                'ci.basket_id = id',
+                'ci.product_id =' . $product_id,
             ])
             ->where([
                 'basket_id =' . "'" . $basket_id . "'",

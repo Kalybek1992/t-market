@@ -27,15 +27,17 @@ class checkAuthMiddleware
 
         $key = "kali150315";  // Это ключ шифрования
         $encrypted_data = openssl_decrypt($auth_token, 'AES-128-ECB', $key);
-        $check_user = BuyerUsersLM::getUsersTokenData($encrypted_data);
+        $check_user = $encrypted_data === false
+            ? null
+            : BuyerUsersLM::getUsersTokenData($encrypted_data);
 
         if ($check_user) {
             $auth = true;
+            BuyerUsers::$user = $check_user;
         }
 
         // Сохраняем данные пользователя в глобальный контекст (View)
         view()->share('check_user', $auth);
-        BuyerUsers::$user = $check_user;
 
 
         return $next($request);

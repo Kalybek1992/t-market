@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UX-макеты T-MARKET — мобильные и десктопные шаблоны</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #008148;
+            --green-700: #006b3c;
+            --green-50: #eef7f2;
+            --ink: #16211c;
+            --muted: #64736b;
+            --line: #dce6e0;
+            --bg: #edf3ef;
+            --amber: #f0ac2f;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            padding: 36px 24px 72px;
+            background: radial-gradient(1100px 500px at 85% -10%, #dff0e6 0%, transparent 55%), var(--bg);
+            color: var(--ink);
+            font-family: 'Onest', -apple-system, 'Segoe UI', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .wrap { max-width: 1340px; margin: 0 auto; }
+        .top { margin-bottom: 30px; }
+        .back-link { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; color: var(--green-700); font-size: 13px; font-weight: 600; text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+        h1 { margin: 0; max-width: 820px; font-size: clamp(30px, 3.2vw, 44px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.08; text-wrap: balance; }
+        .lead { max-width: 740px; margin: 14px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+        .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+        .legend span { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 99px; background: rgba(255, 255, 255, 0.72); color: var(--ink); font-size: 12px; font-weight: 600; }
+        .legend i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+        .legend a { color: var(--green-700); text-decoration: none; }
+        .legend a:hover { text-decoration: underline; }
+        .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 34px 0 16px; }
+        h2.section-title { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.03em; }
+        .section-sub { color: var(--muted); font-size: 13px; }
+        .variants { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+        .variant { padding: 18px; border: 1px solid var(--line); border-radius: 26px; background: rgba(255, 255, 255, 0.74); }
+        .variant__head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+        .variant__tag { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 800; flex-shrink: 0; }
+        .variant h3 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; }
+        .variant__sub { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+        .phone { max-width: 390px; margin: 0 auto; padding: 8px; border-radius: 40px; background: #16211c; box-shadow: 0 30px 60px -32px rgba(8, 42, 26, 0.55); }
+        .phone iframe { display: block; width: 100%; height: 790px; border: 0; border-radius: 32px; background: #ffffff; }
+        .variant__note { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.5; }
+        .variant__note b { color: var(--ink); font-weight: 600; }
+        .open-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; color: var(--green-700); font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+        .open-link:hover { text-decoration: underline; }
+
+        .desk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+        .desk-card { padding: 16px; border: 1px solid var(--line); border-radius: 24px; background: rgba(255, 255, 255, 0.78); }
+        .desk-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+        .desk-card h3 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; }
+        .desk-card__sub { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+        .desk-badge { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 99px; background: var(--green-50); color: var(--green-700); font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+        .desk-frame { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; aspect-ratio: 16 / 10; }
+        .desk-frame iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: top left; pointer-events: none; background: #fff; }
+        .desk-frame__overlay { position: absolute; inset: 0; z-index: 3; display: block; }
+        .desk-frame__hint { position: absolute; right: 10px; bottom: 10px; z-index: 4; display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 99px; background: rgba(22, 33, 28, 0.8); color: #fff; font-size: 11px; font-weight: 600; pointer-events: none; }
+        .desk-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+        .desk-card__fixes { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+        .note-panel { margin-top: 26px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 24px; background: rgba(255, 255, 255, 0.78); }
+        .note-panel h2 { margin: 0 0 10px; font-size: 20px; letter-spacing: -0.02em; }
+        .note-panel p { margin: 0 0 8px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+        .note-panel code { padding: 2px 6px; border-radius: 6px; background: var(--green-50); color: var(--green-700); font-size: 12px; }
+        .note-panel ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+        .note-panel li b { color: var(--ink); font-weight: 600; }
+
+        @media (max-width: 1100px) {
+            .variants { grid-template-columns: 1fr; max-width: 470px; margin: 0 auto; }
+            .desk-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            body { padding: 20px 14px 44px; }
+            .phone { padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
+            .phone iframe { height: 760px; border-radius: 24px; border: 1px solid var(--line); }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="top">
+        <a class="back-link" href="/">← На сайт T-MARKET</a>
+        <h1>UX-макеты T-MARKET: мобильные и десктопные</h1>
+        <p class="lead">Три варианта мобильной страницы товара и пять десктопных макетов по итогам аудита. Внутри — реальные товары и данные T-MARKET; кнопки, вкладки, галерея, лайки и комментарии интерактивны, а действия покупки/сохранения — демонстрационные.</p>
+        <div class="legend">
+            <span><i></i>Мобильные шаблоны: A, B, C</span>
+            <span><i></i>Десктоп: товар, магазин, корзина, добавление товара, вход/регистрация/восстановление</span>
+            <span><i></i>Полный аудит и задачи: <code>docs/ux-audit/README.md</code></span>
+        </div>
+    </div>
+
+    <div class="section-head" id="mobile">
+        <h2 class="section-title">Мобильная страница товара</h2>
+        <span class="section-sub">Белый фон страницы; зелёные поверхности оставлены для корзины, заказов и акцентных карточек</span>
+    </div>
+
+    <div class="variants">
+        <section class="variant">
+            <div class="variant__head">
+                <span class="variant__tag">A</span>
+                <div>
+                    <h3>Единый поток</h3>
+                    <p class="variant__sub">Классическая вертикаль + липкая навигация по разделам</p>
+                </div>
+            </div>
+            <div class="phone">
+                <iframe src="/ux-preview/mobile-product-a.html" title="Шаблон A — Единый поток"></iframe>
+            </div>
+            <p class="variant__note"><b>Когда подойдёт:</b> привычный сценарий сверху вниз, всё видно сразу без лишних кликов. Липкие чипы «Описание / Характеристики / Отзывы / Доставка» помогают перейти к нужному блоку.</p>
+            <a class="open-link" href="/ux-preview/mobile-product-a.html" target="_blank" rel="noopener">Открыть отдельно ↗</a>
+        </section>
+
+        <section class="variant">
+            <div class="variant__head">
+                <span class="variant__tag">B</span>
+                <div>
+                    <h3>Компактный аккордеон</h3>
+                    <p class="variant__sub">Один блок с раскрывающимися разделами — минимум скролла</p>
+                </div>
+            </div>
+            <div class="phone">
+                <iframe src="/ux-preview/mobile-product-b.html" title="Шаблон B — Компактный аккордеон"></iframe>
+            </div>
+            <p class="variant__note"><b>Когда подойдёт:</b> если важно сократить высоту страницы. Открыто только описание, у характеристик, отзывов и доставки видны короткие превью-сводки; любой раздел раскрывается одним нажатием.</p>
+            <a class="open-link" href="/ux-preview/mobile-product-b.html" target="_blank" rel="noopener">Открыть отдельно ↗</a>
+        </section>
+
+        <section class="variant">
+            <div class="variant__head">
+                <span class="variant__tag">C</span>
+                <div>
+                    <h3>Карточки и ленты</h3>
+                    <p class="variant__sub">Плавающая карточка товара, факты плиткой, отзывы и рекомендации лентами</p>
+                </div>
+            </div>
+            <div class="phone">
+                <iframe src="/ux-preview/mobile-product-c.html" title="Шаблон C — Карточки и ленты"></iframe>
+            </div>
+            <p class="variant__note"><b>Когда подойдёт:</b> более современный «витринный» вид. Характеристики — плиткой, отзывы и похожие товары — горизонтальными лентами, блок доставки — небольшими карточками.</p>
+            <a class="open-link" href="/ux-preview/mobile-product-c.html" target="_blank" rel="noopener">Открыть отдельно ↗</a>
+        </section>
+    </div>
+
+    <div class="section-head" id="desktop">
+        <h2 class="section-title">Десктопные макеты</h2>
+        <span class="section-sub">Нажмите на превью, чтобы открыть макет целиком в новой вкладке</span>
+    </div>
+
+    <div class="desk-grid">
+        <section class="desk-card">
+            <div class="desk-card__top">
+                <div>
+                    <h3>Страница товара</h3>
+                    <p class="desk-card__sub">Единая структура без дублей: галерея, покупка, вкладки «Описание / Характеристики / Отзывы», похожие товары</p>
+                </div>
+                <span class="desk-badge">Товар</span>
+            </div>
+            <div class="desk-frame">
+                <iframe src="/ux-preview/desktop-product.html" title="Десктоп-макет страницы товара" tabindex="-1"></iframe>
+                <span class="desk-frame__hint">Открыть макет ↗</span>
+                <a class="desk-frame__overlay" href="/ux-preview/desktop-product.html" target="_blank" rel="noopener" aria-label="Открыть десктоп-макет страницы товара"></a>
+            </div>
+            <div class="desk-card__foot">
+                <p class="desk-card__fixes">Убраны дубли характеристик и отзывов, описания и характеристики — в одной вкладке, читабельные размеры текста, цена/наличие/доставка и покупка рядом.</p>
+                <a class="open-link" href="/ux-preview/desktop-product.html" target="_blank" rel="noopener">Открыть ↗</a>
+            </div>
+        </section>
+
+        <section class="desk-card">
+            <div class="desk-card__top">
+                <div>
+                    <h3>Страница магазина</h3>
+                    <p class="desk-card__sub">Полноценная шапка магазина с обложкой, поиск и сортировка по товарам, ровная сетка и типографика</p>
+                </div>
+                <span class="desk-badge">Магазин</span>
+            </div>
+            <div class="desk-frame">
+                <iframe src="/ux-preview/desktop-shop.html" title="Десктоп-макет страницы магазина" tabindex="-1"></iframe>
+                <span class="desk-frame__hint">Открыть макет ↗</span>
+                <a class="desk-frame__overlay" href="/ux-preview/desktop-shop.html" target="_blank" rel="noopener" aria-label="Открыть десктоп-макет страницы магазина"></a>
+            </div>
+            <div class="desk-card__foot">
+                <p class="desk-card__fixes">Вместо мелкой картинки 120×80 и случайной иерархии — крупная обложка, бейдж «Официальный магазин», факты доставки, поиск/категории/сортировка.</p>
+                <a class="open-link" href="/ux-preview/desktop-shop.html" target="_blank" rel="noopener">Открыть ↗</a>
+            </div>
+        </section>
+
+        <section class="desk-card">
+            <div class="desk-card__top">
+                <div>
+                    <h3>Корзина</h3>
+                    <p class="desk-card__sub">Белый отступ под зелёной поверхностью, компактные позиции, адрес и телефон в сводке</p>
+                </div>
+                <span class="desk-badge">Корзина</span>
+            </div>
+            <div class="desk-frame">
+                <iframe src="/ux-preview/desktop-cart.html" title="Десктоп-макет корзины" tabindex="-1"></iframe>
+                <span class="desk-frame__hint">Открыть макет ↗</span>
+                <a class="desk-frame__overlay" href="/ux-preview/desktop-cart.html" target="_blank" rel="noopener" aria-label="Открыть десктоп-макет корзины"></a>
+            </div>
+            <div class="desk-card__foot">
+                <p class="desk-card__fixes">Зелёная поверхность больше не прилипает к футеру: снизу 48px белого отступа. В позициях 2 характеристики + «ещё», в сводке — получатель, адрес, итог и шаг подтверждения.</p>
+                <a class="open-link" href="/ux-preview/desktop-cart.html" target="_blank" rel="noopener">Открыть ↗</a>
+            </div>
+        </section>
+
+        <section class="desk-card">
+            <div class="desk-card__top">
+                <div>
+                    <h3>Добавление товара</h3>
+                    <p class="desk-card__sub">Форма продавца в дизайн-системе: секции, drag&drop, повторяемые характеристики, чек-лист</p>
+                </div>
+                <span class="desk-badge">Продавец</span>
+            </div>
+            <div class="desk-frame">
+                <iframe src="/ux-preview/desktop-add-product.html" title="Десктоп-макет добавления товара" tabindex="-1"></iframe>
+                <span class="desk-frame__hint">Открыть макет ↗</span>
+                <a class="desk-frame__overlay" href="/ux-preview/desktop-add-product.html" target="_blank" rel="noopener" aria-label="Открыть десктоп-макет добавления товара"></a>
+            </div>
+            <div class="desk-card__foot">
+                <p class="desk-card__fixes">Жёлтая кнопка и нативные серые поля заменены на секции T-MARKET, подсказки, превью фото, добавление характеристик и sticky-панель публикации.</p>
+                <a class="open-link" href="/ux-preview/desktop-add-product.html" target="_blank" rel="noopener">Открыть ↗</a>
+            </div>
+        </section>
+
+        <section class="desk-card">
+            <div class="desk-card__top">
+                <div>
+                    <h3>Вход, регистрация и восстановление пароля</h3>
+                    <p class="desk-card__sub">Три состояния в одном макете — переключаются в верхней панели</p>
+                </div>
+                <span class="desk-badge">Аккаунт</span>
+            </div>
+            <div class="desk-frame">
+                <iframe src="/ux-preview/auth-flow.html" title="Десктоп-макет входа, регистрации и восстановления пароля" tabindex="-1"></iframe>
+                <span class="desk-frame__hint">Открыть макет ↗</span>
+                <a class="desk-frame__overlay" href="/ux-preview/auth-flow.html" target="_blank" rel="noopener" aria-label="Открыть десктоп-макет входа и регистрации"></a>
+            </div>
+            <div class="desk-card__fixes">
+                <p style="margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45;">Добавлены «Забыли пароль?», подтверждение пароля при регистрации и будущий сценарий восстановления: телефон → код из Telegram → новый пароль.</p>
+                <a class="open-link" href="/ux-preview/auth-flow.html" target="_blank" rel="noopener">Открыть ↗</a>
+            </div>
+        </section>
+    </div>
+
+    <section class="note-panel" id="summary">
+        <h2>Что нужно решить вечером</h2>
+        <ul>
+            <li><b>Мобильный товар:</b> вариант A, B, C или гибрид (например, структура A + плитка характеристик и лента рекомендаций из C).</li>
+            <li><b>Десктоп:</b> утвердить макеты товара, магазина и корзины; вынести корзину/заказы с зелёной поверхностью и добавить отступ снизу везде, где есть фон.</li>
+            <li><b>Аккаунт:</b> внедрять ли «Забыли пароль?» и восстановление через Telegram в этом же этапе (макет уже готов).</li>
+            <li><b>Логика/безопасность:</b> пароли, ключ <code>auth_token</code>, параметризация SQL, остатки, подтверждение заказа из корзины, избранное по пользователю.</li>
+            <li><b>Технический долг:</b> вынести инлайн-стили и скрипты из Blade-шаблонов в отдельные папки <code>public/css</code> и <code>public/js</code> (или <code>public/scripts</code>), цвета и токены — в CSS-переменные.</li>
+        </ul>
+        <p style="margin-top: 12px;">Полный текст аудита, примечания пользователя и поэтапный список задач — в <code>docs/ux-audit/README.md</code>. Исходники макетов — в <code>public/ux-preview/</code>.</p>
+    </section>
+</div>
+<script>
+(function () {
+    function scaleDeskFrames() {
+        document.querySelectorAll('.desk-frame').forEach((frame) => {
+            const iframe = frame.querySelector('iframe');
+            if (!iframe) return;
+            const scale = frame.clientWidth / 1440;
+            iframe.style.transform = 'scale(' + scale + ')';
+        });
+    }
+    scaleDeskFrames();
+    window.addEventListener('resize', scaleDeskFrames);
+})();
+</script>
+</body>
+</html>

@@ -1,416 +1,360 @@
 @extends('main')
+
+@section('title', 'Личный кабинет — T-MARKET')
+@section('meta_description', 'Личный кабинет покупателя T-MARKET: контактные данные, адрес доставки, заказы и статусы покупок.')
+@section('canonical', url('/profile'))
+@section('robots', 'noindex, follow')
+
 @section('content')
-    <div class="container mt-4">
-        <h2 class="profile-title mb-2 py-2 text"><i class="bi bi-person"></i> Мой профиль</h2>
-        <div class="card p-4 shadow-lg rounded-4">
-            <div class="profile-info">
-                <div class="row mb-2 align-items-center">
-                    <label class="col-md-3 col-form-label fw-bold">Область:</label>
-                    <div class="col-md-7">
-                        <input type="text" class="form-control form-control-sm" value="{{$user->regions_name}}"
-                               disabled>
-                    </div>
-                </div>
-                <div class="row mb-2 align-items-center">
-                    <label class="col-md-3 col-form-label fw-bold">Район:</label>
-                    <div class="col-md-7">
-                        <input type="text" class="form-control form-control-sm custom-input"
-                               value="{{$user->districts_name}}" disabled>
-                    </div>
-                    <div class="col-md-2 text-md-end text-center">
-                        <button type="button" class="btn btn-outline-dark"
-                                data-bs-toggle="modal"
-                                data-bs-target="#exampleModal1"
-                                data-bs-whatever="@mdo">Изменить
-                        </button>
-                    </div>
-                </div>
-                <div class="row mb-2 align-items-center">
-                    <label class="col-md-3 col-form-label fw-bold">Адрес:</label>
-                    <div class="col-md-7">
-                        <input type="text" class="form-control form-control-sm custom-input" value="{{$user->address}}"
-                               disabled style="padding: 7px;">
-                    </div>
-                    <div class="col-md-2 text-md-end text-center">
-                        <button type="button"
-                                class="btn btn-outline-dark input"
-                                data-bs-change="Адрес:"
-                                data-bs-target="{{$user->address}}"
-                                data-bs-whatever="address">Изменить
-                        </button>
-                    </div>
+    @php
+        $formatProfilePhone = static function ($phone) {
+            $digits = preg_replace('/\D+/', '', (string) $phone);
+            if (str_starts_with($digits, '996') && strlen($digits) >= 12) {
+                $digits = substr($digits, -9);
+            }
+            $digits = substr($digits, 0, 9);
+            $out = '+996';
+            if (strlen($digits) > 0) $out .= ' (' . substr($digits, 0, 3);
+            if (strlen($digits) >= 3) $out .= ')';
+            if (strlen($digits) > 3) $out .= ' ' . substr($digits, 3, 2);
+            if (strlen($digits) > 5) $out .= '-' . substr($digits, 5, 2);
+            if (strlen($digits) > 7) $out .= '-' . substr($digits, 7, 2);
+            return $out;
+        };
 
+        $decodeOrderImage = static function ($json) {
+            $images = json_decode($json ?? '[]', true);
+            if (is_string($images)) {
+                $images = json_decode($images, true);
+            }
+            return (is_array($images) && count($images) > 0) ? $images[0] : '/image/TestProductImg/product-test.png';
+        };
+
+        $userPhoneFormatted = $formatProfilePhone($user->phone ?? '');
+        $userDisplayName = trim((string) ($user->name ?? ''));
+        $avatarInitial = mb_strtoupper(mb_substr($userDisplayName !== '' ? $userDisplayName : (string) ($user->phone ?? ''), 0, 1)) ?: 'T';
+        $ordersList = is_array($orders ?? null) ? $orders : (array) ($orders ?? []);
+        $recentOrders = array_slice($ordersList, 0, 3);
+        $ordersCount = count($ordersList);
+        $deliveryFee = (float) ($user->prise_delivery ?? 0);
+        $userRegionId = $user->regions_id ?? $user->region_id ?? '';
+        $userDistrictId = $user->districts_id ?? $user->district_id ?? '';
+        $shop = (!empty($user_shop) && is_object($user_shop)) ? $user_shop : null;
+        $profileUnreadNotifications = function_exists('notifications_unread_count') ? notifications_unread_count() : 0;
+
+        $profileStatusMap = [
+            0 => ['class' => 'processing', 'label' => 'В обработке'],
+            1 => ['class' => 'transit', 'label' => 'В пути'],
+            2 => ['class' => 'done', 'label' => 'Доставлен'],
+            -1 => ['class' => 'cancelled', 'label' => 'Отменён'],
+        ];
+    @endphp
+
+    @include('Partials.breadcrumbs', ['items' => [['name' => 'Личный кабинет']]])
+
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261217b">
+
+    <div class="tm-redesign tm-page-profile">
+        <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
+
+        <div class="tm-wrap" id="tm-main-content">
+            <header class="tm-page-head tm-reveal">
+                <div>
+                    <h1 class="tm-display">Личный кабинет</h1>
+                    <p class="tm-lead">Заказы, доставка и контактные данные в одном месте. Здесь же можно быстро изменить адрес или номер телефона.</p>
                 </div>
-                <div class="row mb-2 align-items-center">
-                    <label class="col-md-3 col-form-label fw-bold">Номер телефона:</label>
-                    <div class="col-md-7">
-                        <input type="text" class="form-control form-control-sm custom-input"
-                               value="+ 996 {{$user->phone}}" disabled>
-                    </div>
-                    <div class="col-md-2 text-md-end text-center">
-                        <button type="button"
-                                class="btn btn-outline-dark input"
-                                data-bs-change="Номер телефона:"
-                                data-bs-target="+ 996 {{$user->phone}}"
-                                data-bs-whatever="phone">Изменить
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <hr class="divider">
-            <div class="row mb-2 align-items-center justify-content-center">
-                <div class="col-md-2 text-center">
-                    <button type="button"
-                            class="btn btn-outline-dark px-4"
-                            data-bs-toggle="modal"
-                            data-bs-target="#exampleModalLogout">Выйти
+                <div class="tm-page-head__actions">
+                    <button type="button" class="tm-btn tm-btn--ghost" data-dialog-open="tmLogoutDialog">
+                        @include('Partials.icon', ['name' => 'logout', 'size' => 17])
+                        Выйти
                     </button>
                 </div>
-            </div>
+            </header>
 
-        </div>
-    </div>
-
-    <div class="my-3">
-        @include('user.user_order_table')
-    </div>
-
-    <div class="modal fade" id="exampleModalLogout" tabindex="-1" aria-labelledby="exampleModalLabel"
-         aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Выйти</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
-                </div>
-                <div class="modal-body">
-                    Вы действительно хотите выйти из аккаунта?
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Нет не хочу</button>
-                    <button type="button" id="logout" class="btn btn-primary">Да хочу</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal fade" id="exampleModalError" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Ошибка!!!</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
-                </div>
-                <div class="modal-body">
-                    Этот номер уже зарегистрирован попробуйте другою
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Новое сообщение</h5>
-                    <button type="button" id="close" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Закрыть"></button>
-                </div>
-                <div class="modal-body">
-                    <form>
-                        <div class="mb-3">
-                            <label id="change" class="col-md-5 col-form-label fw-bold"></label>
-                            <input type="text" id="target" class="form-control form-control-sm" value="" disabled>
-                        </div>
-                        <div class="mb-3">
-                            <label id="changeTxt" class="col-md-8 col-form-label fw-bold"></label>
-                            <input type="text" id="newInputData" class="form-control form-control-sm"
-                                   placeholder="Введите пароль">
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
-                    <button type="button" id="buttonChange" class="btn btn-primary" data-bs-action="" disabled>
-                        Изменить
+            <section class="tm-bezel tm-bezel--soft tm-reveal" aria-label="Профиль покупателя">
+                <div class="tm-bezel__inner tm-identity">
+                    <div class="tm-avatar" aria-hidden="true">{{ $avatarInitial }}</div>
+                    <div class="tm-identity__main">
+                        <div class="tm-identity__name" data-profile-value="name">{{ $userDisplayName !== '' ? $userDisplayName : 'Покупатель T-MARKET' }}</div>
+                        <div class="tm-identity__phone" data-profile-value="phone">{{ $userPhoneFormatted }}</div>
+                        <p class="tm-identity__meta">
+                            <span>@include('Partials.icon', ['name' => 'user']) {{ $userDisplayName !== '' ? 'Покупатель T-MARKET' : 'Личный кабинет' }}</span>
+                            <span>@include('Partials.icon', ['name' => 'truck']) Доставка по Кыргызстану</span>
+                            <span>@include('Partials.icon', ['name' => 'wallet']) Оплата при получении</span>
+                        </p>
+                    </div>
+                    <button type="button" class="tm-btn tm-btn--secondary tm-btn--sm" data-edit-field="phone">
+                        @include('Partials.icon', ['name' => 'edit', 'size' => 15])
+                        Изменить номер
                     </button>
                 </div>
-            </div>
-        </div>
-    </div>
+            </section>
 
-    <div class="modal fade" id="exampleModal1" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Изменить область и район</h5>
-                    <button type="button" id="close" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="Закрыть"></button>
+            <div class="tm-profile-grid">
+                <div class="tm-profile-main">
+                    <article class="tm-bezel tm-reveal">
+                        <div class="tm-bezel__inner">
+                            <div class="tm-panel-head">
+                                <div>
+                                    <h2>Последние заказы</h2>
+                                    <p>Статусы и суммы — всё для контроля доставки</p>
+                                </div>
+                                <a href="{{ url('/orders') }}" class="tm-link">
+                                    Все заказы
+                                    @include('Partials.icon', ['name' => 'arrow-right'])
+                                </a>
+                            </div>
+
+                            @if($recentOrders)
+                                <div class="tm-order-list">
+                                    @foreach($recentOrders as $order)
+                                        @php
+                                            $orderStatus = (int) ($order->order_status ?? 0);
+                                            $orderStatusInfo = $profileStatusMap[$orderStatus] ?? $profileStatusMap[0];
+                                            $orderTotal = $order->total_amount ?? (($order->product_price ?? 0) * ($order->quantity ?? 1));
+                                            $orderDate = (int) ($order->order_date ?? 0);
+                                            $orderImage = $decodeOrderImage($order->product_image ?? null);
+                                            $orderAnchor = $order->order_id ?? $loop->iteration;
+                                        @endphp
+                                        <a class="tm-order-row" href="{{ url('/orders') }}#order-{{ $orderAnchor }}">
+                                            <img class="tm-order-row__thumb" src="{{ asset($orderImage) }}" alt="{{ $order->product_name ?? 'Товар' }}" loading="lazy" width="58" height="58">
+                                            <div class="tm-order-row__body">
+                                                <span class="tm-order-row__name">{{ $order->product_name ?? 'Товар' }}</span>
+                                                <p class="tm-order-row__meta">
+                                                    <span class="tm-order-row__date">
+                                                        @include('Partials.icon', ['name' => 'calendar'])
+                                                        {{ $orderDate ? date('d.m.Y', $orderDate) : '—' }}
+                                                    </span>
+                                                    <span>
+                                                        @include('Partials.icon', ['name' => 'package'])
+                                                        {{ $order->quantity ?? 1 }} шт.
+                                                    </span>
+                                                </p>
+                                            </div>
+                                            <div class="tm-order-row__side">
+                                                <span class="tm-status tm-status--{{ $orderStatusInfo['class'] }}">{{ $orderStatusInfo['label'] }}</span>
+                                                <span class="tm-order-row__total">{{ number_format((float) $orderTotal, 0, ',', ' ') }} KGS</span>
+                                            </div>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="tm-empty">
+                                    <span class="tm-empty__icon">@include('Partials.icon', ['name' => 'package', 'size' => 24])</span>
+                                    <h3>Заказов пока нет</h3>
+                                    <p>Когда оформите первый заказ, его статус и сумма появятся здесь.</p>
+                                    <a href="{{ url('/catalog') }}" class="tm-btn tm-btn--primary">Перейти в каталог</a>
+                                </div>
+                            @endif
+                        </div>
+                    </article>
+
+                    @if($shop)
+                        <article class="tm-bezel tm-bezel--accent tm-reveal">
+                            <div class="tm-bezel__inner">
+                                <div class="tm-panel-head">
+                                    <div>
+                                        <h2>Ваш магазин</h2>
+                                        <p>Витрина продавца и управление товарами</p>
+                                    </div>
+                                    <span class="tm-tag">Продавец</span>
+                                </div>
+                                <div class="tm-shop-name">{{ $shop->shop_name ?? 'Ваш магазин' }}</div>
+                                <p class="tm-shop-note">Добавляйте новые товары и следите за заказами покупателей — всё в одном кабинете.</p>
+                                <a href="{{ url('/shop/addProductPage') }}" class="tm-btn tm-btn--primary tm-btn--wide">
+                                    Добавить товар
+                                    <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'plus', 'size' => 15])</span>
+                                </a>
+                            </div>
+                        </article>
+                    @endif
                 </div>
 
-                <div class="modal-body">
-                    <form>
-                        <!-- Выбор области -->
-                        <div class="mb-3" style="margin-right: 10px; margin-left: 10px;">
-                            <label for="region" class="form-label">Выберите область</label>
-                            <select class="form-select" id="region" name="region">
-                                <option selected value="">Выберите...</option>
-                                @foreach($regions as $region)
-                                    <option value="{{$region->id}}">{{$region->name}}</option>
+                <aside class="tm-profile-side" aria-label="Данные доставки и действия">
+                    <article class="tm-bezel tm-reveal">
+                        <div class="tm-bezel__inner">
+                            <div class="tm-panel-head">
+                                <div>
+                                    <h2>Доставка</h2>
+                                    <p>Куда привезти заказ</p>
+                                </div>
+                            </div>
+
+                            <dl class="tm-info-list">
+                                <div>
+                                    <dt>Область</dt>
+                                    <dd><span data-profile-value="region">{{ $user->regions_name ?? 'Не указана' }}</span></dd>
+                                </div>
+                                <div>
+                                    <dt>Район</dt>
+                                    <dd>
+                                        <span data-profile-value="district">{{ $user->districts_name ?? 'Не указан' }}</span>
+                                        <button type="button" class="tm-inline-action" data-edit-field="region">
+                                            @include('Partials.icon', ['name' => 'edit'])
+                                            Изменить
+                                        </button>
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>Адрес</dt>
+                                    <dd>
+                                        <span data-profile-value="address">{{ $user->address ?? 'Не указан' }}</span>
+                                        <button type="button" class="tm-inline-action" data-edit-field="address">
+                                            @include('Partials.icon', ['name' => 'edit'])
+                                            Изменить
+                                        </button>
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>Стоимость</dt>
+                                    <dd><span class="tm-info-value--accent" data-profile-value="delivery_fee">{{ number_format($deliveryFee, 0, ',', ' ') }} KGS</span></dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </article>
+
+                    <article class="tm-bezel tm-reveal">
+                        <div class="tm-bezel__inner">
+                            <div class="tm-panel-head">
+                                <div>
+                                    <h2>Быстрые действия</h2>
+                                    <p>Заказы, избранное и связь</p>
+                                </div>
+                            </div>
+
+                            <nav class="tm-action-list" aria-label="Быстрые действия">
+                                <a href="{{ url('/orders') }}" class="tm-action-row">
+                                    <span class="tm-action-row__label">
+                                        <span class="tm-action-row__icon">@include('Partials.icon', ['name' => 'package'])</span>
+                                        Мои заказы
+                                    </span>
+                                    <span class="tm-action-row__side">
+                                        <b>{{ $ordersCount }}</b>
+                                        @include('Partials.icon', ['name' => 'chevron-right'])
+                                    </span>
+                                </a>
+                                <a href="{{ url('/favorites') }}" class="tm-action-row">
+                                    <span class="tm-action-row__label">
+                                        <span class="tm-action-row__icon">@include('Partials.icon', ['name' => 'heart'])</span>
+                                        Избранное
+                                    </span>
+                                    <span class="tm-action-row__side">
+                                        <b>{{ $favorites_count ?? 0 }}</b>
+                                        @include('Partials.icon', ['name' => 'chevron-right'])
+                                    </span>
+                                </a>
+                                <a href="{{ url('/cart') }}" class="tm-action-row">
+                                    <span class="tm-action-row__label">
+                                        <span class="tm-action-row__icon">@include('Partials.icon', ['name' => 'cart'])</span>
+                                        Корзина
+                                    </span>
+                                    <span class="tm-action-row__side">
+                                        <b>{{ $basket_quantity ?? 0 }}</b>
+                                        @include('Partials.icon', ['name' => 'chevron-right'])
+                                    </span>
+                                </a>
+                                <a href="{{ url('/notifications') }}" class="tm-action-row">
+                                    <span class="tm-action-row__label">
+                                        <span class="tm-action-row__icon">@include('Partials.icon', ['name' => 'bell'])</span>
+                                        Уведомления
+                                    </span>
+                                    <span class="tm-action-row__side">
+                                        <b>{{ $profileUnreadNotifications }}</b>
+                                        @include('Partials.icon', ['name' => 'chevron-right'])
+                                    </span>
+                                </a>
+                                <a href="{{ url('/support') }}" class="tm-action-row">
+                                    <span class="tm-action-row__label">
+                                        <span class="tm-action-row__icon">@include('Partials.icon', ['name' => 'support'])</span>
+                                        Поддержка
+                                    </span>
+                                    <span class="tm-action-row__side">
+                                        Telegram
+                                        @include('Partials.icon', ['name' => 'chevron-right'])
+                                    </span>
+                                </a>
+                            </nav>
+                        </div>
+                    </article>
+                </aside>
+            </div>
+        </div>
+
+        <!-- Редактирование поля: выезжающая панель -->
+        <dialog class="tm-dialog tm-dialog--sheet" id="tmEditDialog" aria-labelledby="tmEditTitle">
+            <form class="tm-dialog__surface" id="tmEditForm" method="dialog" novalidate>
+                <div class="tm-dialog__head">
+                    <h2 id="tmEditTitle">Изменить данные</h2>
+                    <button type="button" class="tm-icon-btn" data-dialog-close aria-label="Закрыть">
+                        @include('Partials.icon', ['name' => 'close'])
+                    </button>
+                </div>
+                <div class="tm-dialog__body">
+                    <p class="tm-dialog__lead">Изменения сразу попадут в оформление заказов. Проверьте данные перед сохранением.</p>
+
+                    <div class="tm-field" id="tmEditStandard">
+                        <label for="tmEditInput" id="tmEditLabel">Новое значение</label>
+                        <input class="tm-input" id="tmEditInput" name="value" type="text" autocomplete="off">
+                        <p class="tm-field-hint" id="tmEditHint"></p>
+                    </div>
+
+                    <div class="tm-region-fields" id="tmEditRegion" hidden>
+                        <div class="tm-field">
+                            <label for="tmEditRegionSelect">Область</label>
+                            <select class="tm-input"
+                                    id="tmEditRegionSelect"
+                                    name="region"
+                                    data-current-region="{{ $userRegionId }}">
+                                <option value="">Выберите область</option>
+                                @foreach(($regions ?? []) as $region)
+                                    <option value="{{ $region->id }}" {{ (string) $userRegionId === (string) $region->id ? 'selected' : '' }}>{{ $region->name }}</option>
                                 @endforeach
                             </select>
                         </div>
-
-                        <!-- Выбор района -->
-                        <div class="mb-3" style="margin-right: 10px; margin-left: 10px;">
-                            <label for="district" class="form-label">Выберите район</label>
-                            <select class="form-select" id="district" name="district">
-                                <option selected value="">Выберите...</option>
+                        <div class="tm-field">
+                            <label for="tmEditDistrictSelect">Район</label>
+                            <select class="tm-input"
+                                    id="tmEditDistrictSelect"
+                                    name="district"
+                                    data-current-district="{{ $userDistrictId }}">
+                                <option value="{{ $userDistrictId }}" selected>{{ $user->districts_name ?? 'Выберите район' }}</option>
                             </select>
                         </div>
-                    </form>
-                </div>
+                        <p class="tm-field-hint">Район доставки помогает рассчитать сроки и стоимость доставки.</p>
+                    </div>
 
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
-                    <button type="button" id="buttonChangeRegion" class="btn btn-primary" disabled>Изменить</button>
+                    <p class="tm-field-error" id="tmEditError" role="alert" hidden></p>
                 </div>
+                <div class="tm-dialog__foot">
+                    <button type="button" class="tm-btn tm-btn--ghost" data-dialog-close>Отмена</button>
+                    <button type="submit" class="tm-btn tm-btn--primary" id="tmEditSubmit">
+                        <span class="tm-btn__spinner" aria-hidden="true"></span>
+                        <span class="tm-btn__label" id="tmEditSubmitLabel">Сохранить</span>
+                        <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'arrow-right', 'size' => 15])</span>
+                    </button>
+                </div>
+            </form>
+        </dialog>
 
+        <!-- Подтверждение выхода -->
+        <dialog class="tm-dialog tm-dialog--compact" id="tmLogoutDialog" aria-labelledby="tmLogoutTitle">
+            <div class="tm-dialog__surface">
+                <div class="tm-dialog__head">
+                    <h2 id="tmLogoutTitle">Выйти из аккаунта?</h2>
+                    <button type="button" class="tm-icon-btn" data-dialog-close aria-label="Закрыть">
+                        @include('Partials.icon', ['name' => 'close'])
+                    </button>
+                </div>
+                <div class="tm-dialog__body">
+                    <p class="tm-dialog__lead">Заказы и избранное сохранятся. Для новых покупок понадобится снова войти по номеру телефона.</p>
+                </div>
+                <div class="tm-dialog__foot">
+                    <button type="button" class="tm-btn tm-btn--ghost" data-dialog-close>Остаться</button>
+                    <a href="{{ url('/logout') }}" class="tm-btn tm-btn--danger">Выйти</a>
+                </div>
             </div>
-        </div>
+        </dialog>
     </div>
 
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <script>
-        document.getElementById('region').addEventListener('change', function () {
-
-            let selectedValue = this.value; // Получаем value (ID региона)
-            const buttonChangeRegion = document.getElementById("buttonChangeRegion");
-            const regionData = document.getElementById("region");
-
-            if (!selectedValue) {
-                buttonChangeRegion.setAttribute("disabled", "disabled");
-            }
-
-            regionData.setAttribute('data-bs-region', selectedValue);
-        });
-
-        document.getElementById('district').addEventListener('change', function () {
-
-            let selectedValue = this.value; // Получаем value (ID региона)
-            const buttonChangeRegion = document.getElementById("buttonChangeRegion");
-            const districtData = document.getElementById("district");
-
-            if (!selectedValue || selectedValue === '0') {
-                buttonChangeRegion.setAttribute("disabled", "disabled");
-            } else {
-                buttonChangeRegion.removeAttribute("disabled");
-            }
-
-            districtData.setAttribute('data-bs-district', selectedValue);
-
-        });
-
-        document.getElementById('region').addEventListener('change', function () {
-            let regionId = this.value;
-            let districtSelect = document.getElementById('district');
-
-            if (!regionId) {
-                districtSelect.innerHTML = '<option value=0 selected>Выберите...</option>';
-                return;
-            }
-
-            fetch(`/registration/getDistricts?region_id=${regionId}`)
-                .then(response => response.json())
-                .then(data => {
-                    data.forEach(district => {
-                        let option = document.createElement('option');
-                        option.value = district.id;
-                        option.textContent = district.name;
-                        districtSelect.appendChild(option);
-                    });
-                })
-                .catch(error => console.error('Ошибка:', error));
-        });
-
-        document.getElementById("buttonChangeRegion").addEventListener('click', function () {
-            const regionData = document.getElementById("region");
-            const districtData = document.getElementById("district");
-
-            let regionId = regionData.getAttribute('data-bs-region');
-            let districtId = districtData.getAttribute('data-bs-district');
-
-            fetch('/user/updateUserRegions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',  // Устанавливаем заголовок для JSON
-                },
-                body: JSON.stringify({
-                    region_id: regionId,
-                    district_id: districtId,
-                }),
-            })
-                .then(response => response.json())
-                .then(data => {
-
-                    if (data.success) {
-
-                        location.reload();
-                    }
-
-                })
-                .catch(error => console.error('Ошибка:', error));
-
-        });
-
-        document.getElementById("logout").addEventListener('click', function () {
-
-            document.cookie = "auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
-            window.location.href = "/";
-        })
-
-    </script>
-
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const buttons = document.querySelectorAll(".input");
-            const modalElement = document.getElementById("exampleModal");
-            const modalElementError = document.getElementById("exampleModalError");
-            const modal = new bootstrap.Modal(modalElement);
-            const modalError = new bootstrap.Modal(modalElementError);
-            const buttonChangeData = document.getElementById("buttonChange");
-
-            buttons.forEach(button => {
-                button.addEventListener("click", function () {
-                    let change = this.getAttribute('data-bs-change');
-                    let target = this.getAttribute('data-bs-target');
-                    let whatever = this.getAttribute('data-bs-whatever');
-                    let labelChange = document.getElementById('change');
-                    let buttonChange = document.getElementById('buttonChange');
-                    let newInputData = document.getElementById('newInputData')
-                    let inputTarget = document.getElementById('target');
-                    let labelChangeTxt = document.getElementById('changeTxt');
-                    let exampleModalLabel = document.getElementById('exampleModalLabel');
-
-                    let Input = document.getElementById('newInputData');
-                    newInputData.value = "";
-
-                    const formattedText = change.replace(":", "").trim().toLowerCase();
-
-                    labelChange.innerHTML = change;
-                    inputTarget.value = target;
-                    labelChangeTxt.innerHTML = 'Изменить ' + formattedText + ':';
-                    newInputData.placeholder = 'Введите новой ' + formattedText;
-                    exampleModalLabel.innerHTML = 'Изменить ' + formattedText;
-                    buttonChange.setAttribute('data-bs-action', whatever);
-                    modal.show();
-
-
-                    function formatPhone(value, isPhone) {
-                        if (!isPhone) return value; // Если это не телефон, просто возвращаем введённое значение без изменений
-
-                        let numbers = value.replace(/\D/g, '').substring(0, 12);
-                        if (numbers.startsWith("996")) {
-                            numbers = numbers.slice(3);
-                        }
-                        let formatted = "+996";
-                        if (numbers.length > 0) formatted += `(${numbers.substring(0, 3)}`;
-                        if (numbers.length > 3) formatted += `) ${numbers.substring(3, 5)}`;
-                        if (numbers.length > 5) formatted += `-${numbers.substring(5, 7)}`;
-                        if (numbers.length > 7) formatted += `-${numbers.substring(7, 9)}`;
-
-                        return formatted;
-                    }
-
-
-                    if (whatever === 'phone') {
-                        isPhone = true; // Включаем форматирование для телефона
-
-                        Input.addEventListener('input', function () {
-                            this.value = formatPhone(this.value, isPhone);
-
-                            if (this.value.length !== 18) {
-                                buttonChange.setAttribute("disabled", "disabled");
-                            } else {
-                                buttonChange.removeAttribute("disabled");
-                                buttonChange.setAttribute('data-new-data', this.value);
-                            }
-                        });
-                    }
-
-                    if (whatever === 'address') {
-                        isPhone = false; // Отключаем форматирование для адреса
-
-                        Input.addEventListener('input', function () {
-                            this.value = formatPhone(this.value, isPhone); // Для адреса просто убираем форматирование
-                            buttonChange.removeAttribute("disabled"); // Кнопка доступна для ввода адреса
-                            buttonChange.setAttribute('data-new-data', this.value);
-                        });
-                    }
-
-                });
-            });
-
-
-            buttonChangeData.addEventListener('click', function () {
-
-                fetch('/user/updateUserData', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',  // Устанавливаем заголовок для JSON
-                    },
-                    body: JSON.stringify({
-                        action: this.getAttribute('data-bs-action'),
-                        newData: this.getAttribute('data-new-data'),
-                    }),
-                })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            location.reload();
-                        }
-
-                        if (data.error === 'this_phone_is_already_registered') {
-                            modalError.show();
-                            modal.hide();
-                        }
-
-                    })
-                    .catch(error => console.error('Ошибка:', error));
-            })
-
-        });
-    </script>
-
-    <style>
-        .custom-input {
-            padding: 7px; /* Внутренний отступ */
-        }
-
-        @media (max-width: 800px) {
-            .profile-info .row {
-                margin-bottom: 8px !important;
-            }
-
-            .btn {
-                padding: 6px 8px;
-                font-size: 20px;
-                margin-top: 10px; /* Устанавливаем отступ сверху */
-            }
-
-            .profile-title {
-                font-size: 20px;
-            }
-
-            .form-control-sm {
-                font-size: 20px;
-                padding: 5px;
-            }
-        }
-    </style>
+    <script src="{{ asset('js/tmarket-redesign.js') }}" defer></script>
 @endsection

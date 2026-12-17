@@ -17,9 +17,17 @@ class OrderSendMassageLM
 {
 
 
-    public static function orderProduct($count, $attributes):void
+    public static function orderProduct($count, $attributes): void
     {
-        $tg_bot = new TgBot('7659877584:AAF5hg1qtgANYRrhguwIPZFftbViFv_FIPE', '5204778806');
+        $token = config('services.telegram.bot_token');
+        $chatId = config('services.telegram.chat_id');
+
+        if (!$token || !$chatId) {
+            \Illuminate\Support\Facades\Log::info('Telegram-уведомление о заказе пропущено: не настроены TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID.');
+            return;
+        }
+
+        $tg_bot = new TgBot($token, $chatId);
 
         $user = BuyerUsers::$user;
         $product = Products::$product;
@@ -31,13 +39,16 @@ class OrderSendMassageLM
         $sum_prise_payment = number_format($sum_prise_payment, 0, ',');
         $sum_prise = number_format($sum_prise, 0, ',');
 
-        if ($attributes){
+        if ($attributes) {
             foreach ($attributes as $key => $value) {
+                if (is_array($value)) {
+                    $value = implode(', ', $value);
+                }
                 $attributes_txt .= "*$key:* $value\n";
             }
         }
 
-        $link_product = 'https://kosolove.ru/product/productOrderPage?product_id=';
+        $link_product = \product_url($product);
 
         $message_txt = "👏 *Новый заказ*\n\n";
 
@@ -57,8 +68,6 @@ class OrderSendMassageLM
         $message_txt .= "*Сумма к оплате: $sum_prise_payment*\n\n";
 
         $message_txt .= "📝 _Атрибуты:_\n$attributes_txt";
-        $link_product .= $product->id;
-
 
         TgManager::sendMessages(
             $tg_bot, [
@@ -68,16 +77,24 @@ class OrderSendMassageLM
     }
 
 
-    public static function orderProductBasket($count, $sum_prise, $order_id,):void
+    public static function orderProductBasket($count, $sum_prise, $order_id): void
     {
-        $tg_bot = new TgBot('7659877584:AAF5hg1qtgANYRrhguwIPZFftbViFv_FIPE', '5204778806');
+        $token = config('services.telegram.bot_token');
+        $chatId = config('services.telegram.chat_id');
+
+        if (!$token || !$chatId) {
+            \Illuminate\Support\Facades\Log::info('Telegram-уведомление о заказе корзины пропущено: не настроены TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID.');
+            return;
+        }
+
+        $tg_bot = new TgBot($token, $chatId);
         $user = BuyerUsers::$user;
         $prise = $sum_prise;
 
         $sum_prise = number_format($sum_prise, 0, ',');
         $sum_prise_payment = number_format($prise + $user->prise_delivery, 0, ',');
 
-        $link_product = 'https://kosolove.ru/users/UsersBasketOrders?order_id=';
+        $link_product = url('/users/UsersBasketOrders?order_id=' . $order_id . '&user_id=' . $user->id);
 
         $message_txt = "👏 *Новый заказ*\n\n";
 
@@ -92,10 +109,6 @@ class OrderSendMassageLM
         $message_txt .= "*Цена доставки: {$user->prise_delivery}*\n";
         $message_txt .= "*Количество товара: $count*\n";
         $message_txt .= "*Сумма к оплате: $sum_prise_payment*\n\n";
-
-        $link_product .= $order_id;
-        $link_product .= "&user_id=$user->id";
-
 
         TgManager::sendMessages(
             $tg_bot, [

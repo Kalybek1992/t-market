@@ -77,7 +77,7 @@
     }
 
     .divider {
-        border-color: #ddd;
+        border-color: #cfd8dc;
         margin: 5px 0;
     }
 

@@ -10,6 +10,21 @@ use App\Project\Models\BuyerUsers;
  */
 class BuyerUsersLM
 {
+    public static function normalizePhone(?string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $phone);
+
+        if (str_starts_with($digits, '996') && strlen($digits) >= 12) {
+            $digits = substr($digits, -9);
+        }
+
+        if (str_starts_with($digits, '0') && strlen($digits) === 10) {
+            $digits = substr($digits, 1);
+        }
+
+        return $digits;
+    }
+
     /**
      * @param string $email
      * @return array|null
@@ -19,13 +34,12 @@ class BuyerUsersLM
     {
         $build = BuyerUsers::newQueryBuilder()
             ->select([
-                'buyer_users.email as email',
+                'buyer_users.id as id',
                 'buyer_users.phone as phone',
             ])
             ->where([
-                //'email =' . "'" . $email . "'",
                 'phone =' . "'" . $phone . "'"
-            ], 'OR')
+            ])
             ->limit(1);
 
 

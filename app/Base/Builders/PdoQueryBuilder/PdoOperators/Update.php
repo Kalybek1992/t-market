@@ -39,9 +39,11 @@ class Update extends Operators
         $conditions = [];
 
         foreach ($this->conditions as $key_condition => $condition) {
-            if (str_contains($key_condition, '?')) {
+            if (is_string($key_condition) && str_contains($key_condition, '?')) {
                 $conditions[] = $key_condition;
                 $this->condition_values[] = $condition;
+            } elseif (is_string($key_condition)) {
+                $conditions[$key_condition] = $condition;
             } else {
                 $conditions[] = $condition;
             }

@@ -1,0 +1,688 @@
+(() => {
+    'use strict';
+
+    const ICON_CHECK = '<svg class="tm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    const ICON_ERROR = '<svg class="tm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>';
+
+    function initRedesign() {
+        const root = document.querySelector('.tm-redesign');
+        if (!root) return;
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+        function money(amount) {
+            const value = Number.isFinite(Number(amount)) ? Number(amount) : 0;
+            return `${new Intl.NumberFormat('ru-RU').format(value).replace(/\u00A0/g, ' ')} KGS`;
+        }
+
+        function formatKgPhone(value) {
+            let digits = String(value || '').replace(/\D/g, '');
+            if (digits.startsWith('996')) digits = digits.slice(3);
+            digits = digits.slice(0, 9);
+
+            let output = '+996';
+            if (digits.length > 0) output += ` (${digits.slice(0, 3)}`;
+            if (digits.length >= 3) output += ')';
+            if (digits.length > 3) output += ` ${digits.slice(3, 5)}`;
+            if (digits.length > 5) output += `-${digits.slice(5, 7)}`;
+            if (digits.length > 7) output += `-${digits.slice(7, 9)}`;
+            return output;
+        }
+
+        async function readJsonResponse(response) {
+            let data = null;
+            try {
+                data = await response.json();
+            } catch (error) {
+                data = null;
+            }
+            return { ok: response.ok, status: response.status, data: data || {} };
+        }
+
+        function serverErrorMessage(data, fallback) {
+            if (!data) return fallback;
+            if (data.error === 'this_phone_is_already_registered') {
+                return 'Этот номер уже привязан к другому аккаунту.';
+            }
+            if (data.error === 'incorrect_phone') {
+                return 'Введите номер полностью: +996 и 9 цифр.';
+            }
+            if (data.errors && typeof data.errors === 'object') {
+                const firstError = Object.values(data.errors)[0];
+                if (Array.isArray(firstError) && firstError.length > 0) {
+                    return String(firstError[0]);
+                }
+            }
+            if (typeof data.message === 'string' && data.message.trim() !== '') {
+                return data.message;
+            }
+            return fallback;
+        }
+
+        function friendlyErrorMessage(error, fallback) {
+            const message = error && typeof error.message === 'string' ? error.message.trim() : '';
+            if (!message || /failed to fetch|networkerror|load failed|network request failed/i.test(message)) {
+                return fallback;
+            }
+            return message;
+        }
+
+        /* Reveal on scroll — visible by default without JS */
+        const reveals = Array.from(root.querySelectorAll('.tm-reveal'));
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (!reduceMotion && 'IntersectionObserver' in window) {
+            root.classList.add('tm-anim-ready');
+            reveals.forEach((el, index) => {
+                el.style.setProperty('--tm-delay', `${Math.min(index, 6) * 55}ms`);
+            });
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                });
+            }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+
+            reveals.forEach((el) => observer.observe(el));
+        } else {
+            reveals.forEach((el) => el.classList.add('is-visible'));
+        }
+
+        /* Toasts */
+        let toastStack = root.querySelector('.tm-toast-stack');
+        if (!toastStack) {
+            toastStack = document.createElement('div');
+            toastStack.className = 'tm-toast-stack';
+            toastStack.setAttribute('aria-live', 'polite');
+            root.appendChild(toastStack);
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'tm-toast';
+            toast.setAttribute('role', 'status');
+            toast.innerHTML = ICON_CHECK;
+            const text = document.createElement('span');
+            text.textContent = message;
+            toast.appendChild(text);
+            toastStack.appendChild(toast);
+            window.setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                window.setTimeout(() => toast.remove(), 260);
+            }, 3200);
+        }
+
+        /* Native dialogs */
+        const dialogs = Array.from(root.querySelectorAll('dialog.tm-dialog'));
+
+        dialogs.forEach((dialog) => {
+            dialog.addEventListener('click', (event) => {
+                if (event.target === dialog) dialog.close();
+            });
+
+            dialog.querySelectorAll('[data-dialog-close]').forEach((button) => {
+                button.addEventListener('click', () => dialog.close());
+            });
+        });
+
+        root.querySelectorAll('[data-dialog-open]').forEach((trigger) => {
+            trigger.addEventListener('click', () => {
+                const dialog = root.querySelector(`#${trigger.dataset.dialogOpen}`);
+                if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+            });
+        });
+
+        /* ==================================================================
+           Profile · edit sheet (real endpoints)
+           ================================================================== */
+        function readProfileValue(key) {
+            const el = root.querySelector(`[data-profile-value="${key}"]`);
+            return el ? el.textContent.trim() : '';
+        }
+
+        const profileData = {
+            phone: readProfileValue('phone'),
+            region: readProfileValue('region'),
+            district: readProfileValue('district'),
+            address: readProfileValue('address'),
+        };
+
+        const editDialog = root.querySelector('#tmEditDialog');
+        const editForm = root.querySelector('#tmEditForm');
+        const editTitle = root.querySelector('#tmEditTitle');
+        const editStandard = root.querySelector('#tmEditStandard');
+        const editRegionWrap = root.querySelector('#tmEditRegion');
+        const editLabel = root.querySelector('#tmEditLabel');
+        const editInput = root.querySelector('#tmEditInput');
+        const editHint = root.querySelector('#tmEditHint');
+        const editError = root.querySelector('#tmEditError');
+        const editSubmit = root.querySelector('#tmEditSubmit');
+        const editSubmitLabel = root.querySelector('#tmEditSubmitLabel');
+        const regionSelect = root.querySelector('#tmEditRegionSelect');
+        const districtSelect = root.querySelector('#tmEditDistrictSelect');
+
+        let activeEditField = null;
+        let activeEditLoading = false;
+        let editRequestId = 0;
+        let districtLoadSeq = 0;
+
+        function setFieldError(fieldEl, errorEl, message) {
+            if (!fieldEl || !errorEl) return;
+            const hasError = Boolean(message);
+            fieldEl.classList.toggle('has-error', hasError);
+            errorEl.hidden = !hasError;
+            if (hasError) {
+                errorEl.innerHTML = `${ICON_ERROR}<span></span>`;
+                errorEl.querySelector('span').textContent = message;
+            } else {
+                errorEl.textContent = '';
+            }
+        }
+
+        function updateProfileDom() {
+            root.querySelectorAll('[data-profile-value]').forEach((el) => {
+                const key = el.dataset.profileValue;
+                if (key in profileData && profileData[key]) {
+                    el.textContent = profileData[key];
+                }
+            });
+        }
+
+        function setDeliveryFeeDisplay(priceValue) {
+            const el = root.querySelector('[data-profile-value="delivery_fee"]');
+            if (!el || priceValue === undefined || priceValue === null || priceValue === '') return;
+            el.textContent = money(priceValue);
+        }
+
+        function setEditLoading(loading) {
+            activeEditLoading = loading;
+            if (editSubmit) {
+                editSubmit.classList.toggle('is-loading', loading);
+                editSubmit.disabled = loading;
+            }
+            if (editSubmitLabel) {
+                editSubmitLabel.textContent = loading ? 'Сохраняем…' : 'Сохранить';
+            }
+            if (editInput) editInput.disabled = loading;
+            if (regionSelect) regionSelect.disabled = loading;
+            if (districtSelect) {
+                districtSelect.disabled = loading || districtSelect.dataset.loading === '1';
+            }
+        }
+
+        function populateDistrictsFromResponse(list, selectedDistrictId) {
+            if (!districtSelect) return;
+            districtSelect.innerHTML = '';
+            const districts = Array.isArray(list) ? list : [];
+
+            if (districts.length === 0) {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'В этой области нет районов';
+                districtSelect.appendChild(option);
+                return;
+            }
+
+            districts.forEach((district) => {
+                const option = document.createElement('option');
+                option.value = district.id;
+                option.textContent = district.name || '';
+                if (district.prise_delivery !== undefined && district.prise_delivery !== null) {
+                    option.dataset.price = district.prise_delivery;
+                }
+                if (selectedDistrictId && String(selectedDistrictId) === String(district.id)) {
+                    option.selected = true;
+                }
+                districtSelect.appendChild(option);
+            });
+
+            if (!selectedDistrictId) {
+                districtSelect.selectedIndex = 0;
+            }
+        }
+
+        async function loadDistricts(regionId, selectedDistrictId) {
+            if (!districtSelect) return;
+            const seq = ++districtLoadSeq;
+
+            if (!regionId) {
+                districtSelect.innerHTML = '<option value="">Сначала выберите область</option>';
+                districtSelect.disabled = false;
+                districtSelect.dataset.loading = '0';
+                return;
+            }
+
+            districtSelect.dataset.loading = '1';
+            districtSelect.disabled = true;
+            districtSelect.innerHTML = '<option value="">Загрузка районов…</option>';
+
+            try {
+                const response = await fetch(`/registration/getDistricts?region_id=${encodeURIComponent(regionId)}`, {
+                    headers: { 'Accept': 'application/json' },
+                });
+                const result = await readJsonResponse(response);
+                if (seq !== districtLoadSeq) return;
+                if (!result.ok || !Array.isArray(result.data)) {
+                    throw new Error('districts_failed');
+                }
+                populateDistrictsFromResponse(result.data, selectedDistrictId);
+            } catch (error) {
+                if (seq !== districtLoadSeq) return;
+                districtSelect.innerHTML = '<option value="">Не удалось загрузить районы</option>';
+                setFieldError(editRegionWrap, editError, 'Не удалось загрузить районы. Проверьте соединение и попробуйте ещё раз.');
+            } finally {
+                if (seq === districtLoadSeq) {
+                    districtSelect.dataset.loading = '0';
+                    districtSelect.disabled = activeEditLoading;
+                }
+            }
+        }
+
+        function resetEditDialog() {
+            if (!editForm) return;
+            editRequestId += 1;
+            districtLoadSeq += 1;
+            activeEditLoading = false;
+            activeEditField = null;
+            setFieldError(editStandard, editError, '');
+            setFieldError(editRegionWrap, editError, '');
+            if (editSubmit) {
+                editSubmit.classList.remove('is-loading');
+                editSubmit.disabled = false;
+            }
+            if (editSubmitLabel) editSubmitLabel.textContent = 'Сохранить';
+            if (editInput) editInput.disabled = false;
+            if (regionSelect) regionSelect.disabled = false;
+            if (districtSelect) {
+                districtSelect.disabled = false;
+                districtSelect.dataset.loading = '0';
+            }
+        }
+
+        function openEditDialog(field) {
+            if (!editDialog || !editForm || !editInput) return;
+            resetEditDialog();
+            activeEditField = field;
+
+            if (field === 'region' || field === 'district') {
+                editTitle.textContent = 'Область и район доставки';
+                editStandard.hidden = true;
+                editRegionWrap.hidden = false;
+
+                const currentRegion = regionSelect?.dataset.currentRegion || '';
+                if (regionSelect) {
+                    regionSelect.value = currentRegion;
+                    if (!regionSelect.value && regionSelect.options.length > 1) {
+                        regionSelect.selectedIndex = 1;
+                    }
+                }
+                loadDistricts(regionSelect?.value || '', districtSelect?.dataset.currentDistrict || '');
+            } else if (field === 'phone') {
+                editTitle.textContent = 'Номер телефона';
+                editLabel.textContent = 'Контактный номер';
+                editHint.textContent = 'На этот номер менеджер позвонит для подтверждения заказа.';
+                editInput.type = 'tel';
+                editInput.inputMode = 'tel';
+                editInput.placeholder = '+996 (777) 12-34-56';
+                editInput.value = profileData.phone;
+                editStandard.hidden = false;
+                editRegionWrap.hidden = true;
+            } else {
+                editTitle.textContent = 'Адрес доставки';
+                editLabel.textContent = 'Улица, дом, квартира';
+                editHint.textContent = 'Укажите улицу, номер дома и квартиры — курьер найдёт адрес без уточнений.';
+                editInput.type = 'text';
+                editInput.inputMode = 'text';
+                editInput.placeholder = 'ул. Чуй 100, кв. 12';
+                editInput.value = profileData.address;
+                editStandard.hidden = false;
+                editRegionWrap.hidden = true;
+            }
+
+            editDialog.showModal();
+            window.requestAnimationFrame(() => {
+                if (field === 'address' || field === 'phone') {
+                    editInput.focus();
+                    const end = editInput.value.length;
+                    editInput.setSelectionRange(end, end);
+                } else if (regionSelect) {
+                    regionSelect.focus();
+                }
+            });
+        }
+
+        root.querySelectorAll('[data-edit-field]').forEach((button) => {
+            button.addEventListener('click', () => openEditDialog(button.dataset.editField));
+        });
+
+        editInput?.addEventListener('input', () => {
+            if (activeEditField === 'phone') {
+                editInput.value = formatKgPhone(editInput.value);
+            }
+            setFieldError(editStandard, editError, '');
+        });
+
+        regionSelect?.addEventListener('change', () => {
+            setFieldError(editRegionWrap, editError, '');
+            loadDistricts(regionSelect.value, '');
+        });
+
+        districtSelect?.addEventListener('change', () => {
+            setFieldError(editRegionWrap, editError, '');
+        });
+
+        editForm?.addEventListener('submit', (event) => {
+            event.preventDefault();
+            if (!activeEditField || activeEditLoading) return;
+
+            const field = activeEditField;
+            let errorMessage = '';
+            let nextValue = '';
+
+            if (field === 'phone') {
+                const digits = editInput.value.replace(/\D/g, '').replace(/^996/, '');
+                if (digits.length < 9) {
+                    errorMessage = 'Введите номер полностью: +996 и 9 цифр.';
+                } else {
+                    nextValue = formatKgPhone(digits);
+                }
+            } else if (field === 'address') {
+                nextValue = editInput.value.trim();
+                if (nextValue.length < 5) {
+                    errorMessage = 'Укажите улицу, дом и квартиру.';
+                }
+            } else {
+                if (!regionSelect?.value) {
+                    errorMessage = 'Выберите область.';
+                } else if (!districtSelect?.value) {
+                    errorMessage = 'Выберите район доставки.';
+                }
+            }
+
+            if (errorMessage) {
+                const fieldWrap = (field === 'region' || field === 'district') ? editRegionWrap : editStandard;
+                setFieldError(fieldWrap, editError, errorMessage);
+                if (field === 'phone' || field === 'address') editInput.focus();
+                return;
+            }
+
+            const requestId = ++editRequestId;
+            setEditLoading(true);
+            setFieldError(field === 'region' || field === 'district' ? editRegionWrap : editStandard, editError, '');
+
+            if (field === 'region' || field === 'district') {
+                const regionId = regionSelect.value;
+                const districtId = districtSelect.value;
+                const regionName = regionSelect.selectedOptions[0]?.textContent.trim() || '';
+                const districtName = districtSelect.selectedOptions[0]?.textContent.trim() || '';
+                const districtPrice = districtSelect.selectedOptions[0]?.dataset.price;
+
+                fetch('/user/updateUserRegions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        region_id: Number(regionId),
+                        district_id: Number(districtId),
+                    }),
+                })
+                    .then(async (response) => {
+                        const result = await readJsonResponse(response);
+                        if (!result.ok || !result.data.success) {
+                            throw new Error(serverErrorMessage(result.data, 'Не удалось сохранить область и район. Попробуйте ещё раз.'));
+                        }
+                        return result;
+                    })
+                    .then(() => {
+                        if (requestId !== editRequestId) return;
+                        profileData.region = regionName;
+                        profileData.district = districtName;
+                        if (regionSelect) regionSelect.dataset.currentRegion = regionId;
+                        if (districtSelect) districtSelect.dataset.currentDistrict = districtId;
+                        setDeliveryFeeDisplay(districtPrice);
+                        updateProfileDom();
+                        editDialog.close();
+                        showToast('Область и район доставки обновлены');
+                    })
+                    .catch((error) => {
+                        if (requestId !== editRequestId) return;
+                        setEditLoading(false);
+                        setFieldError(editRegionWrap, editError, friendlyErrorMessage(error, 'Не удалось сохранить изменения. Попробуйте ещё раз.'));
+                    });
+                return;
+            }
+
+            fetch('/user/updateUserData', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({
+                    action: field,
+                    newData: nextValue,
+                }),
+            })
+                .then(async (response) => {
+                    const result = await readJsonResponse(response);
+                    if (!result.ok || !result.data.success) {
+                        throw new Error(serverErrorMessage(result.data, 'Не удалось сохранить изменения. Попробуйте ещё раз.'));
+                    }
+                    return result;
+                })
+                .then(() => {
+                    if (requestId !== editRequestId) return;
+                    profileData[field] = nextValue;
+                    updateProfileDom();
+                    editDialog.close();
+                    showToast(field === 'phone' ? 'Номер телефона обновлён' : 'Адрес доставки обновлён');
+                })
+                .catch((error) => {
+                    if (requestId !== editRequestId) return;
+                    setEditLoading(false);
+                    setFieldError(editStandard, editError, friendlyErrorMessage(error, 'Не удалось сохранить изменения. Попробуйте ещё раз.'));
+                    editInput?.focus();
+                });
+        });
+
+        editDialog?.addEventListener('close', resetEditDialog);
+
+        /* ==================================================================
+           Orders · filters
+           ================================================================== */
+        const filterButtons = Array.from(root.querySelectorAll('.tm-filter[data-filter]'));
+        const orderRows = Array.from(root.querySelectorAll('.tm-order-detail[data-status]'));
+        const emptyState = root.querySelector('#tmOrdersEmpty');
+        const orderList = root.querySelector('#tmOrdersList');
+
+        function applyOrderFilter(filter) {
+            if (!orderRows.length) return;
+            let visible = 0;
+
+            filterButtons.forEach((button) => {
+                button.setAttribute('aria-pressed', button.dataset.filter === filter ? 'true' : 'false');
+            });
+
+            orderRows.forEach((row) => {
+                const matches = filter === 'all' || row.dataset.status === filter;
+                row.hidden = !matches;
+                if (!matches) row.open = false;
+                if (matches) visible += 1;
+            });
+
+            if (emptyState) emptyState.hidden = visible > 0;
+            if (orderList) orderList.hidden = visible === 0;
+        }
+
+        filterButtons.forEach((button) => {
+            button.addEventListener('click', () => applyOrderFilter(button.dataset.filter));
+        });
+
+        root.querySelectorAll('[data-filter-all]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const allButton = filterButtons.find((item) => item.dataset.filter === 'all');
+                if (allButton) allButton.click();
+            });
+        });
+
+        /* ==================================================================
+           Checkout · quantity + summary + real submit
+           ================================================================== */
+        const checkoutGrid = root.querySelector('.tm-checkout-grid');
+        const qtyRoot = root.querySelector('[data-qty]');
+        const summaryGoods = root.querySelector('[data-summary-goods]');
+        const summaryTotal = root.querySelector('[data-summary-total]');
+        const summaryQty = root.querySelectorAll('[data-summary-qty]');
+        const mobileTotal = root.querySelector('[data-mobile-total]');
+        const unitPriceEl = checkoutGrid;
+        const deliveryCost = Number(checkoutGrid?.dataset.deliveryCost || 0);
+
+        let currentQuantity = 1;
+
+        if (qtyRoot && unitPriceEl) {
+            const unitPrice = Number(unitPriceEl.dataset.unitPrice || 0);
+            const minus = qtyRoot.querySelector('[data-qty-dec]');
+            const plus = qtyRoot.querySelector('[data-qty-inc]');
+            const output = qtyRoot.querySelector('[data-qty-value]');
+            const itemPrice = root.querySelector('[data-item-price]');
+            let quantity = Math.max(1, Number(output?.textContent || 1));
+            const MAX_QTY = 99;
+
+            const syncQty = () => {
+                quantity = Math.min(MAX_QTY, Math.max(1, quantity));
+                currentQuantity = quantity;
+                if (output) output.textContent = String(quantity);
+                if (minus) minus.disabled = quantity <= 1;
+                if (plus) plus.disabled = quantity >= MAX_QTY;
+
+                const goodsTotal = unitPrice * quantity;
+                const total = goodsTotal + deliveryCost;
+
+                if (itemPrice) itemPrice.textContent = money(goodsTotal);
+                if (summaryGoods) summaryGoods.textContent = money(goodsTotal);
+                if (summaryTotal) summaryTotal.textContent = money(total);
+                if (mobileTotal) mobileTotal.textContent = money(total);
+                summaryQty.forEach((el) => {
+                    el.textContent = `${quantity} шт.`;
+                });
+            };
+
+            minus?.addEventListener('click', () => {
+                quantity -= 1;
+                syncQty();
+            });
+
+            plus?.addEventListener('click', () => {
+                quantity += 1;
+                syncQty();
+            });
+
+            syncQty();
+        }
+
+        const confirmDialog = root.querySelector('#tmSuccessDialog');
+        const orderError = root.querySelector('#tmOrderError');
+        const confirmButtons = Array.from(root.querySelectorAll('[data-confirm-order]'));
+        let orderSubmitInProgress = false;
+
+        let orderProperties = {};
+        try {
+            orderProperties = JSON.parse(checkoutGrid?.dataset.orderProperties || '{}') || {};
+        } catch (error) {
+            orderProperties = {};
+        }
+
+        function setOrderLoading(loading) {
+            confirmButtons.forEach((button) => {
+                button.classList.toggle('is-loading', loading);
+                button.disabled = loading;
+                button.setAttribute('aria-busy', loading ? 'true' : 'false');
+                const label = button.querySelector('.tm-btn__label');
+                if (label) {
+                    if (!button.dataset.defaultLabel) button.dataset.defaultLabel = label.textContent;
+                    label.textContent = loading ? (button.dataset.loadingLabel || 'Отправляем заказ…') : button.dataset.defaultLabel;
+                }
+            });
+        }
+
+        function showOrderError(message) {
+            if (!orderError) return;
+            const textEl = orderError.querySelector('span');
+            if (textEl && message) textEl.textContent = message;
+            orderError.hidden = false;
+            orderError.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+        }
+
+        confirmButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                if (orderSubmitInProgress || button.classList.contains('is-loading')) return;
+
+                const productId = Number(checkoutGrid?.dataset.productId || 0);
+                if (!productId) {
+                    showOrderError('Не удалось определить товар. Обновите страницу и попробуйте ещё раз.');
+                    return;
+                }
+
+                if (orderError) orderError.hidden = true;
+                orderSubmitInProgress = true;
+                setOrderLoading(true);
+
+                fetch('/product/confirmOrder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        product_id: productId,
+                        quantity: currentQuantity,
+                        properties: orderProperties,
+                    }),
+                })
+                    .then(async (response) => {
+                        const result = await readJsonResponse(response);
+                        if (!result.ok || result.data.success === undefined) {
+                            throw new Error(serverErrorMessage(result.data, 'Не удалось отправить заказ. Проверьте соединение и попробуйте ещё раз.'));
+                        }
+                        return result;
+                    })
+                    .then(() => {
+                        orderSubmitInProgress = false;
+                        setOrderLoading(false);
+
+                        if (summaryTotal) {
+                            const totalEl = root.querySelector('[data-success-total]');
+                            if (totalEl) totalEl.textContent = summaryTotal.textContent;
+                        }
+                        const qtyEl = root.querySelector('[data-success-qty]');
+                        if (qtyEl) qtyEl.textContent = `${currentQuantity} шт.`;
+
+                        if (confirmDialog && typeof confirmDialog.showModal === 'function') {
+                            confirmDialog.showModal();
+                        } else {
+                            showToast('Заказ оформлен');
+                        }
+                    })
+                    .catch((error) => {
+                        orderSubmitInProgress = false;
+                        setOrderLoading(false);
+                        showOrderError(friendlyErrorMessage(error, 'Не удалось отправить заказ. Проверьте соединение и попробуйте ещё раз.'));
+                    });
+            });
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initRedesign);
+    } else {
+        initRedesign();
+    }
+})();

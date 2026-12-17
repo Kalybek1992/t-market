@@ -1,66 +1,101 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# T-MARKET (becLaravel)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Учебный интернет-магазин для рынка Кыргызстана на Laravel 11 с собственной PDO-обвязкой (`app/Base`, `app/Project`).
+Проект полностью запускается в Docker: PHP 8.3 + Apache, MariaDB 10.11.
 
-## About Laravel
+## Быстрый запуск
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Требуется установленный Docker Desktop.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```powershell
+docker compose up -d --build
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+После старта приложение доступно по адресу:
 
-## Learning Laravel
+- Сайт: **http://localhost:8080**
+- MariaDB (если нужно подключиться с хоста): `127.0.0.1:3307`, база `lovebot_db`, пользователь `lovebot`, пароль `lovebot_secret`
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Порты можно изменить в `.env` (`APP_PORT`, `DB_FORWARD_PORT`), затем перезапустить `docker compose up -d`.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+При первом запуске контейнер сам:
+1. ждёт готовности MariaDB;
+2. выполняет миграции;
+3. заполняет базу демо-данными (сидеры идемпотентны, повторный запуск не создаёт дубликаты);
+4. создаёт ссылку `public/storage`;
+5. запускает Apache.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Тестовые аккаунты
 
-## Laravel Sponsors
+Пароль у всех аккаунтов: `password123`
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+| Телефон | Магазин |
+|---|---|
+| `+996 (700) 00-00-01` | T-MARKET Официальный |
+| `+996 (700) 00-00-02` | TechnoPlus |
+| `+996 (700) 00-00-03` | Дом и Уют |
+| `+996 (555) 00-00-04` | — |
+| `+996 (777) 00-00-05` | — |
 
-### Premium Partners
+Также можно зарегистрировать новый аккаунт на странице `/register` и войти через `/login`.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Что реализовано дополнительно
 
-## Contributing
+- **100 уникальных фотографий товаров** в `public/image/products/` (у каждого товара своя картинка).
+- **Избранное**: кнопка-сердечко на карточках и странице товара, страница `/favorites`, счётчик в шапке.
+- **Корзина**: отдельная страница `/cart`, изменение количества, удаление, очистка корзины, итоговая сумма, оформление заказа.
+- **Личный кабинет**: `/profile` — контактные данные, адрес доставки, смена области/района, быстрые ссылки, последние заказы; `/orders` — полная история заказов.
+- **Страницы магазина**: `/shops/{id}` — товары конкретного продавца.
+- **Информационные страницы**: `/about`, `/support`, `/delivery`, `/privacy`, `/terms`, `/catalog`.
+- **Подборки с главной**: «Мужчинам», «Женщинам», «Детям», «Школа», «Стройка», «Гаджеты», «Автолюбителям», «Подарки» ведут на `/collections/{slug}` с привязанными товарами.
+- **Подкатегории и типы**: 15 категорий → 30 подкатегорий → 60 типов; ссылки видны в каталоге, на страницах категорий и в мобильном меню каталога.
+- **Магазины**: 3 магазина с обложками, страницы `/shops/{id}`, ссылка на продавца в карточках товаров и на странице товара.
+- **Кнопка «Показать ещё»**: догружает товары порциями по 30 с теми же карточками (избранное/корзина/магазин) и скрывается после последней порции на десктопе и планшетах.
+- **SEO**: ЧПУ-ссылки `/product/{id}/{slug}` и `/catalog/{category}/{subcategory}/{type}`, 301-редиректы со старых ссылок, meta title/description, canonical, Open Graph, JSON-LD (Product, BreadcrumbList, WebSite, Organization), `/sitemap.xml`, `/robots.txt`.
+- **Поиск**: подсказки в шапке, страница `/search`, поиск по названию/описанию с FULLTEXT и LIKE-фолбэком для составных слов.
+- **Telegram**: заказы и обращения поддержки отправляются в Telegram-бот. Токен и чат задаются в `.env`: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (если не заданы — заказ всё равно сохраняется, уведомление пропускается).
+- **Мобильная версия**: кликабельное нижнее меню, адаптивные корзина/избранное/профиль/каталог/товар.
+- **Страница товара (мобильная, вариант A «Единый поток»)**: галерея → карточка с ценой/наличием/количеством/покупкой/продавцом → липкая навигация по разделам → описание → характеристики с выбором параметров → отзывы → доставка/продавец → похожие товары. Параметры товара на десктопе вынесены под описание слева от карточки покупки.
+- **Корзина как переключатель**: на карточках товаров и странице товара (десктоп, мобильная строка покупки, нижняя панель) первое нажатие добавляет товар, повторное — удаляет; состояние сохраняется после перезагрузки, счётчик в шапке обновляется в обе стороны, на десктопе показываются исчезающие уведомления.
+- **Отзывы и комментарии**: рейтинг и отзывы на странице товара, голоса за отзывы, комментарии с ответами и отменой; счётчики берутся только из БД, пустые заглушки не выводятся.
+- **Уведомления**: `/notifications` — фильтры по категориям, непрочитанные, «Прочитать все», сводка и быстрые ссылки; счётчик и иконка в шапке.
+- **Выравнивание и поверхности**: контейнер `1480px` (контент `1440px`), шапка и футер выровнены по одним краям на всех десктопных ширинах; под цветными поверхностями (корзина, уведомления, профиль, заказы и др.) добавлен белый отступ перед футером; на страницах входа/регистрации убраны хлебные крошки.
+- Полностью убраны фейковые отзывы и статичные заглушки товара; подтянуты реальные рейтинги, атрибуты и изображения.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Документация по UX
 
-## Code of Conduct
+- `docs/uiux-redesign-pack.md` — правила и чек-лист UI/UX-редизайна (используются перед изменениями интерфейса).
+- `docs/ux-audit/README.md` — аудит страниц, принятые решения, список внедрённых правок и технический долг.
+- `public/ux-preview/` — статические HTML-макеты (мобильные A/B/C, десктопные страницы) для просмотра на `http://localhost:8080/ux-preview/`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Полезные команды
 
-## Security Vulnerabilities
+```powershell
+# логи приложения
+docker compose logs -f app
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# выполнить artisan внутри контейнера
+docker compose exec app php artisan migrate
+docker compose exec app php artisan db:seed
 
-## License
+# полностью пересоздать базу и заново заполнить её
+docker compose down -v
+docker compose up -d --build
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# остановить
+docker compose down
+```
+
+## Локальный запуск без Docker
+
+Если PHP 8.3 и MariaDB/MySQL уже установлены, укажите параметры подключения в `.env`
+(`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`), затем:
+
+```bash
+composer install
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve --port=8080
+```
+
+Собственная PDO-обвязка читает те же переменные `DB_*` из `.env` (с fallback на `app/Base/Constants/Settings/Db.php`).

@@ -13,6 +13,7 @@ use App\Project\Models\ProductImages;
 use App\Project\Models\ProductRatings;
 use App\Project\Models\UserShop;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ProductsShopController extends Controller
 {
@@ -45,8 +46,10 @@ class ProductsShopController extends Controller
 
         if (!empty($images)) {
             foreach ($images as $image) {
-                $path = $image->store('file-products', 'public');
-                $saved_images[] = 'https://kosolove.ru/storage/' . $path;
+                if ($image) {
+                    $path = $image->store('file-products', 'public');
+                    $saved_images[] = '/storage/' . $path;
+                }
             }
         }
 
@@ -54,7 +57,7 @@ class ProductsShopController extends Controller
             $extension = $video->getClientOriginalExtension();
             $filename = uniqid() . '.' . $extension;
             $path = $video->storeAs('file-products', $filename, 'public');
-            $saved_video = 'https://kosolove.ru/storage/' . $path;
+            $saved_video = '/storage/' . $path;
         }
 
         $products_id_max = ProductsLM::getProductsIdMax();
@@ -65,9 +68,12 @@ class ProductsShopController extends Controller
 
         $products_id_max = $products_id_max->id + 1;
 
+        $productSlug = Str::slug($product_name) ?: 'product-' . $products_id_max;
+
         ProductsLM::setNewProduct([
             'id' => $products_id_max,
             'name' => $product_name,
+            'slug' => $productSlug,
             'description' => $product_description,
             'quantity' => $product_quantity,
             'shop_id' => UserShop::$user_shop->id,
@@ -75,19 +81,25 @@ class ProductsShopController extends Controller
             'subcategories' => $category2,
             'types' => $category3 ?? 0,
             'price' => $product_price,
+            'sort_order' => $products_id_max,
             'created_at' => $created_at
         ]);
 
 
         $transformed_attributes = [];
-        if ($attributes){
-            $decoded_outer = json_decode($attributes, true);
-            foreach ($decoded_outer as $attribute) {
-                foreach ($attribute as $key => $value) {
-                    if (str_contains($value, '-')) {
-                        $value = explode('-', $value);
+        if ($attributes) {
+            $decoded_outer = is_array($attributes) ? $attributes : json_decode($attributes, true);
+            if (is_array($decoded_outer)) {
+                foreach ($decoded_outer as $attribute) {
+                    if (!is_array($attribute)) {
+                        continue;
                     }
-                    $transformed_attributes[$key] = $value;
+                    foreach ($attribute as $key => $value) {
+                        if (is_string($value) && str_contains($value, '-')) {
+                            $value = explode('-', $value);
+                        }
+                        $transformed_attributes[$key] = $value;
+                    }
                 }
             }
         }
@@ -120,6 +132,7 @@ class ProductsShopController extends Controller
         return response()->json([
             'success' => 'ок',
             'product_id' => $products_id_max,
+            'product_url' => product_path(['id' => $products_id_max, 'slug' => $productSlug]),
         ]);
     }
 }

@@ -12,11 +12,6 @@ use App\Project\Models\ProductCategories;
  */
 class ProductCategoriesLM
 {
-    /**
-     * @param string $email
-     * @return array|null
-     * @throws \Exception
-     */
     public static function getAllCategoriesJoin()
     {
         $build = ProductCategories::newQueryBuilder()
@@ -25,9 +20,11 @@ class ProductCategoriesLM
                 'pt.id as product_type_id',
                 'pt.subcategory_id as subcategory_id',
                 'pt.name as product_type_name',
+                'pt.slug as product_type_slug',
                 's.id as subcategories_id',
                 's.category_id as sub_category_id',
                 's.name as subcategories_name',
+                's.slug as subcategory_slug',
             ])
             ->leftJoin('subcategories s')
             ->on([
@@ -39,7 +36,6 @@ class ProductCategoriesLM
             ])->where([
                 'status =' . 1
             ]);
-
 
         $product_categories = PdoConnector::execute($build) ?? [];
 
@@ -55,12 +51,15 @@ class ProductCategoriesLM
         $category_ids = [];
 
         foreach ($product_categories as $product_category) {
+            $categorySlug = $product_category->slug ?? '';
 
             if (!in_array($product_category->id, $category_ids, true)) {
                 $category_ids[] = $product_category->id;
                 $categories[] = [
                     "id" => $product_category->id,
-                    "name" => $product_category->name_ru,
+                    "name" => $product_category->name_ru ?: $product_category->name,
+                    "slug" => $categorySlug,
+                    "url" => '/catalog/' . rawurlencode($categorySlug),
                     "svg" => $product_category->svg,
                     'subcategories' => []
                 ];
@@ -68,18 +67,25 @@ class ProductCategoriesLM
 
             if (!in_array($product_category->subcategories_id, $subcategory_ids, true)) {
                 $subcategory_ids[] = $product_category->subcategories_id;
+                $subSlug = $product_category->subcategory_slug ?? '';
                 $subcategories[] = [
                     "id" => $product_category->subcategories_id,
                     "name" => $product_category->subcategories_name,
+                    "slug" => $subSlug,
+                    "url" => '/catalog/' . rawurlencode($categorySlug) . '/' . rawurlencode($subSlug),
                     "sub_category_id" => $product_category->id, // id категории
                 ];
             }
 
             if (!in_array($product_category->product_type_id, $product_type_ids, true)) {
                 $product_type_ids[] = $product_category->product_type_id;
+                $subSlug = $product_category->subcategory_slug ?? '';
+                $typeSlug = $product_category->product_type_slug ?? '';
                 $product_types[] = [
                     "id" => $product_category->product_type_id,
                     "name" => $product_category->product_type_name,
+                    "slug" => $typeSlug,
+                    "url" => '/catalog/' . rawurlencode($categorySlug) . '/' . rawurlencode($subSlug) . '/' . rawurlencode($typeSlug),
                     "sub_category_id" => $product_category->subcategories_id, // id подкатегории
                 ];
             }
@@ -91,6 +97,8 @@ class ProductCategoriesLM
                     $categories[$key]['subcategories'][] = [
                         'id' => $subcategory['id'],
                         'name' => $subcategory['name'],
+                        'slug' => $subcategory['slug'],
+                        'url' => $subcategory['url'],
                         'types' => []
                     ];
                 }
@@ -103,15 +111,14 @@ class ProductCategoriesLM
                     if ($subcategory['id'] == $type['sub_category_id']) {
                         $categories[$key]["subcategories"][$key_sup]["types"][] = [
                             "id" => $type["id"],
-                            "name" => $type['name']
+                            "name" => $type['name'],
+                            "slug" => $type['slug'],
+                            "url" => $type['url'],
                         ];
                     }
                 }
             }
         }
-
-//        Log:
-//        info('Email:', [$categories]);
 
         return $categories;
     }
@@ -132,8 +139,10 @@ class ProductCategoriesLM
                 '*',
                 'pt.name as type_name',
                 'pt.id as type_id',
+                'pt.slug as type_slug',
                 's.name as sub_name',
                 's.id as sub_id',
+                's.slug as sub_slug',
             ]);
         }
 
@@ -142,6 +151,7 @@ class ProductCategoriesLM
                 '*',
                 's.name as sub_name',
                 's.id as sub_id',
+                's.slug as sub_slug',
             ]);
         }
 
@@ -172,38 +182,53 @@ class ProductCategoriesLM
                 'id =' . $product_categories_id,
             ]);
 
-        $categories = PdoConnector::execute($build)[0] ?? [];
-        $link_id = $categories->id ? "category=$categories->id" : "";
-        $link_sub_id = $categories->sub_id ? "&subcategory=$categories->sub_id" : "";
+        $categories = PdoConnector::execute($build)[0] ?? null;
+
+        if (!$categories) {
+            return [];
+        }
+
+        $categorySlug = $categories->slug ?? '';
+        $link_id = "category=$categories->id";
+        $link_sub_id = ($categories->sub_id ?? false) ? "&subcategory=$categories->sub_id" : "";
 
         $categories_array = [
             [
                 'id' => $categories->id,
                 'name' => $categories->name,
                 'link' => $link_id,
+                'slug' => $categorySlug,
+                'url' => $categorySlug ? '/catalog/' . rawurlencode($categorySlug) : '/products/catalog?' . $link_id,
             ]
         ];
 
-        if ($categories->sub_id ?? false){
+        if ($categories->sub_id ?? false) {
+            $subSlug = $categories->sub_slug ?? '';
             $categories_array[] = [
                 'id' => $categories->sub_id ?? false,
                 'name' => $categories->sub_name ?? false,
                 'link' => $link_id . $link_sub_id,
+                'slug' => $subSlug,
+                'url' => $categorySlug
+                    ? '/catalog/' . rawurlencode($categorySlug) . '/' . rawurlencode($subSlug)
+                    : '/products/catalog?' . $link_id . $link_sub_id,
             ];
         }
 
-        if ($categories->type_id ?? false){
-            $categories_array[] =  [
+        if ($categories->type_id ?? false) {
+            $subSlug = $categories->sub_slug ?? '';
+            $typeSlug = $categories->type_slug ?? '';
+            $categories_array[] = [
                 'id' => $categories->type_id ?? false,
                 'name' => $categories->type_name ?? false,
                 'link' => $link_id . $link_sub_id,
+                'slug' => $typeSlug,
+                'url' => $categorySlug
+                    ? '/catalog/' . rawurlencode($categorySlug) . '/' . rawurlencode($subSlug) . '/' . rawurlencode($typeSlug)
+                    : '/products/catalog?' . $link_id . $link_sub_id,
             ];
         }
 
-
-
         return $categories_array;
     }
-
-
 }

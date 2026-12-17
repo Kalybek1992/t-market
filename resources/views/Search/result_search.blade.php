@@ -1,110 +1,66 @@
 @extends('main')
+
+@section('title', 'Поиск: ' . $query . ' — T-MARKET Кыргызстан')
+@section('meta_description', 'Результаты поиска по запросу «' . $query . '» в интернет-магазине T-MARKET. Доставка по всей территории Кыргызстана.')
+@section('canonical', url('/search'))
+
 @section('content')
-    <div class="container pt-3">
-        <!-- Секция для вывода товаров (пример оформления карточек товаров) -->
-        <h2 class="pt-4 pb-3">
-            <i class="bi bi-search"></i> Результат поиска «{{$query}}»
-        </h2>
+    <div class="container pt-3 page-shell">
+        @include('Partials.breadcrumbs', ['items' => [['name' => 'Поиск']]])
+
+        <div class="page-hero mb-3">
+            <div>
+                <h1 class="page-title"><i class="bi bi-search"></i> Результаты поиска</h1>
+                <p class="page-subtitle">По запросу «{{ $query }}» найдено {{ count($products ?? []) }} товаров</p>
+            </div>
+        </div>
 
         @if(!$products)
-            <!-- Сообщение, если корзина пуста -->
-            <div class="alert alert-info" role="alert">
+            <div class="empty-state text-center mx-auto mt-4">
+                <div class="empty-state-icon"><i class="bi bi-search"></i></div>
+                <h2 class="h4 fw-bold mb-2">Ничего не найдено</h2>
+                <p class="text-muted mb-2">Найти «{{ $query }}» оказалось сложнее, чем мы думали.</p>
+                <ul class="text-muted small text-start d-inline-block mb-4">
+                    <li>Сократите запрос или задайте его в единственном числе</li>
+                    <li>Убедитесь, что наименование, бренд или модель написаны правильно</li>
+                    <li>Попробуйте поискать товар в каталоге</li>
+                </ul>
                 <div>
-                    - Найти «{{$query}}» оказалось сложнее, чем мы думали
-                </div>
-                <div>
-                    - Сократите запрос или задайте его в единственном числе
-                </div>
-                <div>
-                    - Убедитесь, что наименование, бренд или модель написаны правильно
-                </div>
-                <div>
-                    - Попробуйте поискать товар в каталоге
+                    <a href="{{ url('/catalog') }}" class="btn btn-brand">Перейти в каталог</a>
                 </div>
             </div>
         @endif
-        <div class="col1" data-query="{{ $query }}" data-category="{{ $category }}">
-            @include('Products.products')
-        </div>
 
+        <div class="col1" data-query="{{ $query }}" data-category="{{ $category }}">
+            @include('Products.products', ['products' => $products, 'productsTitle' => ''])
+            <div class="catalog-load-more-wrap" data-search-more-wrap @if(empty($hasMore)) hidden @endif>
+                <button type="button" class="catalog-load-more-btn" data-search-more>
+                    <span class="catalog-load-more-spinner" aria-hidden="true"></span>
+                    <span data-search-more-label>Показать ещё</span>
+                </button>
+            </div>
+        </div>
     </div>
 
-    <section id="product-list" class="container mt-4">
-        <!-- Здесь будут появляться продукты -->
-    </section>
-
-
-    <head>
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-        <!-- другие мета-теги -->
-    </head>
-    <!-- Скрипт js -->
-    <style>
-        @php
-            echo file_get_contents(config('app.css_path') . 'products.css')
-        @endphp
-    </style>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const productList = document.querySelector('#product-list');
-            let currentPage = 1; // Текущая страница
-            let isLoading = false; // Флаг загрузки
-            let query;  // Получаем product_id из Blade
-            let category;
+            const col = document.querySelector('.col1');
+            if (!col || typeof window.tmInitProductGridPager !== 'function') return;
 
-            document.querySelectorAll('.col1').forEach(function (element) {
-                query = element.dataset.query;  // Получаем product_id из Blade
-                category = element.dataset.category;
-            });
-
-            const loadProducts = () => {
-                if (isLoading) return;
-                isLoading = true;
-
-                fetch('/products/scrollSearch', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: JSON.stringify({
-                        page: currentPage,
-                        query: query,
-                        category: category // Передаем product_id и номер страницы
-                    })
+            window.tmInitProductGridPager({
+                endpoint: '/products/scrollSearch',
+                rowSelector: '.col1 .products-row',
+                wrapSelector: '[data-search-more-wrap]',
+                buttonSelector: '[data-search-more]',
+                labelSelector: '[data-search-more-label]',
+                payload: () => ({
+                    query: col.dataset.query || '',
+                    category: col.dataset.category || 'all'
                 })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.html) {
-                            productList.insertAdjacentHTML('beforeend', data.html);
-                        }
-
-                        if (data.nextPageUrl) {
-                            currentPage++; // Увеличиваем номер страницы
-                        } else {
-                            window.removeEventListener('scroll', handleScroll);
-                        }
-                    })
-                    .catch(err => console.error('Ошибка загрузки продуктов:', err))
-                    .finally(() => {
-                        isLoading = false; // Сбрасываем флаг после завершения загрузки
-                    });
-            };
-
-            const handleScroll = () => {
-                const scrollPosition = window.scrollY + window.innerHeight;
-                const bottomPosition = document.body.offsetHeight - 100;
-
-                if (scrollPosition >= bottomPosition) {
-                    loadProducts();
-                }
-            };
-
-            window.addEventListener('scroll', handleScroll);
+            });
         });
-
     </script>
 
 @endsection

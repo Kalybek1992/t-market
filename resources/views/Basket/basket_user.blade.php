@@ -1,384 +1,320 @@
 @extends('main')
 
+@section('title', 'Корзина — T-MARKET Кыргызстан')
+@section('meta_description', 'Корзина покупателя T-MARKET. Проверьте состав заказа, количество товаров и оформите доставку по Кыргызстану с оплатой при получении.')
+@section('canonical', url('/cart'))
+@section('robots', 'noindex, follow')
+
 @section('content')
-    <div class="container py-5">
-        @if(!$total_amount)
-            <!-- Сообщение, если корзина пуста -->
-            <h2 class="similar-products-title mb-3">
-                <i class="bi bi-cart"></i> Ваша корзина
-            </h2>
-            <div class="alert alert-info" role="alert">
-                Ваша корзина пуста. Добавьте товары в корзину.
-            </div>
-        @else
-            <h2 class="similar-products-title mb-3">
-                <i class="bi bi-cart-fill"></i> Ваша корзина
-            </h2>
-            @include('Order.information_about_buy')
-            <!-- Две колонки: row-cols-1 на узких экранах и row-cols-md-2 на экранах md и больше -->
-            <div class="row row-cols-1 row-cols-md-2 g-4">
-                @foreach($products as $product)
-                    <div class="col mb-3">
-                        <div
-                            class="card custom-rounded product-card shadow-lg p-3 bg-light border-0 rounded-6 position-relative">
-                            <!-- Кнопка удаления в верхнем правом углу -->
-                            <button id="delete_product_basket"
-                                    class="btn btn-outline-danger remove-item px-2 py-1 position-absolute top-0 end-0 m-2"
-                                    data-id="{{ $product->id }}">
-                                <i class="bi bi-trash"></i>
-                                <div style="font-size: 10px;">Удалить</div>
-                            </button>
+    @php
+        $isAuthed = !empty($user);
+        $deliveryCost = $isAuthed ? (int) ($user->prise_delivery ?? 0) : 0;
+        $deliveryDistrict = $isAuthed ? trim((string) ($user->districts_name ?? '')) : '';
+    @endphp
 
-                            <div class="d-flex gap-3 align-items-start">
-                                <!-- Изображение товара -->
-                                <img src="{{ json_decode($product->image_urls)[0] }}"
-                                     class="rounded-3 static-product-img"
-                                     style="object-fit: cover; width: 100px; height: 100px;"
-                                     alt="{{ $product->name }}"
-                                     data-bs-toggle="modal" data-bs-target="#modal-{{$product->id}}">
+    @include('Partials.breadcrumbs', ['items' => [['name' => 'Корзина']]])
 
-                                <!-- Описание товара -->
-                                <div class="flex-grow-1">
-                                    <a href="/product/productOrderPage?product_id={{$product->id}}"
-                                       style="text-decoration: none;">
-                                        <h5 class="fw-bold text-dark mb-1">{{ $product->name }}</h5>
-                                        <div class="rating text-warning">
-                                            @php
-                                                $stars = [
-                                                    1.0 => '⭐☆☆☆☆',
-                                                    2.0 => '⭐⭐☆☆☆',
-                                                    3.0 => '⭐⭐⭐☆☆',
-                                                    4.0 => '⭐⭐⭐⭐☆',
-                                                    5.0 => '⭐⭐⭐⭐⭐'
-                                                ][round($product->rating)];
-                                            @endphp
-                                            {{ $stars }}
-                                        </div>
-                                        <p class="text-muted small">
-                                            {{ $product->description }}
-                                        </p>
-                                    </a>
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261217b">
 
-                                    @include('Products.product_attributes')
-                                    <div id="price">
-                                         <span class="price text-dark fw-bold"
-                                               id="price-{{$product->id}}"
-                                               data-prise="{{ $product->price }}"
-                                               data-prise-sum="{{ number_format($product->price * $product->quantity, 0, ',', ' ') }}">
-                                        {{ number_format($product->price * $product->quantity, 0, ',', ' ') }} сом
-                                         </span>
-                                    </div>
+    <div class="tm-redesign tm-page-cart"
+         data-cart-root
+         data-authenticated="{{ $isAuthed ? '1' : '0' }}"
+         data-delivery-cost="{{ $deliveryCost }}">
+        <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
 
-                                    <div class="d-flex justify-content-between align-items-center">
+        <div class="tm-wrap" id="tm-main-content">
+            <header class="tm-page-head tm-reveal">
+                <div>
+                    <h1 class="tm-display">Корзина</h1>
+                    <p class="tm-lead">Проверьте товары и оформите заказ — оплата при получении, без предоплаты.</p>
+                </div>
+                <div class="tm-page-head__actions">
+                    <a href="{{ url('/catalog') }}" class="tm-btn tm-btn--secondary">
+                        @include('Partials.icon', ['name' => 'arrow-left', 'size' => 16])
+                        Продолжить покупки
+                    </a>
+                    @if($products)
+                        <button type="button" id="clearCartBtn" class="tm-btn tm-btn--ghost tm-cart-clear-btn">
+                            @include('Partials.icon', ['name' => 'trash', 'size' => 16])
+                            Очистить корзину
+                        </button>
+                    @endif
+                </div>
+            </header>
 
-                                        <div class="quantity-control d-flex align-items-center">
-                                            <button class="btn btn-outline-secondary"
-                                                    data-id-quantity="{{ $product->id }}"
-                                                    onclick="decreaseQuantity(this)">
-                                                −
-                                            </button>
-                                            <input type="text" id="{{$product->id}}" value="{{$product->quantity}}"
-                                                   class="form-control text-center mx-2 border-0"
-                                                   style="width: 50px; font-weight: bold;" readonly>
-                                            <button class="btn btn-outline-secondary"
-                                                    data-id-quantity="{{ $product->id }}"
-                                                    onclick="increaseQuantity(this)">
-                                                +
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+            @if(!$total_amount || !$products)
+                <article class="tm-bezel tm-bezel--soft tm-reveal">
+                    <div class="tm-bezel__inner">
+                        <div class="tm-empty">
+                            <span class="tm-empty__icon" aria-hidden="true">@include('Partials.icon', ['name' => 'cart', 'size' => 24])</span>
+                            <h3>Ваша корзина пуста</h3>
+                            <p>Добавьте товары из каталога — здесь появится состав заказа, стоимость и оформление в пару кликов.</p>
+                            <a href="{{ url('/catalog') }}" class="tm-btn tm-btn--primary">
+                                Перейти в каталог
+                                <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'arrow-right', 'size' => 15])</span>
+                            </a>
                         </div>
                     </div>
-                    <!-- Модальное окно -->
-                    <div class="modal fade custom-modal" id="modal-{{$product->id}}" tabindex="-1"
-                         aria-labelledby="modalLabel-{{$product->id}}" aria-hidden="true">
-                        <div class="modal-dialog modal-lg">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="modalLabel-{{$product->id}}">{{ $product->name }}</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                            aria-label="Close"></button>
+                </article>
+            @else
+                <div class="tm-cart-layout">
+                    <div class="tm-cart-main">
+                        <article class="tm-bezel tm-reveal">
+                            <div class="tm-bezel__inner">
+                                <div class="tm-panel-head">
+                                    <div>
+                                        <h2>Товары в заказе</h2>
+                                        <p>{{ $products_count }} {{ plural_ru($products_count, 'товар', 'товара', 'товаров') }} · {{ count($products) }} {{ plural_ru(count($products), 'позиция', 'позиции', 'позиций') }}</p>
+                                    </div>
                                 </div>
-                                <div class="modal-body mt-10">
-                                    <!-- Карусель -->
-                                    <div id="modal-carousel-{{$product->id}}" class="carousel slide"
-                                         data-bs-ride="carousel">
-                                        <div class="carousel-inner">
-                                            @foreach(json_decode($product->image_urls) as $index => $image_url)
-                                                <div class="carousel-item {{ $index === 0 ? 'active' : '' }}">
-                                                    <img src="{{ $image_url }}" class="d-block w-100 rounded-3"
-                                                         alt="{{ $product->name }}">
+
+                                <div class="tm-cart-list">
+                                    @foreach($products as $product)
+                                        @php
+                                            $images = json_decode($product->image_urls ?? '[]', true);
+                                            if (is_string($images)) {
+                                                $images = json_decode($images, true);
+                                            }
+                                            if (!is_array($images) || count($images) === 0) {
+                                                $images = ['/image/TestProductImg/product-test.png'];
+                                            }
+                                            $attrs = json_decode($product->attributes ?? '{}', true);
+                                            if (is_string($attrs)) {
+                                                $attrs = json_decode($attrs, true);
+                                            }
+                                            if (!is_array($attrs)) {
+                                                $attrs = [];
+                                            }
+                                        @endphp
+                                        <article class="tm-cart-item" data-cart-item="{{ $product->id }}">
+                                            <a href="{{ product_path($product) }}" class="tm-cart-item__image">
+                                                <img src="{{ $images[0] }}" alt="{{ $product->name }}" loading="lazy">
+                                            </a>
+                                            <div class="tm-cart-item__body">
+                                                <div class="tm-cart-item__top">
+                                                    <div class="tm-cart-item__title-wrap">
+                                                        <a class="tm-cart-item__title" href="{{ product_path($product) }}">{{ $product->name }}</a>
+                                                        <span class="tm-cart-item__rating">
+                                                            <img src="/icon/star-gold.svg" alt="" width="13" height="13">
+                                                            {{ number_format($product->rating ?? 0, 1) }}
+                                                        </span>
+                                                    </div>
+                                                    <button type="button"
+                                                            class="tm-cart-item__remove remove-item"
+                                                            data-id="{{ $product->id }}"
+                                                            aria-label="Удалить товар"
+                                                            title="Удалить товар">
+                                                        @include('Partials.icon', ['name' => 'trash', 'size' => 17])
+                                                    </button>
                                                 </div>
-                                            @endforeach
-                                        </div>
-                                        <button class="carousel-control-prev" type="button"
-                                                data-bs-target="#modal-carousel-{{$product->id}}" data-bs-slide="prev">
-                                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                            <span class="visually-hidden">Previous</span>
-                                        </button>
-                                        <button class="carousel-control-next" type="button"
-                                                data-bs-target="#modal-carousel-{{$product->id}}" data-bs-slide="next">
-                                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                            <span class="visually-hidden">Next</span>
-                                        </button>
-                                    </div>
+
+                                                @if($attrs)
+                                                    <div class="tm-cart-item__attrs">
+                                                        @foreach($attrs as $attrName => $attrValue)
+                                                            <span class="tm-cart-chip">
+                                                                {{ $attrName }}:
+                                                                {{ is_array($attrValue) ? implode(', ', $attrValue) : $attrValue }}
+                                                            </span>
+                                                        @endforeach
+                                                    </div>
+                                                @endif
+
+                                                <p class="tm-cart-item__desc">{{ \Illuminate\Support\Str::limit($product->description, 140) }}</p>
+
+                                                <div class="tm-cart-item__foot">
+                                                    <div class="tm-cart-qty" role="group" aria-label="Количество товара">
+                                                        <button type="button"
+                                                                class="tm-cart-qty__btn"
+                                                                data-qty-action="-1"
+                                                                data-product-id="{{ $product->id }}"
+                                                                aria-label="Уменьшить количество">
+                                                            @include('Partials.icon', ['name' => 'minus', 'size' => 15])
+                                                        </button>
+                                                        <input class="tm-cart-qty__input"
+                                                               id="qty-{{ $product->id }}"
+                                                               type="text"
+                                                               value="{{ $product->quantity }}"
+                                                               readonly
+                                                               aria-label="Количество">
+                                                        <button type="button"
+                                                                class="tm-cart-qty__btn"
+                                                                data-qty-action="1"
+                                                                data-product-id="{{ $product->id }}"
+                                                                aria-label="Увеличить количество">
+                                                            @include('Partials.icon', ['name' => 'plus', 'size' => 15])
+                                                        </button>
+                                                    </div>
+                                                    <div class="tm-cart-item__price"
+                                                         id="price-{{ $product->id }}"
+                                                         data-price="{{ $product->price }}">
+                                                        {{ number_format($product->price * $product->quantity, 0, ',', ' ') }} KGS
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </article>
+                                    @endforeach
                                 </div>
                             </div>
+                        </article>
+                    </div>
+
+                    <aside class="tm-cart-side" aria-label="Итог заказа">
+                        <div class="tm-bezel tm-bezel--sticky tm-reveal">
+                            <div class="tm-bezel__inner tm-cart-summary">
+                                <div class="tm-panel-head">
+                                    <div>
+                                        <h2>Ваш заказ</h2>
+                                        <p>Остался один шаг до оформления</p>
+                                    </div>
+                                </div>
+
+                                <dl class="tm-summary-list">
+                                    <div>
+                                        <dt>Товары <span data-cart-count-label>{{ $products_count }} шт.</span></dt>
+                                        <dd id="cart-subtotal">{{ number_format($total_amount, 0, ',', ' ') }} KGS</dd>
+                                    </div>
+                                    <div>
+                                        <dt>
+                                            Доставка
+                                            @if($isAuthed && $deliveryDistrict !== '')
+                                                <span>{{ $deliveryDistrict }}</span>
+                                            @endif
+                                        </dt>
+                                        <dd id="cart-delivery">
+                                            @if($isAuthed)
+                                                {{ number_format($deliveryCost, 0, ',', ' ') }} KGS
+                                            @else
+                                                <span class="tm-cart-delivery-note">После входа</span>
+                                            @endif
+                                        </dd>
+                                    </div>
+                                    <div class="tm-summary-total">
+                                        <dt>{{ $isAuthed ? 'К оплате' : 'Итого' }}</dt>
+                                        <dd id="cart-total">{{ number_format($total_amount + $deliveryCost, 0, ',', ' ') }} KGS</dd>
+                                    </div>
+                                </dl>
+
+                                <div class="tm-note tm-note--error tm-cart-order-error" id="cartOrderError" role="alert" hidden>
+                                    @include('Partials.icon', ['name' => 'alert-circle'])
+                                    <span id="cartOrderErrorText">Не удалось оформить заказ. Проверьте соединение и попробуйте ещё раз.</span>
+                                </div>
+
+                                @if($isAuthed)
+                                    <button type="button" id="orderButton" class="tm-btn tm-btn--primary tm-btn--wide tm-cart-order-btn">
+                                        <span class="tm-btn__spinner" aria-hidden="true"></span>
+                                        <span class="tm-btn__label">Оформить заказ</span>
+                                        <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'arrow-right', 'size' => 15])</span>
+                                    </button>
+                                    <p class="tm-cart-payment-note">
+                                        @include('Partials.icon', ['name' => 'shield-check', 'size' => 15])
+                                        Оплата при получении. После оформления менеджер позвонит и уточнит детали заказа.
+                                    </p>
+                                @else
+                                    <div class="tm-cart-auth-actions">
+                                        <a href="{{ url('/login') }}" class="tm-btn tm-btn--primary tm-btn--wide">
+                                            Войти и оформить заказ
+                                            <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'arrow-right', 'size' => 15])</span>
+                                        </a>
+                                        <a href="{{ url('/register') }}" class="tm-btn tm-btn--secondary tm-btn--wide">Зарегистрироваться</a>
+                                    </div>
+                                    <p class="tm-cart-payment-note">
+                                        @include('Partials.icon', ['name' => 'info', 'size' => 15])
+                                        Товары сохранятся в корзине после входа или регистрации.
+                                    </p>
+                                @endif
+
+                                <ul class="tm-cart-perks">
+                                    <li>
+                                        <span class="tm-cart-perks__icon">@include('Partials.icon', ['name' => 'wallet', 'size' => 16])</span>
+                                        <span><b>Без предоплаты</b><small>Оплата при получении</small></span>
+                                    </li>
+                                    <li>
+                                        <span class="tm-cart-perks__icon">@include('Partials.icon', ['name' => 'truck', 'size' => 16])</span>
+                                        <span><b>Доставка по Кыргызстану</b><small>Тариф по вашему району</small></span>
+                                    </li>
+                                    <li>
+                                        <span class="tm-cart-perks__icon">@include('Partials.icon', ['name' => 'support', 'size' => 16])</span>
+                                        <span><b>Поддержка на связи</b><small>Поможем с заказом</small></span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            @endif
+
+            <div data-cart-empty-after hidden>
+                <article class="tm-bezel tm-bezel--soft">
+                    <div class="tm-bezel__inner">
+                        <div class="tm-empty">
+                            <span class="tm-empty__icon" aria-hidden="true">@include('Partials.icon', ['name' => 'check-circle', 'size' => 24])</span>
+                            <h3>Заказ оформлен, корзина пуста</h3>
+                            <p>Статус и детали заказа уже доступны в разделе «Мои заказы». Менеджер свяжется с вами по указанному телефону.</p>
+                            <a href="{{ url('/orders') }}" class="tm-btn tm-btn--primary">
+                                Мои заказы
+                                <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'arrow-right', 'size' => 15])</span>
+                            </a>
                         </div>
                     </div>
-                @endforeach
+                </article>
             </div>
-        @endif
+        </div>
+
+        <!-- Подтверждение очистки корзины -->
+        <dialog class="tm-dialog tm-dialog--compact" id="clearCartDialog" aria-labelledby="clearCartTitle">
+            <div class="tm-dialog__surface">
+                <div class="tm-dialog__head">
+                    <h2 id="clearCartTitle">Очистить корзину?</h2>
+                    <button type="button" class="tm-icon-btn" data-dialog-close aria-label="Закрыть">
+                        @include('Partials.icon', ['name' => 'close'])
+                    </button>
+                </div>
+                <div class="tm-dialog__body">
+                    <p class="tm-dialog__lead">Все товары будут удалены из корзины. Это действие нельзя отменить.</p>
+                </div>
+                <div class="tm-dialog__foot">
+                    <button type="button" class="tm-btn tm-btn--ghost" data-dialog-close>Отмена</button>
+                    <button type="button" class="tm-btn tm-btn--danger" id="confirmClearCartBtn">
+                        <span class="tm-btn__spinner" aria-hidden="true"></span>
+                        <span class="tm-btn__label" data-clear-label>Очистить</span>
+                    </button>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- Успешное оформление заказа -->
+        <dialog class="tm-dialog tm-dialog--compact" id="successModal" aria-labelledby="successModalLabel">
+            <div class="tm-dialog__surface">
+                <div class="tm-dialog__head">
+                    <div class="tm-success-head">
+                        <span class="tm-success-icon" aria-hidden="true">
+                            @include('Partials.icon', ['name' => 'check-circle', 'size' => 24])
+                        </span>
+                        <h2 id="successModalLabel">Заказ оформлен</h2>
+                    </div>
+                    <button type="button" class="tm-icon-btn" data-dialog-close aria-label="Закрыть">
+                        @include('Partials.icon', ['name' => 'close'])
+                    </button>
+                </div>
+                <div class="tm-dialog__body">
+                    <p class="tm-dialog__lead">Ваш заказ успешно оформлен! Мы свяжемся с вами по указанному телефону, чтобы уточнить детали доставки.</p>
+                    <div class="tm-dialog__summary">
+                        <span>Статус заказа</span>
+                        <strong>В обработке</strong>
+                    </div>
+                    <p class="tm-dialog__lead">Статус и детали появятся в разделе «Мои заказы».</p>
+                </div>
+                <div class="tm-dialog__foot">
+                    <a href="{{ url('/') }}" class="tm-btn tm-btn--ghost">На главную</a>
+                    <a href="{{ url('/orders') }}" class="tm-btn tm-btn--primary">
+                        Мои заказы
+                        <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'arrow-right', 'size' => 15])</span>
+                    </a>
+                </div>
+            </div>
+        </dialog>
     </div>
 
-    <head>
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-        <!-- другие мета-теги -->
-    </head>
-
-    <section id="product-list" class="container mt-2">
-        <!-- Здесь будут появляться продукты -->
-    </section>
-
-    <!-- Стили -->
-    <style>
-
-        #price {
-            position: relative;
-            top: -25px; /* Поднимет элемент вверх на 10px */
-        }
-
-        .quantity-control {
-            position: relative;
-            top: -15px; /* Поднимет элемент вверх на 10px */
-        }
-
-        /* Фиксированный размер для статичного изображения товара */
-        .static-product-img {
-            width: 100px;
-            height: 100px;
-        }
-
-        .custom-rounded {
-            border-radius: 15px; /* Закругление 10px */
-        }
-
-        .price {
-            font-size: 1.1rem; /* Сделать меньше */
-        }
-
-        /* Адаптивные стили для смартфонов */
-        @media (max-width: 1000px) {
-            .product-card {
-                padding: 1rem;
-            }
-
-            .price {
-                font-size: 0.8rem; /* Сделать меньше */
-            }
-
-            .static-product-img {
-                width: 80px;
-                height: 80px;
-            }
-
-            .product-card .flex-grow-1 h5 {
-                font-size: 1rem;
-            }
-
-            .product-card .price {
-                font-size: 1.1rem;
-            }
-
-            .product-card .rating {
-                font-size: 0.9rem;
-            }
-
-            /* Уменьшаем промежутки между элементами, если необходимо */
-            .product-card .d-flex {
-                gap: 0.5rem;
-            }
-        }
-    </style>
-
-    <script>
-
-        function decreaseQuantity(e) {
-            let id_quantity = e.getAttribute('data-id-quantity');
-            let input = document.getElementById(id_quantity);
-
-            if (input) {
-                let qty = parseInt(input.value, 10); // Преобразуем в число
-                if (qty > 1) {
-                    input.value = qty - 1; // Уменьшаем значение
-                    let value = input.value
-                    sendCartRequest('-', id_quantity, value);
-                }
-            }
-        }
-
-        function increaseQuantity(e) {
-            let id_quantity = e.getAttribute('data-id-quantity');
-            let input = document.getElementById(id_quantity);
-
-            if (input) {
-                let qty = parseInt(input.value, 10); // Преобразуем в число
-                input.value = qty + 1; // Уменьшаем значение
-                let value = input.value
-                sendCartRequest('+', id_quantity, value);
-            }
-
-        }
-
-        function QuantityBasket(operator, product_id) {
-            let cartCountMob = document.getElementById('cartCountMob');
-            let cartCountDesc = document.getElementById('cart-count');
-            let productsCount = document.getElementById('products_count');
-            let cartPrise = document.getElementById('price-' + product_id);
-            let prise = cartPrise.getAttribute('data-prise');
-            let productsCountData = productsCount.getAttribute('data-productsCount');
-            let totalCostEL = document.getElementById('totalCost');
-            let totalCost = totalCostEL.getAttribute('data-total');
-            let ToPay = document.getElementById('ToPay');
-            let ToPayData = ToPay.getAttribute('data-ToPay')
-            let totalRes;
-
-            if (operator === '+') {
-                cartCountMob.innerHTML++;
-                cartCountDesc.innerHTML++;
-                productsCountData++;
-                totalRes = parseFloat(totalCost) + parseFloat(prise)
-            }
-
-            if (operator === '-') {
-                cartCountMob.innerHTML--;
-                cartCountDesc.innerHTML--;
-                productsCountData--;
-                totalRes = parseFloat(totalCost) - parseFloat(prise)
-            }
-
-
-            totalCostEL.setAttribute('data-total', totalRes);
-            let count = document.getElementById(product_id);
-            let resSumPrise = parseFloat(count.value) * parseFloat(prise);
-            let formattedSum = resSumPrise.toLocaleString('ru-RU');
-            let formattedTotalRes = totalRes.toLocaleString('ru-RU');
-            let resToPay = parseFloat(totalRes) + parseFloat(ToPayData);
-
-
-            resToPay = resToPay.toLocaleString('ru-RU');
-            productsCount.innerHTML = productsCountData + ' шт.';
-            productsCount.setAttribute('data-productsCount', productsCountData);
-
-            totalCostEL.innerHTML = formattedTotalRes + ' сом';
-            cartPrise.innerHTML = formattedSum + ' сом'; // Умножаем на 2
-            ToPay.innerHTML = resToPay + ' сом';
-        }
-
-        function sendCartRequest(operator, product_id, value) {
-
-            fetch('/user/updateCountCart', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': "{{ csrf_token() }}"
-                },
-                body: JSON.stringify({
-                    product_id: product_id,
-                    quantity: value
-                })
-            })
-                .then(response => response.json())
-                .then(data => {
-                    QuantityBasket(operator, product_id);
-                })
-                .catch(error => console.error('Ошибка добавления в корзину:', error));
-        }
-
-        function removeClick() {
-
-            document.querySelectorAll(".remove-item").forEach(button => {
-                button.addEventListener("click", function () {
-                    let productId = this.getAttribute("data-id");
-
-                    fetch("/user/removeCart", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "X-CSRF-TOKEN": "{{ csrf_token() }}" // CSRF-токен для защиты
-                        },
-                        body: JSON.stringify({product_id: productId})
-                    })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.success) {
-                                location.reload();
-                            }
-                        })
-                        .catch(error => {
-                            console.error("Ошибка:", error);
-                            alert("Ошибка запроса.");
-                        });
-                });
-            });
-        }
-
-        document.addEventListener("DOMContentLoaded", function () {
-            removeClick();
-        });
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const productList = document.querySelector('#product-list');
-            let currentPage = 1; // Текущая страница
-            let isLoading = false; // Флаг загрузки
-
-            const loadProducts = () => {
-                if (isLoading) return;
-                isLoading = true;
-                fetch('/user/userBasketScroll', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: JSON.stringify({
-                        page: currentPage
-                    })
-                })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.html) {
-                            productList.insertAdjacentHTML('beforeend', data.html);
-                        }
-                        if (data.nextPageUrl) {
-                            removeClick();
-                            currentPage++; // Увеличиваем номер страницы
-                        } else {
-                            window.removeEventListener('scroll', handleScroll);
-                        }
-                    })
-                    .catch(err => console.error('Ошибка загрузки продуктов:', err))
-                    .finally(() => {
-                        isLoading = false; // Сбрасываем флаг после завершения загрузки
-                    });
-
-
-            };
-
-            const handleScroll = () => {
-                const scrollPosition = window.scrollY + window.innerHeight;
-                const bottomPosition = document.body.offsetHeight - 100;
-
-                if (scrollPosition >= bottomPosition) {
-                    loadProducts();
-                }
-            };
-
-            window.addEventListener('scroll', handleScroll);
-        });
-    </script>
-
+    <script src="{{ asset('js/tmarket-redesign.js') }}" defer></script>
+    <script src="{{ asset('js/tmarket-cart.js') }}" defer></script>
 @endsection

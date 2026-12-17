@@ -115,7 +115,7 @@
         document.getElementById('searchButton').addEventListener('click', function () {
             let button = document.querySelector('#dropdownMenu2')
             let category = button.getAttribute('data-category');
-            window.location.href = '/products/searchPage' + '?category=' + category + '&query=' + query; // Замени на нужную ссылку
+            window.location.href = '/search?query=' + encodeURIComponent(query);
         });
 
 
@@ -127,7 +127,7 @@
         let form = new FormData();
         form.append('query', query);
         form.append('category', category);
-        searchInput.href = '/products/searchPage' + '?category=' + category + '&query=' + query;
+        searchInput.href = '/search?query=' + encodeURIComponent(query);
 
 
         // Отправка POST-запроса
@@ -277,7 +277,7 @@
     }
 
     /* Элементы внутри карточки товара */
-    .product-img {
+    .product-result .product-img {
         border-radius: 50%; /* Сделаем изображение круглым */
     }
 

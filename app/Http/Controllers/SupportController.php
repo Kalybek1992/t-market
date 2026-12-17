@@ -11,8 +11,18 @@ class SupportController extends Controller
 {
     public function support(Request $request)
     {
+        $user = BuyerUsers::$user;
+        $userPhone = null;
+
+        if ($user) {
+            $phone = $user->phone;
+            if (is_string($phone) && trim($phone) !== '') {
+                $userPhone = trim($phone);
+            }
+        }
+
         return view('Support.support', [
-            'user_phone' => BuyerUsers::$user->phone ?? null,
+            'user_phone' => $userPhone,
         ]);
     }
 

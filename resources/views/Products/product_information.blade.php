@@ -1,8 +1,35 @@
+@php
+    $productImages = json_decode($product->image_urls ?? '[]', true);
+    if (!is_array($productImages) || count($productImages) === 0) {
+        $productImages = ['/image/TestProductImg/product-test.png'];
+    }
+    $productRating = $product->rating ?? 0;
+    $decodedAttributes = json_decode($product->attributes ?? '{}', true);
+    if (!is_array($decodedAttributes)) {
+        $decodedAttributes = [];
+    }
+    $isFavorite = in_array((int) $product->id, $favorite_ids ?? [], true);
+    $isInCart = !empty($isInCart ?? false);
+    $seller = shop_data((int) $product->shop_id);
+    $productReviews = product_reviews((int) $product->id);
+    $productReviewsCount = count($productReviews);
+    $productRatingBars = product_rating_breakdown((int) $product->id, (float) $productRating);
+    $variantAttributesMobile = [];
+    $characteristicAttributesMobile = [];
+    foreach ($decodedAttributes as $attrKey => $attrValue) {
+        if (is_array($attrValue)) {
+            $variantAttributesMobile[$attrKey] = $attrValue;
+        } else {
+            $characteristicAttributesMobile[$attrKey] = $attrValue;
+        }
+    }
+@endphp
+
 <div class="product">
     <!-- ДЕСКТОПНАЯ ВЕРСИЯ -->
     <div class="product-desktop">
         <div class="product-title">
-            Мужская базовая футболка oversize из 100% хлопка TВОЕ – дышащая летняя футболка для
+            {{ $product->name }}
         </div>
 
         <div class="product-body">
@@ -11,365 +38,633 @@
                 <div class="gallery">
                     <!-- Главная картинка  -->
                     <div class="gallery-main">
-                        <img src="/image/TestProductImg/product-test.png" alt="">
+                        <img id="mainProductImage"
+                             src="{{ $productImages[0] }}"
+                             alt="{{ $product->name }}"
+                             role="button"
+                             tabindex="0"
+                             aria-label="Открыть фото товара: {{ $product->name }}"
+                             data-lightbox-group="product-{{ (int) $product->id }}"
+                             data-lightbox-caption="{{ $product->name }}"
+                             data-lightbox-trigger>
+                        <button type="button"
+                                class="gallery-zoom"
+                                data-lightbox-group="product-{{ (int) $product->id }}"
+                                data-lightbox-caption="{{ $product->name }}"
+                                aria-label="Открыть фото товара в увеличенном виде">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 3H3v6M15 3h6v6M21 15v6h-6M3 15v6h6"/>
+                            </svg>
+                        </button>
                     </div>
 
                     <!-- Топ картинок слайдер снизу -->
                     <div class="gallery-thumbs">
-                        <div class="gallery-thumb active">
-                            <img src="/image/TestProductImg/product-test.png" alt="">
-                        </div>
-                        <div class="gallery-thumb">
-                            <img src="/image/TestProductImg/product-test.png" alt="">
-                        </div>
-                        <div class="gallery-thumb">
-                            <img src="/image/TestProductImg/product-test.png" alt="">
-                        </div>
-                        <div class="gallery-thumb">
-                            <img src="/image/TestProductImg/product-test.png" alt="">
-                        </div>
-                        <div class="gallery-thumb">
-                            <img src="/image/TestProductImg/product-test.png" alt="">
-                        </div>
-                        <div class="gallery-thumb">
-                            <img src="/image/TestProductImg/product-test.png" alt="">
-                        </div>
+                        @foreach($productImages as $index => $image)
+                            <div class="gallery-thumb {{ $index === 0 ? 'active' : '' }}"
+                                 data-image="{{ $image }}"
+                                 data-lightbox-group="product-{{ (int) $product->id }}"
+                                 data-lightbox-caption="{{ $product->name }}"
+                                 role="button"
+                                 tabindex="0"
+                                 aria-label="Фото {{ $loop->iteration }} из {{ count($productImages) }}"
+                                 aria-pressed="{{ $index === 0 ? 'true' : 'false' }}">
+                                <img src="{{ $image }}" alt="{{ $product->name }}">
+                            </div>
+                        @endforeach
                     </div>
                 </div>
 
-                <a href="#reviews-and-description-section" class="js-tab-link" data-tab="reviews">
-                    <div class="product-reviews">
-                        <div class="reviews-header">
-                            <img class="reviews-icon" src="/icon/reviews.svg" alt="icon">
-
-                            <div class="reviews-text">
-                                Отзывы: 169
-                            </div>
-                        </div>
-
-                        <div class="review-item">
-                            <div class="review-avatar">Е</div>
-                            <div class="review-name">Елена О.</div>
-                            <div class="review-line"></div>
-                            <div class="review-date">21 февраля 2026</div>
-                            <div class="review-rating">
-                                <img src="/icon/star-gold.svg" alt="">
-                                <img src="/icon/star-gold.svg" alt="">
-                                <img src="/icon/star-gold.svg" alt="">
-                                <img src="/icon/star-gold.svg" alt="">
-                                <img src="/icon/star-rotten.svg" alt="">
-                            </div>
-                        </div>
-                        <div class="review-text-main">
-                            Купил эту футболку, в целом норм, материал приятный, сидит свободно...
-                        </div>
-                    </div>
-                </a>
             </div>
 
             <!-- Правая колонка -->
             <div class="product-right">
                 <div class="content-box">
                     <div class="product-info">
-                        <div class="product-description">
-                            Мужская базовая футболка из мягкого и приятного к телу хлопка, созданная для повседневного комфорта и универсального стиля...
+                        <div class="product-info-left">
+                            <div class="product-description">
+                                {{ $product->description }}
+                            </div>
+
+                            @include('Products.product_attributes', ['attributesPart' => 'variants'])
                         </div>
 
                         <div class="product-card-section">
                             <div class="product-card-row">
                                 <div class="product-card-left">
                                     <div class="product-price-section">
-                                        <span class="product-price-section-new">5 500 KGS</span>
-                                        <span class="product-price-section-old">6 500 KGS</span>
+                                        <span class="product-price-section-new">{{ number_format($product->price, 0, ',', ' ') }} KGS</span>
                                     </div>
                                 </div>
                                 <div class="product-card-right">
                                     <div class="product-rating">
                                         <img class="product-rating-img" src="/icon/rating-img.svg" alt="звезда">
-                                        4.0
+                                        {{ number_format($productRating, 1) }}
                                     </div>
                                 </div>
                             </div>
 
                             <div class="quantity-wrapper">
-                                <div class="quantity">
-                                    <button class="quantity-btn">-</button>
-                                    <input class="quantity-input" type="text" value="1">
-                                    <button class="quantity-btn">+</button>
+                                <div class="quantity" role="group" aria-label="Количество товара">
+                                    <button class="quantity-btn" type="button" data-delta="-1" aria-label="Уменьшить количество">&minus;</button>
+                                    <input class="quantity-input" id="productQuantityInput" type="text" value="1" readonly aria-label="Количество">
+                                    <button class="quantity-btn" type="button" data-delta="1" aria-label="Увеличить количество">+</button>
                                 </div>
+                                <div class="product-delivery product-stock">В наличии: {{ $product->quantity }} шт.</div>
                             </div>
 
                             <div class="product-actions">
-                                <button class="action-btn action-cart">
-                                    <img class="basket-img" src="/icon/basket-product-btn-inactive.svg">
+                                <button class="action-btn action-cart {{ $isInCart ? 'is-in-cart' : '' }}" id="addToCartBtn" type="button" title="{{ $isInCart ? 'Убрать из корзины' : 'Добавить в корзину' }}" aria-label="{{ $isInCart ? 'Убрать из корзины' : 'Добавить в корзину' }}" aria-pressed="{{ $isInCart ? 'true' : 'false' }}">
+                                    <img class="basket-img" src="{{ $isInCart ? '/icon/basket-product-btn-active.svg' : '/icon/basket-product-btn-inactive.svg' }}" alt="В корзину">
                                 </button>
-                                <button class="action-btn action-buy">Купить</button>
-                                <button class="action-btn action-favorite">
-                                    <img class="heart-img" src="/icon/unpressed-heart.svg">
+                                <button class="action-btn action-buy" id="buyNowBtn" type="button">Купить</button>
+                                <button class="action-btn action-favorite {{ $isFavorite ? 'active' : '' }}" type="button" data-favorite-product="{{ $product->id }}" aria-label="В избранное" aria-pressed="{{ $isFavorite ? 'true' : 'false' }}">
+                                    <img class="heart-img" src="{{ $isFavorite ? '/icon/pressed-heart.svg' : '/icon/unpressed-heart.svg' }}" alt="Избранное">
                                 </button>
                             </div>
 
-                            <div class="product-delivery">Доставка от 10 дней</div>
+                            <div class="product-delivery">Доставка по Кыргызстану — 1–3 дня</div>
+                            <div class="product-seller mt-2">
+                                Продавец: <a href="{{ url('/shops/' . $seller['id']) }}">{{ $seller['name'] }}</a>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="product-spec">
-                    <div class="product-spec-title">
-                        Длина, м:
-                        <span class="product-spec-value">0.8</span>
-                    </div>
-                    <div class="product-spec-buttons">
-                        <div class="spec-btn spec-active">0.8</div>
-                        <div class="spec-btn">0.4</div>
-                        <div class="spec-btn">0.6</div>
-                        <div class="spec-btn spec-gray">1</div>
-                        <div class="spec-btn spec-gray">3</div>
-                    </div>
-                </div>
+                @include('Products.product_attributes', ['attributesPart' => 'characteristics'])
 
-                <div class="product-characteristics">
-                    <div class="characteristics-header">
-                        <div class="product-characteristics-title">Характеристики</div>
-                        <a href="#reviews-and-description-section" class="js-tab-link" data-tab="description">
-                            <div class="go-to-description">
-                                Перейти к описанию
-                                <img class="go-to-description-icon" src="/icon/arrow-to-the-right.svg" alt="icon">
-                            </div>
-                        </a>
-                    </div>
-
-                    <div class="characteristic-row">
-                        <div class="char-key">Тип</div>
-                        <div class="char-dots"></div>
-                        <div class="char-value">Футболка</div>
-                    </div>
-                    <div class="characteristic-row">
-                        <div class="char-key">Цвет</div>
-                        <div class="char-dots"></div>
-                        <div class="char-value">Чёрный</div>
-                    </div>
-                    <div class="characteristic-row">
-                        <div class="char-key">Вес товара, г</div>
-                        <div class="char-dots"></div>
-                        <div class="char-value">3.154 г</div>
-                    </div>
-                    <div class="characteristic-row">
-                        <div class="char-key">Бренд</div>
-                        <div class="char-dots"></div>
-                        <div class="char-value">TALAS WEAR</div>
-                    </div>
-                    <div class="characteristic-row">
-                        <div class="char-key">Материал</div>
-                        <div class="char-dots"></div>
-                        <div class="char-value">Дерматин</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- МОБИЛЬНАЯ ВЕРСИЯ -->
-    <div class="product-mobile">
-        <!-- 1. Галерея -->
-        <div class="gallery">
-            <div class="gallery-main">
-                <button class="mobile-product-heart-btn" type="button" aria-label="В избранное">
-                    <img class="heart-img" src="/icon/unpressed-heart.svg" alt="">
-                </button>
-                <img src="/image/TestProductImg/product-test.png" alt="">
-                <div class="mobile-product-rating-card">
-                    <img class="rating-img" src="/icon/rating-img.svg" alt="">
-                    4.0
-                </div>
-            </div>
-            <div class="gallery-thumbs">
-                <div class="gallery-thumb active">
-                    <img src="/image/TestProductImg/product-test.png" alt="">
-                </div>
-                <div class="gallery-thumb">
-                    <img src="/image/TestProductImg/product-test.png" alt="">
-                </div>
-                <div class="gallery-thumb">
-                    <img src="/image/TestProductImg/product-test.png" alt="">
-                </div>
-                <div class="gallery-thumb">
-                    <img src="/image/TestProductImg/product-test.png" alt="">
-                </div>
-                <div class="gallery-thumb">
-                    <img src="/image/TestProductImg/product-test.png" alt="">
-                </div>
-                <div class="gallery-thumb">
-                    <img src="/image/TestProductImg/product-test.png" alt="">
-                </div>
-            </div>
-        </div>
-
-        <!-- 2. Выбор атрибутов -->
-        <div class="product-spec">
-            <div class="product-spec-title">
-                Длина, м:
-                <span class="product-spec-value">0.8</span>
-            </div>
-            <div class="product-spec-buttons">
-                <div class="spec-btn spec-active">0.8</div>
-                <div class="spec-btn">0.4</div>
-                <div class="spec-btn">0.6</div>
-                <div class="spec-btn spec-gray">1</div>
-                <div class="spec-btn spec-gray">3</div>
-            </div>
-        </div>
-
-        <!-- 3. Название товара -->
-        <div class="product-title">
-            Мужская базовая футболка oversize из 100% хлопка TВОЕ – дышащая летняя футболка для
-        </div>
-
-        <!-- 4. Вкладки О товаре / Характеристики / Оценка -->
-        <div class="product-tabs-mobile">
-            <div class="tabs-wrapper">
-                <div class="tab-block">
-                    <button class="tab-btn-mobile active" data-tab="about">О товаре</button>
-                </div>
-                <div class="tab-block">
-                    <button class="tab-btn-mobile" data-tab="characteristics">Характеристики</button>
-                </div>
-                <div class="tab-block">
-                    <button class="tab-btn-mobile" data-tab="rating">Оценка товара</button>
-                </div>
-            </div>
-
-            <div class="tab-content tab-about block">
-                <div class="text-wrap collapsed">
-                    <div class="product-description-full">Мужская базовая футболка из мягкого и приятного к телу хлопка, созданная для повседневного комфорта и универсального стиля. Материал хорошо пропускает воздух, позволяя коже дышать даже в тёплую погоду, и сохраняет комфорт в течение всего дня. Футболка имеет классический крой, который удобно сидит по фигуре, не сковывает движения и подходит для любой активности — от прогулок до работы или отдыха. Лаконичный дизайн делает её универсальной базой гардероба, которая легко сочетается с джинсами, шортами или спортивной одеждой. Ткань устойчива к износу и сохраняет форму после стирок, оставаясь аккуратной и приятной на ощупь. Идеальный выбор для тех, кто ценит простоту, качество и комфорт в каждой детали повседневной одежды.</div>
-                    <button type="button" class="expand-btn">...ещё</button>
-                </div>
-            </div>
-            <div class="tab-content tab-characteristics">
-                <div class="text-wrap collapsed">
-                    <div class="product-characteristics">
-                        <div class="characteristic-row"><div class="char-key">Тип</div><div class="char-dots"></div><div class="char-value">Футболка</div></div>
-                        <div class="characteristic-row"><div class="char-key">Цвет</div><div class="char-dots"></div><div class="char-value">Чёрный</div></div>
-                        <div class="characteristic-row"><div class="char-key">Вес товара, г</div><div class="char-dots"></div><div class="char-value">3.154 г</div></div>
-                        <div class="characteristic-row"><div class="char-key">Бренд</div><div class="char-dots"></div><div class="char-value">TALAS WEAR</div></div>
-                        <div class="characteristic-row"><div class="char-key">Материал</div><div class="char-dots"></div><div class="char-value">Дерматин</div></div>
-                        <div class="characteristic-row"><div class="char-key">Сезон</div><div class="char-dots"></div><div class="char-value">Лето</div></div>
-                        <div class="characteristic-row"><div class="char-key">Страна</div><div class="char-dots"></div><div class="char-value">Кыргызстан</div></div>
-                    </div>
-                    <button type="button" class="expand-btn">...ещё</button>
-                </div>
-            </div>
-
-            <div class="tab-content tab-rating">
-                <div class="mobile-rating-card">
-                    <div class="mobile-rating-summary">
-                        <div class="mobile-rating-value">4.7</div>
-                        <div>
-                            <div class="mobile-rating-stars">
-                                <img src="/icon/star-gold.svg" alt="">
-                                <img src="/icon/star-gold.svg" alt="">
-                                <img src="/icon/star-gold.svg" alt="">
-                                <img src="/icon/star-gold.svg" alt="">
-                                <img src="/icon/star-gold.svg" alt="">
-                            </div>
-                            <div class="mobile-rating-count">169 оценок</div>
+                <a href="#reviews-and-description-section" class="product-reviews-link" data-open-product-tab="reviews">
+                    <div class="product-reviews">
+                        <div class="reviews-preview-title">
+                            <img class="reviews-preview-icon" src="/icon/reviews.svg" alt="" aria-hidden="true">
+                            <span>Отзывы: {{ $productReviewsCount }}</span>
                         </div>
+                        @if($productReviews)
+                            @php $previewReview = $productReviews[0]; @endphp
+                            <div class="reviews-preview-meta">
+                                <span class="reviews-preview-avatar">{{ $previewReview['initial'] }}</span>
+                                <span class="reviews-preview-author">{{ $previewReview['author'] }}</span>
+                                <span class="reviews-preview-dots" aria-hidden="true"></span>
+                                <span class="reviews-preview-date">{{ $previewReview['date'] }}</span>
+                                <span class="reviews-preview-stars">
+                                    @for($i = 1; $i <= 5; $i++)
+                                        <img src="{{ $i <= $previewReview['rating'] ? '/icon/star-gold.svg' : '/icon/star-rotten.svg' }}" alt="">
+                                    @endfor
+                                </span>
+                            </div>
+                            <div class="review-text-main">{{ $previewReview['text'] }}</div>
+                        @else
+                            <div class="review-text-main">Отзывов пока нет. Оформите заказ и поделитесь впечатлением о товаре с нашим менеджером.</div>
+                        @endif
                     </div>
-
-                    <div class="mobile-rating-bars">
-                        <div class="mobile-rating-row"><span>5 звёзд</span><div class="mobile-rating-bar"><i style="width: 90%"></i></div><b>88</b></div>
-                        <div class="mobile-rating-row"><span>4 звезды</span><div class="mobile-rating-bar"><i style="width: 60%"></i></div><b>48</b></div>
-                        <div class="mobile-rating-row"><span>3 звезды</span><div class="mobile-rating-bar"><i style="width: 40%"></i></div><b>21</b></div>
-                        <div class="mobile-rating-row"><span>2 звезды</span><div class="mobile-rating-bar"><i style="width: 20%"></i></div><b>9</b></div>
-                        <div class="mobile-rating-row"><span>1 звезда</span><div class="mobile-rating-bar"><i style="width: 10%"></i></div><b>3</b></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="mobile-comments-preview">
-            <div class="mobile-reviews-title">
-                <img class="reviews-icon" src="/icon/reviews.svg" alt="icon">
-                <span>Отзывы: 169</span>
-            </div>
-
-            <div class="mobile-comment-card">
-                <div class="mobile-comment-head">
-                    <span class="mobile-comment-avatar">Е</span>
-                    <b>Елена О.</b>
-                    <span class="mobile-comment-date">21 февраля 2026</span>
-                    <span class="mobile-comment-stars">
-                        <img src="/icon/star-gold.svg" alt="">
-                        <img src="/icon/star-gold.svg" alt="">
-                        <img src="/icon/star-gold.svg" alt="">
-                        <img src="/icon/star-gold.svg" alt="">
-                        <img src="/icon/star-rotten.svg" alt="">
-                    </span>
-                </div>
-                <div class="mobile-comment-text">Отличная футболка, материал мягкий и приятный. После стирки форма осталась прежней.</div>
-            </div>
-            <div class="mobile-comment-card">
-                <div class="mobile-comment-head">
-                    <span class="mobile-comment-avatar">К</span>
-                    <b>Кирилл Б.</b>
-                    <span class="mobile-comment-date">18 февраля 2026</span>
-                    <span class="mobile-comment-stars">
-                        <img src="/icon/star-gold.svg" alt="">
-                        <img src="/icon/star-gold.svg" alt="">
-                        <img src="/icon/star-gold.svg" alt="">
-                        <img src="/icon/star-gold.svg" alt="">
-                        <img src="/icon/star-rotten.svg" alt="">
-                    </span>
-                </div>
-                <div class="mobile-comment-text">За свои деньги хороший вариант. Ткань плотная, посадка свободная.</div>
-            </div>
-            <div class="mobile-comment-card">
-                <div class="mobile-comment-head">
-                    <span class="mobile-comment-avatar">С</span>
-                    <b>Сергей А.</b>
-                    <span class="mobile-comment-date">15 февраля 2026</span>
-                    <span class="mobile-comment-stars">
-                        <img src="/icon/star-gold.svg" alt="">
-                        <img src="/icon/star-gold.svg" alt="">
-                        <img src="/icon/star-gold.svg" alt="">
-                        <img src="/icon/star-rotten.svg" alt="">
-                        <img src="/icon/star-rotten.svg" alt="">
-                    </span>
-                </div>
-                <div class="mobile-comment-text">Ожидал чуть лучше качество, но для повседневной носки подойдёт.</div>
-            </div>
-
-            <a href="#reviews-and-description-section" class="mobile-all-comments-link">Перейти ко всем комментариям</a>
-        </div>
-
-        <div class="mobile-buy-panel" aria-label="Покупка товара">
-            <div class="mobile-buy-price-row">
-                <span class="mobile-buy-price-new">5 300₽</span>
-                <span class="mobile-buy-price-old">6 800₽</span>
-            </div>
-            <div class="mobile-buy-actions">
-                <button type="button" class="mobile-buy-cart" aria-label="Добавить в корзину">
-                    <img src="/icon/basket-product-btn-inactive.svg" alt="">
-                </button>
-                <button type="button" class="mobile-buy-button">
-                    Купить
-                    <img src="/icon/buy-card-white.svg" alt="">
-                </button>
+                </a>
             </div>
         </div>
     </div>
+
+    <!-- МОБИЛЬНАЯ ВЕРСИЯ: единый поток (шаблон A) -->
+    @include('Products.product_mobile')
 </div>
+
+<!-- Попап выбора обязательных параметров товара -->
+<dialog class="product-attr-dialog" id="productAttrDialog" aria-labelledby="productAttrDialogTitle">
+    <div class="product-attr-dialog__card">
+        <div class="product-attr-dialog__head">
+            <h3 id="productAttrDialogTitle">Выберите параметры товара</h3>
+            <button type="button" class="product-attr-dialog__close" data-attr-close aria-label="Закрыть">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <p class="product-attr-dialog__text">Чтобы продолжить, выберите:</p>
+        <div class="product-attr-dialog__groups" id="productAttrDialogGroups"></div>
+        <p class="product-attr-dialog__error" id="productAttrDialogError" role="alert" hidden></p>
+        <div class="product-attr-dialog__actions">
+            <button type="button" class="product-attr-dialog__btn product-attr-dialog__btn--ghost" data-attr-close>Отмена</button>
+            <button type="button" class="product-attr-dialog__btn" id="productAttrDialogSubmit">Купить</button>
+        </div>
+    </div>
+</dialog>
 
 <head>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- другие мета-теги -->
 </head>
 
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const productId = {{ (int) $product->id }};
+        const quantityInput = document.getElementById('productQuantityInput');
+        const mainImage = document.getElementById('mainProductImage');
+        const mobileImage = document.getElementById('mobileProductImage');
+
+        function getQuantity() {
+            if (!quantityInput) return 1;
+            const value = parseInt(quantityInput.value, 10);
+            return Number.isFinite(value) && value > 0 ? value : 1;
+        }
+
+        document.querySelectorAll('.quantity-btn').forEach(button => {
+            button.addEventListener('click', function () {
+                if (!quantityInput) return;
+                const next = Math.max(1, getQuantity() + parseInt(this.dataset.delta, 10));
+                quantityInput.value = next;
+            });
+        });
+
+        function getThumbImage(thumb) {
+            if (!thumb) return '';
+            return thumb.dataset.image || thumb.querySelector('img')?.getAttribute('src') || '';
+        }
+
+        function activateGalleryImage(image) {
+            if (!image) return;
+            if (mainImage) mainImage.src = image;
+            if (mobileImage) mobileImage.src = image;
+            document.querySelectorAll('.gallery-thumb').forEach(thumb => {
+                const isActive = getThumbImage(thumb) === image;
+                thumb.classList.toggle('active', isActive);
+                thumb.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+        }
+
+        document.querySelectorAll('.gallery-thumb').forEach(thumb => {
+            const selectThumb = function () {
+                activateGalleryImage(getThumbImage(thumb));
+            };
+            thumb.addEventListener('click', selectThumb);
+            thumb.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    selectThumb();
+                }
+            });
+        });
+
+        function getSelectedAttributes() {
+            const attributes = {};
+            document.querySelectorAll('.button-value.active').forEach(element => {
+                const name = element.getAttribute('data-name_properties');
+                const value = element.getAttribute('data-attribute');
+                if (name && value) {
+                    attributes[name] = value;
+                }
+            });
+            return attributes;
+        }
+
+        function updateBasketBadge(quantity) {
+            const badge = document.getElementById('basket-count');
+            if (!badge) return;
+            badge.textContent = quantity;
+            badge.classList.toggle('active', Number(quantity) > 0);
+        }
+
+        const attrDialog = document.getElementById('productAttrDialog');
+        const attrDialogGroups = document.getElementById('productAttrDialogGroups');
+        const attrDialogError = document.getElementById('productAttrDialogError');
+        const attrDialogSubmit = document.getElementById('productAttrDialogSubmit');
+        let lastMissingAttrGroup = '';
+        let pendingProductAction = '';
+        let suppressAttrDialogScroll = false;
+
+        function getRequiredAttributeGroups() {
+            const groups = [];
+            document.querySelectorAll('.button-value[data-name_properties]').forEach(btn => {
+                const name = btn.getAttribute('data-name_properties');
+                if (name && !groups.includes(name)) groups.push(name);
+            });
+            return groups;
+        }
+
+        function getAttributeOptions(group) {
+            const values = [];
+            document.querySelectorAll('.button-value[data-name_properties]').forEach(btn => {
+                if (btn.getAttribute('data-name_properties') !== group) return;
+                const value = btn.getAttribute('data-attribute');
+                if (value !== null && !values.includes(value)) values.push(value);
+            });
+            return values;
+        }
+
+        function getSelectedAttributeNames() {
+            const selected = new Set();
+            document.querySelectorAll('.button-value.active').forEach(btn => {
+                const name = btn.getAttribute('data-name_properties');
+                if (name) selected.add(name);
+            });
+            return selected;
+        }
+
+        function updateVariantLabels() {
+            document.querySelectorAll('[data-variant-current]').forEach(el => {
+                const group = el.getAttribute('data-variant-current');
+                const active = Array.from(document.querySelectorAll('.button-value.active')).find(btn =>
+                    btn.getAttribute('data-name_properties') === group
+                );
+                const value = active ? active.getAttribute('data-attribute') : '';
+                el.textContent = value || '';
+                el.classList.toggle('is-empty', !value);
+            });
+        }
+
+        window.updateProductVariantLabels = updateVariantLabels;
+        updateVariantLabels();
+
+        function syncAttributeSelection(group, value) {
+            document.querySelectorAll('.button-value').forEach(btn => {
+                if (btn.getAttribute('data-name_properties') !== group) return;
+                const isActive = btn.getAttribute('data-attribute') === value;
+                btn.classList.toggle('active', isActive);
+                btn.classList.remove('is-missing');
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+            updateVariantLabels();
+
+            document.querySelectorAll('.product-attr-dialog__option').forEach(btn => {
+                if (btn.getAttribute('data-name_properties') !== group) return;
+                const isActive = btn.getAttribute('data-attribute') === value;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+
+            document.querySelectorAll('.product-attr-dialog__group').forEach(block => {
+                if (block.getAttribute('data-attr-group') === group) {
+                    block.classList.remove('is-missing');
+                }
+            });
+
+            if (attrDialogError) attrDialogError.hidden = true;
+        }
+
+        function renderAttrDialogGroups(missing) {
+            if (!attrDialogGroups) return;
+            attrDialogGroups.innerHTML = '';
+
+            missing.forEach(group => {
+                const block = document.createElement('div');
+                block.className = 'product-attr-dialog__group';
+                block.setAttribute('data-attr-group', group);
+
+                const title = document.createElement('div');
+                title.className = 'product-attr-dialog__group-name';
+                title.textContent = group;
+
+                const optionsWrap = document.createElement('div');
+                optionsWrap.className = 'product-attr-dialog__options';
+
+                getAttributeOptions(group).forEach(value => {
+                    const option = document.createElement('button');
+                    option.type = 'button';
+                    option.className = 'product-attr-dialog__option';
+                    option.textContent = value;
+                    option.setAttribute('data-name_properties', group);
+                    option.setAttribute('data-attribute', value);
+                    option.setAttribute('aria-pressed', 'false');
+                    optionsWrap.appendChild(option);
+                });
+
+                block.append(title, optionsWrap);
+                attrDialogGroups.appendChild(block);
+            });
+        }
+
+        function markMissingAttributes(missing) {
+            document.querySelectorAll('.button-value').forEach(btn => {
+                const group = btn.getAttribute('data-name_properties');
+                btn.classList.toggle('is-missing', missing.includes(group));
+            });
+            if (!attrDialogGroups) return;
+            attrDialogGroups.querySelectorAll('.product-attr-dialog__group').forEach(block => {
+                const group = block.getAttribute('data-attr-group');
+                block.classList.toggle('is-missing', missing.includes(group));
+            });
+        }
+
+        function validateProductAttributes(action = '') {
+            if (action) pendingProductAction = action;
+
+            const required = getRequiredAttributeGroups();
+            if (!required.length) return true;
+
+            const selected = getSelectedAttributeNames();
+            const missing = required.filter(name => !selected.has(name));
+
+            markMissingAttributes(missing);
+            if (!missing.length) return true;
+
+            lastMissingAttrGroup = missing[0];
+            renderAttrDialogGroups(missing);
+
+            if (attrDialogError) attrDialogError.hidden = true;
+            if (attrDialogSubmit) {
+                attrDialogSubmit.textContent = pendingProductAction === 'cart' ? 'Добавить в корзину' : 'Купить';
+            }
+
+            if (attrDialog && typeof attrDialog.showModal === 'function') {
+                if (!attrDialog.open) attrDialog.showModal();
+            } else if (attrDialog) {
+                attrDialog.setAttribute('open', '');
+            }
+            return false;
+        }
+
+        attrDialogGroups?.addEventListener('click', (event) => {
+            const option = event.target.closest('.product-attr-dialog__option');
+            if (!option) return;
+            const group = option.getAttribute('data-name_properties');
+            const value = option.getAttribute('data-attribute');
+            if (group !== null && value !== null) {
+                syncAttributeSelection(group, value);
+            }
+        });
+
+        attrDialogSubmit?.addEventListener('click', () => {
+            const required = getRequiredAttributeGroups();
+            const selected = getSelectedAttributeNames();
+            const missing = required.filter(name => !selected.has(name));
+
+            if (missing.length) {
+                markMissingAttributes(missing);
+                if (attrDialogError) {
+                    attrDialogError.hidden = false;
+                    attrDialogError.textContent = 'Выберите: ' + missing.join(', ');
+                }
+                const firstMissingGroup = attrDialogGroups?.querySelector('.product-attr-dialog__group.is-missing') || attrDialogGroups?.querySelector('.product-attr-dialog__group');
+                firstMissingGroup?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+
+            const action = pendingProductAction;
+            pendingProductAction = '';
+            lastMissingAttrGroup = '';
+            suppressAttrDialogScroll = true;
+
+            if (attrDialog && typeof attrDialog.close === 'function') {
+                attrDialog.close();
+            } else {
+                attrDialog?.removeAttribute('open');
+            }
+
+            if (action === 'cart') {
+                proceedAddToCart();
+            } else if (action === 'buy') {
+                proceedBuyNow();
+            }
+        });
+
+        document.querySelectorAll('[data-attr-close]').forEach(button => {
+            button.addEventListener('click', () => {
+                if (attrDialog && typeof attrDialog.close === 'function') {
+                    attrDialog.close();
+                } else {
+                    attrDialog?.removeAttribute('open');
+                }
+            });
+        });
+
+        if (attrDialog) {
+            attrDialog.addEventListener('click', (event) => {
+                if (event.target === attrDialog) attrDialog.close?.();
+            });
+            attrDialog.addEventListener('close', () => {
+                if (suppressAttrDialogScroll) {
+                    suppressAttrDialogScroll = false;
+                    return;
+                }
+                pendingProductAction = '';
+                if (!lastMissingAttrGroup) return;
+                const target = Array.from(document.querySelectorAll('.button-value')).find(btn =>
+                    btn.getAttribute('data-name_properties') === lastMissingAttrGroup && btn.offsetParent !== null
+                );
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                lastMissingAttrGroup = '';
+            });
+        }
+
+        let cartBusy = false;
+
+        function setCartState(isInCart) {
+            const activeSrc = '/icon/basket-product-btn-active.svg';
+            const inactiveSrc = '/icon/basket-product-btn-inactive.svg';
+            const nextLabel = isInCart ? 'Убрать из корзины' : 'Добавить в корзину';
+            document.querySelectorAll('[data-mobile-cart]').forEach(button => {
+                button.classList.toggle('is-in-cart', isInCart);
+                button.setAttribute('aria-pressed', isInCart ? 'true' : 'false');
+                button.setAttribute('aria-label', nextLabel);
+                button.setAttribute('title', nextLabel);
+                const img = button.querySelector('img');
+                if (img) img.src = isInCart ? activeSrc : inactiveSrc;
+                const label = button.querySelector('[data-cart-label]');
+                if (label) label.textContent = isInCart ? 'В корзине' : 'В корзину';
+            });
+            const desktopButton = document.getElementById('addToCartBtn');
+            if (desktopButton) {
+                desktopButton.classList.toggle('is-in-cart', isInCart);
+                desktopButton.setAttribute('aria-pressed', isInCart ? 'true' : 'false');
+                desktopButton.setAttribute('aria-label', nextLabel);
+                desktopButton.setAttribute('title', nextLabel);
+                const img = desktopButton.querySelector('img');
+                if (img) img.src = isInCart ? activeSrc : inactiveSrc;
+            }
+            if (typeof window.tmSyncMobileBuyRow === 'function') {
+                window.tmSyncMobileBuyRow();
+            }
+        }
+
+        let cartToastTimer = null;
+        function showCartToast(message) {
+            let toast = document.getElementById('tmProductToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'tmProductToast';
+                toast.className = 'tm-product-toast';
+                toast.setAttribute('role', 'status');
+                toast.setAttribute('aria-live', 'polite');
+                document.body.appendChild(toast);
+            }
+            toast.textContent = message;
+            toast.classList.add('is-visible');
+            window.clearTimeout(cartToastTimer);
+            cartToastTimer = window.setTimeout(function () {
+                toast.classList.remove('is-visible');
+            }, 2200);
+        }
+
+        function addToCart() {
+            if (!validateProductAttributes('cart')) return;
+            proceedAddToCart();
+        }
+
+        function proceedAddToCart() {
+            if (cartBusy) return;
+            cartBusy = true;
+            const attributes = getSelectedAttributes();
+
+            fetch('/user/addCart', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({
+                    product_id: productId,
+                    quantity: getQuantity(),
+                    attributes: JSON.stringify(attributes)
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.quantity !== undefined) {
+                        updateBasketBadge(data.quantity);
+                        setCartState(true);
+                        showCartToast('Товар добавлен в корзину');
+                    }
+                })
+                .catch(error => console.error('Ошибка добавления в корзину:', error))
+                .finally(() => {
+                    cartBusy = false;
+                });
+        }
+
+        function removeFromCart() {
+            if (cartBusy) return;
+            cartBusy = true;
+
+            fetch('/user/removeCart', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({ product_id: productId })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.success) return;
+                    updateBasketBadge(data.quantity ?? 0);
+                    setCartState(false);
+                    showCartToast('Товар удалён из корзины');
+                })
+                .catch(error => console.error('Ошибка удаления из корзины:', error))
+                .finally(() => {
+                    cartBusy = false;
+                });
+        }
+
+        function toggleCart() {
+            if (cartBusy) return;
+            const isInCart = !!document.querySelector('#addToCartBtn.is-in-cart, [data-mobile-cart].is-in-cart');
+            if (isInCart) {
+                removeFromCart();
+            } else {
+                addToCart();
+            }
+        }
+
+        function buyNow() {
+            if (!validateProductAttributes('buy')) return;
+            proceedBuyNow();
+        }
+
+        function proceedBuyNow() {
+            const attributes = getSelectedAttributes();
+            const url = '/checkout/product?product_id=' + productId
+                + '&quantity=' + getQuantity()
+                + '&attributes=' + encodeURIComponent(JSON.stringify(attributes));
+
+            window.location.href = url;
+        }
+
+        document.getElementById('addToCartBtn')?.addEventListener('click', toggleCart);
+        document.querySelectorAll('[data-mobile-cart]').forEach(button => {
+            button.addEventListener('click', toggleCart);
+        });
+        document.getElementById('buyNowBtn')?.addEventListener('click', buyNow);
+        document.querySelectorAll('[data-mobile-buy]').forEach(button => {
+            button.addEventListener('click', buyNow);
+        });
+
+        document.querySelectorAll('[data-favorite-product]').forEach(button => {
+            button.addEventListener('click', function () {
+                fetch('/favorites/toggle', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({ product_id: productId })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.favorited === undefined) return;
+                        document.querySelectorAll('[data-favorite-product]').forEach(btn => {
+                            btn.classList.toggle('active', data.favorited);
+                            btn.setAttribute('aria-pressed', data.favorited ? 'true' : 'false');
+                            const img = btn.querySelector('.heart-img');
+                            if (img) {
+                                img.src = data.favorited ? '/icon/pressed-heart.svg' : '/icon/unpressed-heart.svg';
+                            }
+                        });
+                        const badge = document.getElementById('favorites-count');
+                        if (badge) {
+                            badge.textContent = data.count;
+                            badge.classList.toggle('active', Number(data.count) > 0);
+                        }
+                    })
+                    .catch(error => console.error('Ошибка избранного:', error));
+            });
+        });
+    });
+</script>
+
 
 <style>
     /* Общий контейнер */
     .product {
-        padding: 20px;
+        padding: 20px 12px;
     }
 
     /* ===== ДЕСКТОПНАЯ ВЕРСИЯ ===== */
@@ -377,12 +672,22 @@
         display: none;
     }
 
+    .product-desktop {
+        width: 100%;
+        max-width: 1440px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
     .product-title {
         width: 100%;
-        font-size: 24px;
-        font-weight: 600;
-        color: #000;
         margin-bottom: 20px;
+        color: #16211c;
+        font-size: clamp(24px, 1.9vw, 30px);
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
     }
 
     /* контейнер 2 колонок */
@@ -406,17 +711,64 @@
 
     /* Главная картинка */
     .gallery-main {
+        position: relative;
         width: 100%;
-        height: 600px;
+        height: auto;
+        aspect-ratio: 1 / 1;
         border-radius: 12px;
         overflow: hidden;
-        background: #ddd;
+        background: #ffffff;
     }
 
     .gallery-main img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        cursor: zoom-in;
+    }
+
+    .gallery-main img:focus-visible {
+        outline: 3px solid #14955C;
+        outline-offset: -3px;
+    }
+
+    .gallery-zoom {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        z-index: 4;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.9);
+        color: #333334;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+        cursor: zoom-in;
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+        transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+
+    .gallery-zoom:hover {
+        background: #ffffff;
+        color: #008148;
+        transform: scale(1.05);
+    }
+
+    .gallery-zoom:focus-visible {
+        outline: 2px solid #008148;
+        outline-offset: 2px;
+    }
+
+    .gallery-zoom svg {
+        display: block;
+        width: 18px;
+        height: 18px;
     }
 
     /* Слайдер */
@@ -431,21 +783,77 @@
 
     /* Превью */
     .gallery-thumb {
-        flex: 0 0 calc((100% - 39px) / 4);
-        height: 156px;
+        flex: 0 0 104px;
+        width: 104px;
+        height: 104px;
+        aspect-ratio: 1 / 1;
         border-radius: 12px;
         overflow: hidden;
         margin: 1px 0 5px 1px;
+        cursor: pointer;
+        transition: box-shadow 0.18s ease;
+    }
+
+    .gallery-thumb:focus-visible {
+        outline: 2px solid #008148;
+        outline-offset: 2px;
     }
 
     .gallery-thumb img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        pointer-events: none;
     }
 
     .gallery-thumb.active {
-        box-shadow: 0 0 0 1px #14955C;
+        box-shadow: 0 0 0 2px #14955C;
+    }
+
+    /* Большой десктоп: превью слева от главного фото, сама галерея компактнее */
+    @media (min-width: 1440px) {
+        .product-body {
+            display: grid;
+            grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+            gap: 32px;
+            align-items: start;
+        }
+
+        .product-left,
+        .product-right {
+            min-width: 0;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: 104px minmax(0, 1fr);
+            grid-template-areas: "thumbs main";
+            gap: 12px;
+            align-items: start;
+        }
+
+        .gallery-main {
+            grid-area: main;
+            min-width: 0;
+        }
+
+        .gallery-thumbs {
+            grid-area: thumbs;
+            flex-direction: column;
+            gap: 10px;
+            width: 104px;
+            margin: 0;
+            padding: 1px;
+            overflow: visible;
+        }
+
+        .gallery-thumb {
+            flex: 0 0 auto;
+            width: 104px;
+            height: 104px;
+            aspect-ratio: 1 / 1;
+            margin: 0;
+        }
     }
 
     /* Правая часть - контент */
@@ -457,29 +865,62 @@
     .product-info {
         display: flex;
         align-items: flex-start;
-        gap: 5px;
+        gap: 14px;
+    }
+
+    .product-info-left {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .product-info-left .product-description {
+        flex: 0 0 auto;
+    }
+
+    .product-info-left .product-attributes-block {
+        width: 100%;
+        max-width: none;
+        margin-top: 0;
+    }
+
+    .product-info-left .product-variants:last-child {
+        margin-bottom: 0;
     }
 
     .product-description {
-        font-size: 18px;
+        font-size: clamp(15px, 0.28vw + 12.1px, 17.5px);
+        line-height: 1.5;
         color: #6C6A6A;
         font-weight: 450;
         display: -webkit-box;
-        -webkit-line-clamp: 8;
+        -webkit-line-clamp: 4;
         -webkit-box-orient: vertical;
         overflow: hidden;
+        min-width: 0;
     }
 
-    .product-description,
-    .product-card-section {
-        flex: 1;
+    .product-description {
+        flex: 1 1 auto;
     }
 
     .product-card-section {
-        border-radius: 8px;
-        border: 0.6px solid #F5F7F8;
-        padding: 8px 12px;
-        box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.04);
+        flex: 0 0 clamp(248px, 56%, 300px);
+        min-width: 0;
+        border-radius: 16px;
+        border: 1px solid var(--border-soft, #cfd8dc);
+        padding: 16px;
+        background: #ffffff;
+        box-shadow: 0 10px 26px -20px rgba(18, 58, 40, 0.18);
+    }
+
+    /* На больших экранах блок покупки чуть шире и гибче */
+    @media (min-width: 1440px) {
+        .product-card-section {
+            flex: 0 0 clamp(300px, 52%, 336px);
+        }
     }
 
     /* Цена */
@@ -491,13 +932,13 @@
 
     .product-price-section-new {
         font-weight: 700;
-        font-size: 22px;
+        font-size: clamp(22px, 0.35vw + 18.6px, 26px);
         color: rgba(51, 51, 52, 1);
     }
 
     .product-price-section-old {
         font-weight: 500;
-        font-size: 14px;
+        font-size: clamp(14px, 0.2vw + 12px, 16px);
         color: rgba(51, 51, 52, 1);
         opacity: 0.6;
         text-decoration: line-through;
@@ -507,14 +948,14 @@
         display: flex;
         align-items: center;
         gap: 4px;
-        font-size: 18px;
+        font-size: clamp(15px, 0.24vw + 12.5px, 17px);
         font-weight: 600;
         color: rgba(240, 172, 47, 1);
     }
 
     .product-rating-img {
-        width: 18px;
-        height: 18px;
+        width: 16px;
+        height: 16px;
     }
 
     .product-card-row {
@@ -530,88 +971,243 @@
 
     /* Количество */
     .quantity-wrapper {
-        margin-top: 15px;
+        margin-top: 12px;
         display: flex;
-        justify-content: center;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+        flex-wrap: wrap;
+    }
+    .quantity-wrapper .product-delivery {
+        flex: 1 1 auto;
+        margin-top: 0;
+        text-align: right;
+        white-space: nowrap;
+        font-size: clamp(12px, 0.26vw + 8.9px, 14px);
+        font-weight: 500;
+        color: #5e6d66;
     }
 
     .quantity {
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        gap: 10px;
+        height: 44px;
+        border: 1px solid var(--border-soft, #cfd8dc);
+        border-radius: 12px;
+        background: #ffffff;
+        overflow: hidden;
+        flex-shrink: 0;
     }
 
     .quantity-btn {
-        width: 52px;
-        height: 48px;
-        border-radius: 8px;
-        background: #F5F3F3;
-        border: none;
+        width: 40px;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #333334;
+        font-family: inherit;
+        font-size: 20px;
+        line-height: 1;
         cursor: pointer;
-        font-size: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+    }
+
+    .quantity-btn:hover {
+        background: #eef5f1;
+        color: #0d7a4c;
+    }
+
+    .quantity-btn:active {
+        transform: scale(0.94);
     }
 
     .quantity-input {
-        height: 48px;
-        width: 104px;
-        text-align: center;
-        border-radius: 8px;
-        border: none;
-        background: #F5F3F3;
-        font-size: 23px;
+        width: 46px;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #333334;
+        font-family: inherit;
+        font-size: 16px;
         font-weight: 700;
+        line-height: 1;
+        text-align: center;
         outline: none;
     }
 
-    .quantity-input:focus {
-        outline: 1px solid #14955C;
+    .quantity-input:focus-visible {
+        outline: 2px solid #14955C;
+        outline-offset: -2px;
+        border-radius: 8px;
     }
 
     /* Кнопки действий */
     .product-actions {
         display: flex;
-        gap: 10px;
+        align-items: center;
+        gap: 8px;
         width: 100%;
-        margin-top: 25px;
+        margin-top: 16px;
     }
 
     .action-btn {
-        height: 48px;
-        border-radius: 8px;
-        border: none;
+        height: 46px;
+        border-radius: 12px;
+        border: 1px solid transparent;
         cursor: pointer;
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
+        padding: 0;
+        transition:
+            transform 0.18s ease,
+            background-color 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+
+    .action-btn:active {
+        transform: scale(0.96);
+    }
+
+    .action-btn:focus-visible {
+        outline: 2px solid #14955C;
+        outline-offset: 2px;
     }
 
     .action-cart {
-        width: 48px;
+        width: 46px;
+        flex-shrink: 0;
         border: 1px solid #14955C;
-        background: transparent;
+        background: #ffffff;
+    }
+
+    .action-cart:hover {
+        background: #eef7f2;
+    }
+
+    .action-cart.is-in-cart {
+        background: #008148;
+        border-color: #008148;
+    }
+
+    .action-cart.is-in-cart:hover {
+        background: #006b3c;
+        border-color: #006b3c;
+    }
+
+    .action-cart .basket-img {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+    }
+
+    .tm-product-toast {
+        position: fixed;
+        left: 50%;
+        bottom: 36px;
+        z-index: 100000;
+        max-width: min(420px, calc(100% - 32px));
+        padding: 11px 18px;
+        border-radius: 12px;
+        background: rgba(22, 33, 28, 0.94);
+        color: #ffffff;
+        font-family: 'Onest', -apple-system, 'Segoe UI', sans-serif;
+        font-size: 13.5px;
+        font-weight: 500;
+        line-height: 1.4;
+        text-align: center;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, 10px);
+        transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .tm-product-toast.is-visible {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 1024px) {
+        .tm-product-toast {
+            bottom: calc(152px + env(safe-area-inset-bottom, 0px));
+        }
     }
 
     .action-buy {
         flex: 1;
+        min-width: 0;
         background: #14955C;
+        border-color: #14955C;
         color: #ffffff;
-        font-size: 23px;
+        font-family: inherit;
+        font-size: 20px;
         font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+    }
+
+    .action-buy:hover {
+        background: #0d834f;
+        border-color: #0d834f;
     }
 
     .action-favorite {
-        width: 48px;
+        width: 46px;
+        flex-shrink: 0;
         border-radius: 50%;
+        border: 1px solid var(--border-soft, #cfd8dc);
         background: #ffffff;
-        box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.04);
+        box-shadow: none;
+    }
+
+    .action-favorite:hover {
+        border-color: #14955C;
+        background: #f7fbf9;
+    }
+
+    .action-favorite.active {
+        border-color: #14955C;
+        background: #eef7f2;
+    }
+
+    .action-favorite .heart-img {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
     }
 
     .product-delivery {
-        margin-top: 8px;
-        font-size: 18px;
+        margin-top: 12px;
+        font-size: clamp(12px, 0.26vw + 8.9px, 14px);
         font-weight: 500;
-        color: #6C6A6A;
+        line-height: 1.4;
+        color: #68686b;
         text-align: center;
+    }
+
+    .product-card-section .product-seller {
+        margin-top: 10px !important;
+        font-size: clamp(12.5px, 0.28vw + 9.6px, 15px);
+        line-height: 1.4;
+        color: #5e6d66;
+    }
+
+    .product-card-section .product-seller a {
+        color: #008148;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .product-card-section .product-seller a:hover {
+        text-decoration: underline;
+        text-underline-offset: 2px;
     }
 
     /* Характеристики товара */
@@ -684,9 +1280,16 @@
 
     .char-dots {
         flex: 1;
-        border-bottom: 1px dashed #ccc;
-        margin: 0 8px;
-        transform: translateY(-1px);
+        min-width: 16px;
+        align-self: flex-end;
+        height: 5px;
+        margin: 0 8px 2px;
+        border: 0;
+        background-image: radial-gradient(circle, #a9b3ae 1.6px, transparent 1.7px);
+        background-size: 8px 5px;
+        background-repeat: repeat-x;
+        background-position: left bottom;
+        transform: none;
     }
 
     .char-value {
@@ -723,98 +1326,121 @@
         height: 16px;
     }
 
-    /* Отзывы */
+    /* Отзывы (превью под галереей) */
+    .product-reviews-link {
+        display: block;
+        color: inherit;
+        text-decoration: none;
+    }
+
     .product-reviews {
         width: 100%;
-        height: 184px;
-        background: #F5F3F3;
-        border-radius: 16px;
-        padding: 12px;
+        max-width: 560px;
+        margin-top: 14px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #f5f5f5;
         box-sizing: border-box;
-        margin-top: 25px;
+        transition: background-color 0.18s ease;
     }
 
-    .reviews-header {
+    .product-reviews-link:hover .product-reviews {
+        background: #f0f1f0;
+    }
+
+    .reviews-preview-title {
         display: flex;
         align-items: center;
-        margin-top: 5px;
-        margin-left: 5px;
-        gap: 5px;
-    }
-
-    .reviews-text {
-        color: #949494;
-        font-size: 18px;
+        gap: 6px;
+        margin-bottom: 10px;
+        color: #8a8a8a;
+        font-size: clamp(12px, 0.26vw + 8.9px, 14px);
         font-weight: 500;
+        line-height: 1.3;
     }
 
-    .reviews-icon {
-        width: 22px;
-        height: 22px;
-        transform: translateY(2px);
+    .reviews-preview-icon {
+        display: block;
+        width: 15px;
+        height: auto;
+        flex-shrink: 0;
+        opacity: 0.9;
     }
 
-    .review-item {
+    .reviews-preview-meta {
         display: flex;
         align-items: center;
-        gap: 10px;
-        margin-top: 10px;
+        gap: 6px;
+        min-width: 0;
+        color: #333333;
+        font-size: clamp(12px, 0.26vw + 8.9px, 14px);
     }
 
-    .review-avatar {
-        width: 38px;
-        height: 38px;
-        background: #D9D9D9;
-        border-radius: 50%;
-        display: flex;
+    .reviews-preview-avatar {
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 18px;
-        font-weight: 600;
-        color: #000;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #e2e2e2;
+        color: #333333;
+        font-size: clamp(12px, 0.25vw + 7.8px, 14px);
+        font-weight: 700;
+        flex-shrink: 0;
     }
 
-    .review-name {
-        font-size: 18px;
-        font-weight: 600;
+    .reviews-preview-author {
         color: #008148;
-    }
-
-    .review-line {
-        flex: 1;
-        border-bottom: 2px dashed #ccc;
-        transform: translateY(6px);
-    }
-
-    .review-date {
-        font-size: 18px;
-        color: #949494;
+        font-size: clamp(13px, 0.3vw + 10.2px, 16px);
         font-weight: 600;
+        white-space: nowrap;
     }
 
-    .review-rating {
-        display: flex;
-        gap: 5px;
+    .reviews-preview-dots {
+        flex: 1;
+        min-width: 12px;
+        align-self: flex-end;
+        height: 5px;
+        margin-bottom: 7px;
+        border: 0;
+        background-image: radial-gradient(circle, #a9b3ae 1.6px, transparent 1.7px);
+        background-size: 8px 5px;
+        background-repeat: repeat-x;
+        background-position: left bottom;
+        transform: none;
     }
 
-    .review-rating img {
-        width: 16px;
-        height: 16px;
+    .reviews-preview-date {
+        color: #333333;
+        font-size: clamp(12px, 0.26vw + 8.9px, 14px);
+        white-space: nowrap;
+    }
+
+    .reviews-preview-stars {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        flex-shrink: 0;
+    }
+
+    .reviews-preview-stars img {
+        display: block;
+        width: clamp(13px, 0.22vw + 10.7px, 16px);
+        height: clamp(13px, 0.22vw + 10.7px, 16px);
     }
 
     .review-text-main {
-        margin-left: 5px;
-        margin-right: 5px;
-        margin-top: 10px;
-        font-size: 18px;
+        margin-top: 8px;
+        color: #333333;
+        font-size: clamp(13px, 0.3vw + 10.2px, 16px);
         font-weight: 400;
-        color: #000;
-        max-width: 100%;
-        word-wrap: break-word;
+        line-height: 1.55;
         overflow: hidden;
         display: -webkit-box;
-        -webkit-line-clamp: 2;
+        -webkit-line-clamp: 3;
         -webkit-box-orient: vertical;
+        overflow-wrap: anywhere;
     }
 
     /* ===== МОБИЛЬНАЯ ВЕРСИЯ ===== */
@@ -825,7 +1451,8 @@
 
         .product-mobile {
             display: block;
-            padding-bottom: 142px;
+            padding-bottom: 24px;
+            overflow-x: clip;
         }
 
         .product-title {
@@ -850,8 +1477,10 @@
 
         .product-mobile .gallery-thumb {
             flex: 0 0 calc((100% - 39px) / 4);
+            width: auto;
             height: auto;
             aspect-ratio: 1;
+            margin: 1px 0 5px 1px;
         }
 
         .mobile-product-heart-btn {
@@ -862,7 +1491,7 @@
             width: 32px;
             height: 32px;
             padding: 3px;
-            border: 0;
+            border: 1px solid var(--border-soft, #cfd8dc);
             border-radius: 50%;
             background: #ffffff;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
@@ -870,6 +1499,11 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
+        }
+
+        .mobile-product-heart-btn.active {
+            border-color: #14955C;
+            background: #f3fbf7;
         }
 
         .mobile-product-heart-btn img {
@@ -895,9 +1529,9 @@
             font-size: 14px;
             font-weight: 500;
             background: #ffffff;
-            border-top: 1px solid rgba(245, 247, 248, 1);
-            border-left: 1px solid rgba(245, 247, 248, 1);
-            border-right: 1px solid rgba(245, 247, 248, 1);
+            border-top: 1px solid #cfd8dc;
+            border-left: 1px solid #cfd8dc;
+            border-right: 1px solid #cfd8dc;
             box-sizing: border-box;
             pointer-events: none;
         }
@@ -1319,8 +1953,16 @@
         /* Точки между названием и значением */
         .product-tabs-mobile .char-dots {
             flex: 1;
-            border-bottom: 1px dotted #bdbdbd;
-            transform: translateY(-4px);
+            min-width: 16px;
+            align-self: flex-end;
+            height: 5px;
+            margin: 0 8px 2px;
+            border: 0;
+            background-image: radial-gradient(circle, #a9b3ae 1.6px, transparent 1.7px);
+            background-size: 8px 5px;
+            background-repeat: repeat-x;
+            background-position: left bottom;
+            transform: none;
         }
 
         /* Значение характеристики */
@@ -1370,7 +2012,7 @@
         .mobile-comments-preview {
             margin-top: 18px;
             padding: 14px;
-            border: 1px solid rgba(245, 247, 248, 1);
+            border: 1px solid #cfd8dc;
             border-radius: 16px;
             background: #F5F3F3;
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
@@ -1471,7 +2113,7 @@
 
         .mobile-comment-card {
             padding: 12px 0;
-            border-bottom: 1px solid rgba(217, 217, 217, 0.75);
+            border-bottom: 1px solid #cfd8dc;
         }
 
         .mobile-comment-card:last-child {
@@ -1558,7 +2200,7 @@
             bottom: 54px;
             z-index: 9998;
             padding: 10px 12px 12px;
-            border-top: 1px solid rgba(245, 247, 248, 1);
+            border-top: 1px solid #cfd8dc;
             border-radius: 8px 8px 0 0;
             background: #ffffff;
             box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.06);
@@ -1626,6 +2268,669 @@
         .mobile-buy-button img {
             width: 22px;
             height: 22px;
+        }
+    }
+
+    /* Адаптивность текстов и выбора параметров на мобильных */
+    @media (max-width: 1024px) {
+        .product-mobile .product-title,
+        .product-mobile .product-seller,
+        .product-mobile .product-description-full,
+        .product-mobile .product-characteristics,
+        .product-mobile .characteristic-row,
+        .product-mobile .char-key,
+        .product-mobile .char-value {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .product-tabs-mobile .product-description-full,
+        .product-tabs-mobile .product-characteristics {
+            font-size: 15px;
+            line-height: 1.55;
+        }
+
+        .product-tabs-mobile .characteristic-row {
+            align-items: flex-start;
+            gap: 6px;
+            max-width: 100%;
+        }
+
+        .product-tabs-mobile .char-key {
+            flex: 0 1 auto;
+            min-width: 0;
+            white-space: normal;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .product-tabs-mobile .char-value {
+            flex: 0 1 55%;
+            min-width: 0;
+            max-width: 55%;
+            white-space: normal;
+            text-align: right;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .product-tabs-mobile .char-dots {
+            flex: 1 1 16px;
+            min-width: 16px;
+        }
+
+        .mobile-attributes {
+            padding: 14px !important;
+            border: 1px solid var(--border-soft, #cfd8dc);
+            border-radius: 16px;
+            background: #ffffff !important;
+            box-sizing: border-box;
+        }
+
+        .mobile-attributes .mobile-attribute-group {
+            display: flex !important;
+            flex-direction: column;
+            align-items: flex-start !important;
+            justify-content: flex-start !important;
+            gap: 8px;
+            padding: 10px 0;
+            border-bottom: 1px solid #e1e8e5;
+        }
+
+        .mobile-attributes .mobile-attribute-group:first-child {
+            padding-top: 0;
+        }
+
+        .mobile-attributes .mobile-attribute-group:last-child {
+            padding-bottom: 0;
+            border-bottom: 0;
+        }
+
+        .mobile-attributes .mobile-attribute-group > div {
+            margin-bottom: 0;
+        }
+
+        .mobile-attributes .mobile-attribute-name {
+            color: #5e6d66;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .mobile-attributes .mobile-attribute-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .mobile-attributes .button-value {
+            min-height: 38px;
+            margin: 0;
+            padding: 7px 14px;
+            border: 1px solid var(--border-soft, #cfd8dc);
+            border-radius: 10px;
+            background: #ffffff;
+            color: #333334;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.3;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .mobile-attributes .button-value.active {
+            border-color: #008148;
+            background: #008148;
+            color: #ffffff;
+        }
+
+        .mobile-attributes .button-value.is-missing {
+            border-color: #c0392b;
+            box-shadow: 0 0 0 2px rgba(192, 57, 43, 0.12);
+        }
+
+        .mobile-attributes .mobile-attribute-static {
+            display: flex !important;
+            align-items: flex-start !important;
+            justify-content: space-between !important;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #e1e8e5;
+        }
+
+        .mobile-attributes .mobile-attribute-static:first-child {
+            padding-top: 0;
+        }
+
+        .mobile-attributes .mobile-attribute-static:last-child {
+            padding-bottom: 0;
+            border-bottom: 0;
+        }
+
+        .mobile-attributes .mobile-attribute-static-key {
+            flex: 0 1 46%;
+            color: #5e6d66;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .mobile-attributes .mobile-attribute-static-value {
+            flex: 1 1 54%;
+            min-width: 0;
+            color: #333334;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.4;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .product-mobile .product-seller a,
+        .product-mobile .product-title {
+            overflow-wrap: anywhere;
+        }
+    }
+
+    /* Попап обязательных параметров */
+    .product-attr-dialog {
+        width: min(400px, calc(100vw - 32px));
+        max-width: none;
+        margin: auto;
+        padding: 0;
+        border: 0;
+        border-radius: 20px;
+        background: transparent;
+        color: #333334;
+        font-family: inherit;
+        overflow: visible;
+    }
+
+    .product-attr-dialog::backdrop {
+        background: rgba(15, 25, 20, 0.42);
+        backdrop-filter: blur(3px);
+    }
+
+    .product-attr-dialog__card {
+        padding: 22px;
+        border-radius: 20px;
+        background: #ffffff;
+        box-shadow: 0 24px 60px -24px rgba(10, 25, 18, 0.45);
+    }
+
+    .product-attr-dialog__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+    .product-attr-dialog__head h3 {
+        margin: 0;
+        color: #16211c;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+    }
+
+    .product-attr-dialog__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 1px solid #cfd8dc;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #555;
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .product-attr-dialog__text {
+        margin: 0 0 10px;
+        color: #5e6d66;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .product-attr-dialog__groups {
+        display: grid;
+        gap: 10px;
+        margin: 0 0 14px;
+        max-height: min(46vh, 360px);
+        overflow-y: auto;
+    }
+
+    .product-attr-dialog__group {
+        padding: 12px;
+        border: 1px solid #cfd8dc;
+        border-radius: 14px;
+        background: #f8faf9;
+    }
+
+    .product-attr-dialog__group.is-missing {
+        border-color: #c0392b;
+        box-shadow: 0 0 0 2px rgba(192, 57, 43, 0.1);
+    }
+
+    .product-attr-dialog__group-name {
+        margin-bottom: 8px;
+        color: #333334;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .product-attr-dialog__options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .product-attr-dialog__option {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        padding: 7px 14px;
+        border: 1px solid #b9c9c1;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #333334;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.3;
+        cursor: pointer;
+        transition:
+            background-color 0.18s ease,
+            border-color 0.18s ease,
+            color 0.18s ease,
+            transform 0.15s ease;
+    }
+
+    .product-attr-dialog__option:hover {
+        border-color: #008148;
+        color: #0d7a4c;
+    }
+
+    .product-attr-dialog__option:active {
+        transform: scale(0.96);
+    }
+
+    .product-attr-dialog__option.active {
+        border-color: #008148;
+        background: #008148;
+        color: #ffffff;
+    }
+
+    .product-attr-dialog__error {
+        margin: 0 0 12px;
+        color: #b02a2a;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.45;
+    }
+
+    .product-attr-dialog__actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 4px;
+    }
+
+    .product-attr-dialog__actions .product-attr-dialog__btn {
+        flex: 1;
+        width: auto;
+    }
+
+    .product-attr-dialog__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 999px;
+        background: #008148;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s ease, transform 0.18s ease;
+    }
+
+    .product-attr-dialog__btn:hover {
+        background: #006a3b;
+    }
+
+    .product-attr-dialog__btn:active {
+        transform: scale(0.97);
+    }
+
+    .product-attr-dialog__btn--ghost {
+        border: 1px solid #b9c9c1;
+        background: #ffffff;
+        color: #333334;
+    }
+
+    .product-attr-dialog__btn--ghost:hover {
+        border-color: #008148;
+        background: #f5f8f6;
+        color: #006a3b;
+    }
+
+    .product-attr-dialog button:focus-visible {
+        outline: 2px solid #008148;
+        outline-offset: 2px;
+    }
+</style>
+
+<style>
+    /* Адаптация под макет T-test: варианты и отзывы на мобильных */
+    @media (max-width: 1024px) {
+        .mobile-attributes.mobile-variants-only {
+            margin: 12px 0 14px;
+            padding: 0 !important;
+            border: 0;
+            border-radius: 0;
+            background: transparent !important;
+        }
+
+        .mobile-variant-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mobile-variant-row + .mobile-variant-row {
+            margin-top: 12px;
+        }
+
+        .mobile-variant-label {
+            color: #333334;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .mobile-variant-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .mobile-attributes.mobile-variants-only .button-value {
+            min-width: 42px;
+            min-height: 34px;
+            margin: 0;
+            padding: 6px 14px;
+            border: 1px solid #cfd8dc;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #333334;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.3;
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .mobile-attributes.mobile-variants-only .button-value:hover {
+            border-color: #14955C;
+            background: #f5fbf8;
+            color: #0d7a4c;
+        }
+
+        .mobile-attributes.mobile-variants-only .button-value:focus-visible {
+            outline: 2px solid #008148;
+            outline-offset: 2px;
+        }
+
+        .mobile-attributes.mobile-variants-only .button-value.active {
+            border-color: #008148;
+            background: #008148;
+            color: #ffffff;
+        }
+
+        .mobile-attributes.mobile-variants-only .button-value.is-missing {
+            border-color: #c0392b;
+            box-shadow: 0 0 0 2px rgba(192, 57, 43, 0.12);
+        }
+
+        .product-tabs-mobile {
+            margin-top: 14px;
+        }
+
+        .product-tabs-mobile .tabs-wrapper {
+            gap: 8px;
+        }
+
+        .product-tabs-mobile .tab-btn-mobile {
+            min-height: 32px;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .product-tabs-mobile .tab-btn-mobile.active {
+            border: 1px solid #008148;
+            background: #008148;
+            color: #ffffff;
+        }
+
+        .product-tabs-mobile .tab-btn-mobile:not(.active) {
+            border: 1px solid #008148;
+            background: transparent;
+            color: #008148;
+        }
+
+        .mobile-comments-preview {
+            margin-top: 14px;
+            padding: 16px;
+            border: 1px solid #e4e4e4;
+            border-radius: 14px;
+            background: #f5f5f5;
+            box-shadow: none;
+        }
+
+        .mobile-reviews-title {
+            margin-bottom: 10px;
+            color: #8a8a8a;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        .mobile-reviews-title .reviews-icon {
+            width: 14px;
+            height: auto;
+            transform: none;
+            opacity: 0.9;
+        }
+
+        .mobile-preview-review {
+            margin-bottom: 12px;
+        }
+
+        .mobile-comment-head {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 5px;
+            color: #333333;
+            font-size: 12px;
+            line-height: 1.3;
+        }
+
+        .mobile-comment-avatar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #e2e2e2;
+            color: #333333;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .mobile-comment-head b {
+            color: #008148;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .mobile-preview-dots {
+            flex: 1;
+            min-width: 10px;
+            align-self: flex-end;
+            height: 5px;
+            margin-bottom: 6px;
+            border: 0;
+            background-image: radial-gradient(circle, #a9b3ae 1.6px, transparent 1.7px);
+            background-size: 8px 5px;
+            background-repeat: repeat-x;
+            background-position: left bottom;
+            transform: none;
+        }
+
+        .mobile-comment-date {
+            color: #333333;
+            font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .mobile-comment-stars {
+            display: inline-flex;
+            align-items: center;
+            gap: 1px;
+            margin-left: 0;
+            flex-shrink: 0;
+        }
+
+        .mobile-comment-stars img {
+            width: 12px;
+            height: 12px;
+        }
+
+        .mobile-comment-text {
+            margin-top: 8px;
+            color: #333333;
+            font-size: 13px;
+            font-weight: 400;
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .mobile-preview-rating {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #e3e3e3;
+        }
+
+        .mobile-rating-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .mobile-rating-score {
+            color: #333333;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .mobile-rating-head .mobile-rating-stars {
+            display: flex;
+            gap: 2px;
+            margin-left: auto;
+        }
+
+        .mobile-rating-head .mobile-rating-stars img {
+            width: 14px;
+            height: 14px;
+        }
+
+        .mobile-rating-bars {
+            display: grid;
+            gap: 6px;
+        }
+
+        .mobile-rating-row {
+            display: grid;
+            grid-template-columns: 58px 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mobile-rating-label {
+            color: #777777;
+            font-size: 11px;
+            font-weight: 400;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .mobile-rating-track {
+            display: block;
+            height: 5px;
+            border-radius: 99px;
+            background: #e3e3e3;
+            overflow: hidden;
+        }
+
+        .mobile-rating-fill {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: #F0AC2F;
+        }
+
+        .mobile-rating-note {
+            margin: 10px 0 0;
+            color: #777777;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .mobile-all-reviews-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
+            margin-top: 12px;
+            border-radius: 10px;
+            background: rgba(0, 129, 72, 0.08);
+            color: #008148;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
         }
     }
 </style>

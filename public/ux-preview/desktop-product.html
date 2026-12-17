@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Десктоп-макет — Страница товара | T-MARKET UX</title>
+    <link rel="stylesheet" href="/ux-preview/desktop-base.css">
+    <style>
+        .dp-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+            gap: 36px;
+            align-items: start;
+            margin-top: 6px;
+        }
+        .dp-gallery {
+            display: grid;
+            grid-template-columns: 92px minmax(0, 1fr);
+            gap: 14px;
+            align-items: start;
+        }
+        .dp-gallery__main {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: #fff;
+        }
+        .dp-gallery__main img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.2s var(--ease);
+        }
+        .dp-gallery__counter {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            z-index: 2;
+            padding: 6px 11px;
+            border-radius: 99px;
+            background: rgba(22, 33, 28, 0.62);
+            color: #fff;
+            font-size: 11.5px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+        .dp-gallery__zoom {
+            position: absolute;
+            right: 14px;
+            bottom: 14px;
+            z-index: 2;
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--ink);
+            cursor: pointer;
+        }
+        .dp-gallery__thumbs {
+            display: grid;
+            gap: 10px;
+        }
+        .dp-gallery__thumb {
+            width: 92px;
+            height: 92px;
+            padding: 0;
+            overflow: hidden;
+            border: 2px solid transparent;
+            border-radius: 15px;
+            background: #fff;
+            opacity: 0.72;
+            cursor: pointer;
+            transition: border-color 0.18s, opacity 0.18s;
+        }
+        .dp-gallery__thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .dp-gallery__thumb.is-active {
+            border-color: var(--green);
+            opacity: 1;
+        }
+
+        .dp-right {
+            min-width: 0;
+            padding-top: 2px;
+        }
+        .dp-title {
+            margin: 0;
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -0.035em;
+            text-wrap: balance;
+        }
+        .dp-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 12.5px;
+        }
+        .dp-rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--ink);
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .dp-rating svg {
+            color: var(--amber);
+        }
+        .dp-share {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .dp-share:hover {
+            color: var(--green-700);
+        }
+        .dp-lead {
+            max-width: 64ch;
+            margin: 16px 0 0;
+            color: var(--ink-soft);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .dp-buy-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 280px;
+            gap: 24px;
+            margin-top: 22px;
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: #fff;
+            box-shadow: var(--shadow);
+        }
+        .dp-price-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .dp-price {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.035em;
+            font-variant-numeric: tabular-nums;
+        }
+        .dp-price-note {
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+        .dp-stock {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--green-700);
+            font-size: 12.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .dp-stock i {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+        }
+        .dp-option {
+            margin-top: 18px;
+        }
+        .dp-option__label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 9px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .dp-option__label span {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .dp-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .dp-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 42px;
+            padding: 0 16px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.18s, background-color 0.18s, color 0.18s;
+        }
+        .dp-chip:hover {
+            border-color: #b9d8c7;
+            background: var(--green-50);
+        }
+        .dp-chip.is-active {
+            border-color: var(--green);
+            background: var(--green);
+            color: #fff;
+        }
+        .dp-perks {
+            display: grid;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line-soft);
+        }
+        .dp-perk {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 12.5px;
+            line-height: 1.45;
+            color: var(--ink-soft);
+        }
+        .dp-perk svg {
+            flex-shrink: 0;
+            margin-top: 2px;
+            color: var(--green-700);
+        }
+        .dp-perk b {
+            display: block;
+            color: var(--ink);
+            font-weight: 600;
+        }
+        .dp-perk small {
+            display: block;
+            margin-top: 1px;
+            color: var(--muted);
+            font-size: 11.5px;
+        }
+
+        .dp-buy-action {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-left: 24px;
+            border-left: 1px solid var(--line-soft);
+        }
+        .dp-buy-action__title {
+            margin: 0 0 2px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .dp-qty {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 46px;
+            padding: 0 4px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: #fff;
+        }
+        .dp-qty button {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 38px;
+            padding: 0;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .dp-qty button:hover {
+            background: var(--green-50);
+        }
+        .dp-qty output {
+            font-size: 15px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+        .dp-actions-row {
+            display: flex;
+            gap: 8px;
+        }
+        .dp-actions-row .btn {
+            flex: 1;
+        }
+        .dp-action-note {
+            margin: 2px 0 0;
+            color: var(--muted);
+            font-size: 11.5px;
+            line-height: 1.45;
+        }
+        .dp-seller {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--soft);
+            text-decoration: none;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .dp-seller:hover {
+            border-color: #b9d8c7;
+            background: var(--green-50);
+        }
+        .dp-seller__logo {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: #fff;
+            color: var(--green-700);
+        }
+        .dp-seller__name {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .dp-seller__meta {
+            display: block;
+            margin-top: 1px;
+            color: var(--muted);
+            font-size: 11.5px;
+        }
+        .dp-seller__arrow {
+            margin-left: auto;
+            color: var(--muted);
+        }
+
+        /* Details tabs */
+        .dp-details {
+            margin-top: 30px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: #fff;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .dp-tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px 0;
+            border-bottom: 1px solid var(--line);
+            background: #fff;
+        }
+        .dp-tab {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 46px;
+            padding: 0 16px;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.18s;
+        }
+        .dp-tab:hover {
+            color: var(--ink);
+        }
+        .dp-tab::after {
+            content: '';
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: -1px;
+            height: 2px;
+            border-radius: 2px;
+            background: transparent;
+            transition: background-color 0.18s;
+        }
+        .dp-tab.is-active {
+            color: var(--ink);
+        }
+        .dp-tab.is-active::after {
+            background: var(--green);
+        }
+        .dp-tab__count {
+            display: inline-grid;
+            place-items: center;
+            min-width: 22px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 99px;
+            background: var(--green-50);
+            color: var(--green-700);
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .dp-panel {
+            padding: 24px;
+        }
+        .dp-panel[hidden] {
+            display: none;
+        }
+        .dp-about-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 36px;
+            align-items: start;
+        }
+        .dp-about-text h3 {
+            margin: 0 0 10px;
+            font-size: 17px;
+            font-weight: 700;
+        }
+        .dp-about-text p {
+            max-width: 70ch;
+            margin: 0 0 12px;
+            color: var(--ink-soft);
+            font-size: 14.5px;
+            line-height: 1.65;
+        }
+        .dp-facts-card {
+            display: grid;
+            gap: 12px;
+            padding: 18px;
+            border: 1px solid var(--line-soft);
+            border-radius: 16px;
+            background: var(--soft);
+        }
+        .dp-facts-card h3 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .dp-fact-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 13px;
+        }
+        .dp-fact-row span:first-child {
+            color: var(--muted);
+        }
+        .dp-fact-row .dots {
+            flex: 1;
+            height: 4px;
+            background-image: radial-gradient(circle, #b7c6be 1.4px, transparent 1.5px);
+            background-size: 7px 4px;
+            background-repeat: repeat-x;
+            background-position: left bottom;
+        }
+        .dp-fact-row b {
+            font-weight: 600;
+        }
+
+        .dp-specs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 48px;
+        }
+        .dp-spec {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--line-soft);
+            font-size: 14px;
+            line-height: 1.45;
+        }
+        .dp-spec__k {
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .dp-spec__dots {
+            flex: 1;
+            min-width: 18px;
+            height: 5px;
+            align-self: flex-end;
+            margin-bottom: 3px;
+            background-image: radial-gradient(circle, #b7c6be 1.5px, transparent 1.6px);
+            background-size: 7px 5px;
+            background-repeat: repeat-x;
+            background-position: left bottom;
+        }
+        .dp-spec__v {
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .dp-reviews {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 320px;
+            gap: 36px;
+            align-items: start;
+        }
+        .dp-review {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--line-soft);
+        }
+        .dp-review:first-child {
+            padding-top: 0;
+        }
+        .dp-review:last-child {
+            padding-bottom: 0;
+            border-bottom: 0;
+        }
+        .dp-review__head {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 10px;
+        }
+        .dp-avatar {
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e6efe9;
+            color: var(--green-700);
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .dp-review__author {
+            color: var(--green-700);
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .dp-stars {
+            display: inline-flex;
+            gap: 2px;
+            color: var(--amber);
+        }
+        .dp-review__date {
+            margin-left: auto;
+            color: var(--muted);
+            font-size: 12px;
+        }
+        .dp-review__text {
+            max-width: 72ch;
+            margin: 10px 0 0;
+            color: var(--ink-soft);
+            font-size: 14.5px;
+            line-height: 1.6;
+        }
+        .dp-review__photos {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .dp-review__photos img {
+            width: 68px;
+            height: 68px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            object-fit: cover;
+        }
+        .dp-review__actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 12.5px;
+        }
+        .dp-react {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 0;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .dp-react.is-active {
+            color: var(--green-700);
+            font-weight: 700;
+        }
+        .dp-linklike {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--blue);
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .dp-linklike:hover {
+            text-decoration: underline;
+        }
+        .dp-rating-card {
+            padding: 20px;
+            border: 1px solid var(--line-soft);
+            border-radius: 18px;
+            background: var(--soft);
+        }
+        .dp-rating-card__head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .dp-score {
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.035em;
+            font-variant-numeric: tabular-nums;
+        }
+        .dp-score small {
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .dp-rating-card__sub {
+            margin: 8px 0 16px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.45;
+        }
+        .dp-bars {
+            display: grid;
+            gap: 7px;
+        }
+        .dp-bar-row {
+            display: grid;
+            grid-template-columns: 48px 1fr;
+            align-items: center;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 11.5px;
+        }
+        .dp-bar {
+            height: 5px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: #e3ebe7;
+        }
+        .dp-bar i {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--amber);
+        }
+        .dp-rating-note {
+            margin: 16px 0 0;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 11.5px;
+            line-height: 1.5;
+        }
+
+        .dp-similar {
+            margin-top: 40px;
+            padding-bottom: 8px;
+        }
+        .dp-load-more {
+            display: flex;
+            justify-content: center;
+            margin-top: 22px;
+        }
+    </style>
+</head>
+<body>
+<div class="ux-ribbon">
+    <div class="container ux-ribbon__inner">
+        <a href="/ux-preview/">← Все макеты</a>
+        <span class="ux-ribbon__tag">Десктоп-макет</span>
+        <strong>Страница товара</strong>
+        <span>Убраны дубли характеристик и отзывов, описания и характеристики собраны в одну вкладку, крупнее и читабельнее текст, цена/наличие/варианты/покупка и доставка — в одном блоке, ниже похожие товары.</span>
+    </div>
+</div>
+<div id="site-header"></div>
+
+<main class="container page-shell">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/">Главная</a><span class="breadcrumbs__sep">›</span>
+        <a href="/catalog">Электроника</a><span class="breadcrumbs__sep">›</span>
+        <a href="/catalog">Смартфоны и гаджеты</a><span class="breadcrumbs__sep">›</span>
+        <span class="breadcrumbs__current">Смартфон</span>
+    </nav>
+
+    <div class="dp-hero">
+        <div class="dp-gallery" data-gallery>
+            <div class="dp-gallery__thumbs" aria-label="Фотографии товара">
+                <button class="dp-gallery__thumb is-active" type="button" data-gallery-thumb data-src="/image/products/product-1.jpg" aria-label="Фото 1">
+                    <img src="/image/products/product-1.jpg" alt="">
+                </button>
+                <button class="dp-gallery__thumb" type="button" data-gallery-thumb data-src="/image/products/product-61.jpg" aria-label="Фото 2">
+                    <img src="/image/products/product-61.jpg" alt="">
+                </button>
+            </div>
+            <div class="dp-gallery__main">
+                <span class="dp-gallery__counter" data-gallery-counter>1 / 2</span>
+                <img src="/image/products/product-1.jpg" alt="Nova Смартфон Classic 101" data-gallery-main>
+                <button class="dp-gallery__zoom" type="button" aria-label="Открыть фото товара в увеличенном виде" data-mock-action="Демо-макет: открытие фото">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M21 15v6h-6M3 15v6h6"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="dp-right">
+            <h1 class="dp-title">Nova Смартфон Classic 101</h1>
+            <div class="dp-meta">
+                <a class="dp-rating" href="#" data-mock-action="Демо-макет: переход к отзывам">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                    4.2 <span style="color: var(--muted); font-weight: 500;">· 3 отзыва</span>
+                </a>
+                <span>Артикул: 1</span>
+                <button class="dp-share" type="button" data-mock-action="Демо-макет: ссылка на товар скопирована">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>
+                    Поделиться
+                </button>
+            </div>
+            <p class="dp-lead">Nova Смартфон из категории «Электроника» сочетает современный дизайн, качественные материалы и надёжность в ежедневном использовании. Товар проходит проверку качества и подходит для дома, работы и отдыха. Модель Classic 101.</p>
+
+            <div class="dp-buy-card">
+                <div>
+                    <div class="dp-price-row">
+                        <div>
+                            <div class="dp-price">18 000 KGS</div>
+                            <div class="dp-price-note">Оплата при получении · доставка 300 сом по вашему району</div>
+                        </div>
+                        <span class="dp-stock"><i aria-hidden="true"></i>В наличии: 12 шт.</span>
+                    </div>
+
+                    <div class="dp-option" data-option-root>
+                        <div class="dp-option__label">Память <span>Выбрано: <b data-option-value>64 ГБ</b></span></div>
+                        <div class="dp-chips" data-chip-group role="group" aria-label="Память">
+                            <button class="dp-chip is-active" type="button" data-chip aria-pressed="true">64 ГБ</button>
+                            <button class="dp-chip" type="button" data-chip aria-pressed="false">128 ГБ</button>
+                            <button class="dp-chip" type="button" data-chip aria-pressed="false">256 ГБ</button>
+                        </div>
+                    </div>
+
+                    <div class="dp-perks">
+                        <div class="dp-perk">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
+                            <span><b>Доставка по Кыргызстану — 2–7 рабочих дней</b><small>Курьер свяжется перед доставкой; стоимость зависит от района</small></span>
+                        </div>
+                        <div class="dp-perk">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                            <span><b>Оплата при получении, без предоплаты</b><small>Менеджер позвонит и уточнит детали заказа</small></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dp-buy-action">
+                    <p class="dp-buy-action__title">Купить сейчас</p>
+                    <div class="dp-qty" data-qty role="group" aria-label="Количество">
+                        <button type="button" data-qty-step="-1" aria-label="Уменьшить количество">−</button>
+                        <output aria-live="polite">1</output>
+                        <button type="button" data-qty-step="1" aria-label="Увеличить количество">+</button>
+                    </div>
+                    <div class="dp-actions-row">
+                        <button class="btn btn--primary" type="button" data-mock-action="Демо-макет: переход к оформлению">
+                            Купить
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </button>
+                        <button class="btn btn--secondary" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-макет: товар добавлен в корзину">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                        </button>
+                        <button class="btn btn--ghost" type="button" aria-label="Добавить в избранное" data-heart aria-pressed="false">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                        </button>
+                    </div>
+                    <p class="dp-action-note">Итого: <b data-qty-total data-unit-price="18000">18 000 KGS</b> · оплата курьеру</p>
+                    <a class="dp-seller" href="#" data-mock-action="Демо-макет: переход в магазин продавца">
+                        <span class="dp-seller__logo" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M9 20v-6h6v6"/></svg>
+                        </span>
+                        <span>
+                            <span class="dp-seller__name">T-MARKET Официальный</span>
+                            <span class="dp-seller__meta">Официальный магазин · 47 товаров</span>
+                        </span>
+                        <svg class="dp-seller__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="dp-details" data-tabs aria-label="Подробная информация о товаре">
+        <div class="dp-tabs" role="tablist">
+            <button class="dp-tab" type="button" role="tab" data-tab-btn="description">Описание</button>
+            <button class="dp-tab" type="button" role="tab" data-tab-btn="specs">Характеристики</button>
+            <button class="dp-tab is-active" type="button" role="tab" data-tab-btn="reviews">Отзывы <span class="dp-tab__count">3</span></button>
+        </div>
+
+        <div class="dp-panel" data-tab-panel="description" role="tabpanel">
+            <div class="dp-about-grid">
+                <div class="dp-about-text">
+                    <h3>О товаре</h3>
+                    <p>Nova Смартфон из категории «Электроника» сочетает современный дизайн, качественные материалы и надёжность в ежедневном использовании. Товар проходит проверку качества и подходит для дома, работы и отдыха. Модель Classic 101.</p>
+                    <p>В комплекте — смартфон, кабель для зарядки и документация. Гарантия производителя действует 12 месяцев.</p>
+                </div>
+                <aside class="dp-facts-card" aria-label="Коротко о товаре">
+                    <h3>Коротко о товаре</h3>
+                    <div class="dp-fact-row"><span>Бренд</span><span class="dots" aria-hidden="true"></span><b>Nova</b></div>
+                    <div class="dp-fact-row"><span>Память</span><span class="dots" aria-hidden="true"></span><b>64 / 128 / 256 ГБ</b></div>
+                    <div class="dp-fact-row"><span>Гарантия</span><span class="dots" aria-hidden="true"></span><b>12 месяцев</b></div>
+                    <div class="dp-fact-row"><span>Страна производства</span><span class="dots" aria-hidden="true"></span><b>Кыргызстан</b></div>
+                </aside>
+            </div>
+        </div>
+
+        <div class="dp-panel" data-tab-panel="specs" role="tabpanel" hidden>
+            <div class="dp-specs-grid">
+                <div class="dp-spec"><span class="dp-spec__k">Бренд</span><span class="dp-spec__dots" aria-hidden="true"></span><span class="dp-spec__v">Nova</span></div>
+                <div class="dp-spec"><span class="dp-spec__k">Цвет корпуса</span><span class="dp-spec__dots" aria-hidden="true"></span><span class="dp-spec__v">Чёрный</span></div>
+                <div class="dp-spec"><span class="dp-spec__k">Цвет</span><span class="dp-spec__dots" aria-hidden="true"></span><span class="dp-spec__v">Чёрный</span></div>
+                <div class="dp-spec"><span class="dp-spec__k">Память</span><span class="dp-spec__dots" aria-hidden="true"></span><span class="dp-spec__v">64 / 128 / 256 ГБ</span></div>
+                <div class="dp-spec"><span class="dp-spec__k">Гарантия</span><span class="dp-spec__dots" aria-hidden="true"></span><span class="dp-spec__v">12 месяцев</span></div>
+                <div class="dp-spec"><span class="dp-spec__k">Страна производства</span><span class="dp-spec__dots" aria-hidden="true"></span><span class="dp-spec__v">Кыргызстан</span></div>
+            </div>
+        </div>
+
+        <div class="dp-panel" data-tab-panel="reviews" role="tabpanel">
+            <div class="dp-reviews">
+                <div>
+                    <article class="dp-review">
+                        <div class="dp-review__head">
+                            <span class="dp-avatar" aria-hidden="true">Г</span>
+                            <span class="dp-review__author">Гульнара С.</span>
+                            <span class="dp-stars" aria-label="5 из 5">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            </span>
+                            <span class="dp-review__date">15.12.2026</span>
+                        </div>
+                        <p class="dp-review__text">Хорошее соотношение цены и качества. Продавец отвечал быстро, спасибо за помощь.</p>
+                        <div class="dp-review__photos">
+                            <img src="/image/products/product-1.jpg" alt="Фото покупателя: смартфон Nova">
+                            <img src="/image/products/product-61.jpg" alt="Фото покупателя: смартфон Nova в руке">
+                        </div>
+                        <div class="dp-review__actions">
+                            <button class="dp-react" type="button" data-like data-base-count="25" aria-pressed="false">
+                                👍 <span data-like-count>25</span> Нравится
+                            </button>
+                            <button class="dp-react" type="button" data-like data-base-count="1" aria-pressed="false">
+                                👎 <span data-like-count>1</span> Не нравится
+                            </button>
+                            <button class="dp-linklike" type="button" data-mock-action="Демо-макет: раскрытие комментариев (2)">Комментарии · 2</button>
+                        </div>
+                    </article>
+
+                    <article class="dp-review">
+                        <div class="dp-review__head">
+                            <span class="dp-avatar" aria-hidden="true">Т</span>
+                            <span class="dp-review__author">Тимур Б.</span>
+                            <span class="dp-stars" aria-label="5 из 5">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            </span>
+                            <span class="dp-review__date">10.12.2026</span>
+                        </div>
+                        <p class="dp-review__text">Все характеристики совпадают с карточкой товара. Оплатил при получении — удобно.</p>
+                        <div class="dp-review__actions">
+                            <button class="dp-react" type="button" data-like data-base-count="36" aria-pressed="false">
+                                👍 <span data-like-count>36</span> Нравится
+                            </button>
+                            <button class="dp-react" type="button" data-like data-base-count="4" aria-pressed="false">
+                                👎 <span data-like-count>4</span> Не нравится
+                            </button>
+                            <button class="dp-linklike" type="button" data-mock-action="Демо-макет: раскрытие комментариев (3)">Комментарии · 3</button>
+                        </div>
+                    </article>
+
+                    <article class="dp-review">
+                        <div class="dp-review__head">
+                            <span class="dp-avatar" aria-hidden="true">А</span>
+                            <span class="dp-review__author">Алина К.</span>
+                            <span class="dp-stars" aria-label="4 из 5">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            </span>
+                            <span class="dp-review__date">08.12.2026</span>
+                        </div>
+                        <p class="dp-review__text">Внешний вид и качество порадовали, буду заказывать здесь ещё.</p>
+                        <div class="dp-review__actions">
+                            <button class="dp-react" type="button" data-like data-base-count="47" aria-pressed="false">
+                                👍 <span data-like-count>47</span> Нравится
+                            </button>
+                            <button class="dp-react" type="button" data-like data-base-count="7" aria-pressed="false">
+                                👎 <span data-like-count>7</span> Не нравится
+                            </button>
+                            <button class="dp-linklike" type="button" data-mock-action="Демо-макет: раскрытие комментариев (4)">Комментарии · 4</button>
+                        </div>
+                    </article>
+                </div>
+
+                <aside class="dp-rating-card" aria-label="Рейтинг товара">
+                    <div class="dp-rating-card__head">
+                        <div class="dp-score">4.2<small> / 5</small></div>
+                        <span class="dp-stars" aria-label="Оценка 4.2 из 5">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+                        </span>
+                    </div>
+                    <p class="dp-rating-card__sub">Рейтинг формируется на основе актуальных отзывов</p>
+                    <div class="dp-bars" aria-hidden="true">
+                        <div class="dp-bar-row"><span>5 звёзд</span><span class="dp-bar"><i style="width: 48%"></i></span></div>
+                        <div class="dp-bar-row"><span>4 звезды</span><span class="dp-bar"><i style="width: 34%"></i></span></div>
+                        <div class="dp-bar-row"><span>3 звезды</span><span class="dp-bar"><i style="width: 12%"></i></span></div>
+                        <div class="dp-bar-row"><span>2 звезды</span><span class="dp-bar"><i style="width: 4%"></i></span></div>
+                        <div class="dp-bar-row"><span>1 звезда</span><span class="dp-bar"><i style="width: 2%"></i></span></div>
+                    </div>
+                    <p class="dp-rating-note">Отзывы могут оставлять только покупатели с подтверждённым заказом. Так мы формируем честный рейтинг.</p>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <section class="dp-similar" aria-labelledby="similar-title">
+        <div class="section-head">
+            <h2 class="section-title" id="similar-title">Похожие товары</h2>
+            <a class="btn btn--ghost btn--sm" href="#" data-mock-action="Демо-макет: все похожие товары">Смотреть все →</a>
+        </div>
+        <div class="p-grid">
+            <article class="p-card">
+                <div class="p-card__media">
+                    <img src="/image/products/product-3.jpg" alt="Favorit Смартфон Lite 202" loading="lazy">
+                    <button class="p-card__fav" type="button" data-heart aria-pressed="false" aria-label="Добавить Favorit Смартфон Lite 202 в избранное">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                    </button>
+                    <span class="p-card__rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>5.0</span>
+                </div>
+                <div class="p-card__body">
+                    <a class="p-card__name" href="#" data-mock-action="Демо-макет: карточка товара">Favorit Смартфон Lite 202</a>
+                    <div class="p-card__price-row">
+                        <span class="p-card__price">20 600 KGS</span>
+                        <button class="p-card__cart" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-макет: товар добавлен в корзину">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                        </button>
+                    </div>
+                    <span class="p-card__seller">Азия Электро</span>
+                </div>
+            </article>
+            <article class="p-card">
+                <div class="p-card__media">
+                    <img src="/image/products/product-4.jpg" alt="KidLand Наушники Max 211" loading="lazy">
+                    <button class="p-card__fav" type="button" data-heart aria-pressed="false" aria-label="Добавить KidLand Наушники Max 211 в избранное">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                    </button>
+                    <span class="p-card__rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>3.8</span>
+                </div>
+                <div class="p-card__body">
+                    <a class="p-card__name" href="#" data-mock-action="Демо-макет: карточка товара">KidLand Наушники Max 211</a>
+                    <div class="p-card__price-row">
+                        <span class="p-card__price">4 670 KGS</span>
+                        <button class="p-card__cart" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-макет: товар добавлен в корзину">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                        </button>
+                    </div>
+                    <span class="p-card__seller">Дом и Уют</span>
+                </div>
+            </article>
+            <article class="p-card">
+                <div class="p-card__media">
+                    <img src="/image/products/product-63.jpg" alt="EcoLine Проектор Smart 230" loading="lazy">
+                    <button class="p-card__fav" type="button" data-heart aria-pressed="false" aria-label="Добавить EcoLine Проектор Smart 230 в избранное">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                    </button>
+                    <span class="p-card__rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>3.6</span>
+                </div>
+                <div class="p-card__body">
+                    <a class="p-card__name" href="#" data-mock-action="Демо-макет: карточка товара">EcoLine Проектор Smart 230</a>
+                    <div class="p-card__price-row">
+                        <span class="p-card__price">22 090 KGS</span>
+                        <button class="p-card__cart" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-макет: товар добавлен в корзину">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                        </button>
+                    </div>
+                    <span class="p-card__seller">ЗооЛэнд</span>
+                </div>
+            </article>
+            <article class="p-card">
+                <div class="p-card__media">
+                    <img src="/image/products/product-64.jpg" alt="Status Клавиатура Max 223" loading="lazy">
+                    <button class="p-card__fav" type="button" data-heart aria-pressed="false" aria-label="Добавить Status Клавиатура Max 223 в избранное">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                    </button>
+                    <span class="p-card__rating"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>4.7</span>
+                </div>
+                <div class="p-card__body">
+                    <a class="p-card__name" href="#" data-mock-action="Демо-макет: карточка товара">Status Клавиатура Max 223</a>
+                    <div class="p-card__price-row">
+                        <span class="p-card__price">3 530 KGS</span>
+                        <button class="p-card__cart" type="button" aria-label="Добавить в корзину" data-mock-action="Демо-макет: товар добавлен в корзину">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                        </button>
+                    </div>
+                    <span class="p-card__seller">Дом и Уют</span>
+                </div>
+            </article>
+            <article class="p-card p-card--filler">
+                <span class="p-card--filler__icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg>
+                </span>
+                <h3>Больше товаров в каталоге</h3>
+                <p>Посмотрите другие категории и предложения</p>
+                <a href="/catalog">Перейти в каталог →</a>
+            </article>
+        </div>
+        <div class="dp-load-more">
+            <button class="btn btn--ghost" type="button" data-mock-action="Демо-макет: загрузка следующих товаров">Показать ещё</button>
+        </div>
+    </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="/ux-preview/desktop-shell.js"></script>
+<script src="/ux-preview/desktop-base.js"></script>
+</body>
+</html>

@@ -96,7 +96,7 @@
                 <hr class="divider">
                 <!-- Кнопка подтверждения -->
                 <div class="text-center mt-3">
-                    <a href="/user/authorization" class="btn btn-outline-dark">Заказать</a>
+                    <a href="{{ url('/login') }}" class="btn btn-outline-dark">Войти и заказать</a>
                 </div>
             </div>
         </div>
@@ -167,6 +167,7 @@
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
+                "Accept": "application/json",
                 "X-CSRF-TOKEN": csrfToken
             },
             body: JSON.stringify({
@@ -197,6 +198,7 @@
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
+                "Accept": "application/json",
                 "X-CSRF-TOKEN": csrfToken
             },
             body: JSON.stringify({
@@ -220,15 +222,17 @@
     }
 
     document.addEventListener("DOMContentLoaded", function () {
-        document.getElementById("orderButton").addEventListener("click", function () {
-            let productId = document.getElementById('informationProduct')
+        const orderButton = document.getElementById("orderButton");
+        if (!orderButton) return;
 
-            if (productId === null){
-                confirmOrderBasketRequest()
-             }else {
-                 confirmOrderRequest();
-             }
+        orderButton.addEventListener("click", function () {
+            let productId = document.getElementById('informationProduct');
 
+            if (productId === null) {
+                confirmOrderBasketRequest();
+            } else {
+                confirmOrderRequest();
+            }
         });
     });
 </script>
@@ -255,7 +259,7 @@
     }
 
     .divider {
-        border-color: #ddd;
+        border-color: #cfd8dc;
         margin: 5px 0;
     }
 

@@ -1,125 +1,23 @@
-<h2 class="similar-products-title">Наши товары</h2>
+@if(($productsTitle ?? 'Наши товары') !== '')
+    <h2 class="similar-products-title">{{ $productsTitle ?? 'Наши товары' }}</h2>
+@endif
 
-<div class="products-row">
+<div class="products-row" data-initial-has-more="{{ !empty($hasMore) ? '1' : '0' }}">
     @foreach($products as $product)
-        <!-- Десктопная карточка -->
-        <div class="product-card">
-            <div class="image-card">
-                <button class="heart-btn" data-product-id="{{ $product->id }}">
-                    <img class="heart-img" src="/icon/unpressed-heart.svg">
-                </button>
-
-                <a href="/product/productOrderPage?product_id={{ $product->id }}" class="image-slider">
-                    @foreach(array_slice(json_decode($product->image_urls), 0, 5) as $index => $image)
-                        <img src="/image/TestProductImg/product-test.png"
-                             class="product-img {{ $index !== 0 ? 'head' : '' }}"
-                             alt="{{ $product->name }}"
-                             data-line-number="{{ $index }}">
-                    @endforeach
-                </a>
-
-                <div class="rating-card">
-                    <img class="rating-img" src="/icon/rating-img.svg">
-                    {{ number_format($product->rating, 1) }}
-                </div>
-            </div>
-
-            <div class="card-information">
-                <div class="carousel-indicators">
-                    @foreach(array_slice(json_decode($product->image_urls), 0, 5) as $index => $image)
-                        <span class="indicator {{ $index == 0 ? 'active' : '' }}" data-index="{{ $index }}"></span>
-                    @endforeach
-                </div>
-
-                <a href="/product/productOrderPage?product_id={{ $product->id }}">
-                     <span class="product-card-name">
-                        Длинное название для этой прекрасной футболки Для проверки длинной
-                    </span>
-                </a>
-
-                <div class="product-properties">
-                    <a href="/product/productOrderPage?product_id={{ $product->id }}">
-                        <div class="product-price-pair">
-                            <span class="product-price">{{ number_format($product->price, 0, ',', ' ') }} KGS</span>
-                            <span class="product-old-price">{{ 0 }} KGS</span>
-                        </div>
-                        <span class="shop-name">т-маркет</span>
-                    </a>
-
-                    <div class="basket" data-product-id="{{ $product->id }}">
-                        <img class="basket-img" src="/icon/basket-product-btn-inactive.svg">
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Мобильная карточка -->
-        <div class="product-card-mob">
-            <div class="image-card">
-                <button class="heart-btn" data-product-id="{{ $product->id }}">
-                    <img class="heart-img" src="/icon/unpressed-heart.svg">
-                </button>
-
-                <a href="/product/productOrderPage?product_id={{ $product->id }}" class="image-slider">
-                    @foreach(array_slice(json_decode($product->image_urls), 0, 5) as $index => $image)
-                        <img src="/image/TestProductImg/product-test.png"
-                             class="product-img {{ $index !== 0 ? 'head' : '' }}"
-                             alt="{{ $product->name }}"
-                             data-line-number="{{ $index }}">
-                    @endforeach
-                </a>
-
-                <div class="rating-card">
-                    <img class="rating-img" src="/icon/rating-img.svg">
-                    {{ number_format($product->rating, 1) }}
-                </div>
-            </div>
-
-            <div class="card-information" style="display: flex; flex-direction: column; gap: 8px; padding: 8px 12px;">
-
-                <div class="carousel-indicators">
-                    @foreach(array_slice(json_decode($product->image_urls), 0, 5) as $index => $image)
-                        <span class="indicator {{ $index == 0 ? 'active' : '' }}" data-index="{{ $index }}"></span>
-                    @endforeach
-                </div>
-
-                <!-- Название / описание -->
-                <a href="/product/productOrderPage?product_id={{ $product->id }}">
-                     <span class="product-card-name">
-                         Длинное название для этой прекрасной футболки Для проверки длинной
-                    </span>
-                </a>
-
-                <!-- Цена -->
-                <div class="product-price-pair">
-                    <span class="product-price">{{ number_format($product->price, 0, ',', ' ') }} KGS</span>
-                    <span class="product-old-price">{{ 0 }} KGS</span>
-                </div>
-
-                <!-- Корзина на всю ширину -->
-                <div class="basket" data-product-id="{{ $product->id }}" style="width: 100%; margin: 0;">
-                    <img class="basket-img" src="/icon/basket-product-btn-inactive.svg">
-                </div>
-
-                <!-- Название магазина -->
-                <span class="shop-name">т-маркет</span>
-            </div>
-        </div>
+        @include('Products._card', ['product' => $product])
     @endforeach
 </div>
-
-
-
 <style>
     /* Контейнер со всеми товарами */
     .products-row {
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 20px; /* расстояние между карточками */
+        align-items: stretch;
     }
 
     .product-card {
-        margin-bottom: 30px; /* отступ снизу каждой карточки */
+        margin-bottom: 0;
     }
 
     /* Карточка товара */
@@ -130,11 +28,10 @@
         overflow: hidden;
         position: relative;
 
-        /* убираем фиксированную ширину */
-        width: calc((100% - 3 * 20px) / 4); /* 4 карточки в ряд, gap = 20px */
-        flex: 0 0 auto; /* не растягиваемся по ширине */
-        height: 374px;
-
+        width: 100%; /* карточка занимает свою колонку сетки */
+        min-width: 0;
+        height: auto;
+        display: flex;
         flex-direction: column;
     }
 
@@ -152,12 +49,49 @@
         flex-direction: column; /* теперь элементы идут сверху вниз */
     }
 
+    .product-card .image-card {
+        height: auto;
+        aspect-ratio: 1 / 1;
+        flex-shrink: 0;
+        border-radius: 16px 16px 0 0;
+        overflow: hidden;
+    }
+
+    .product-card .image-slider {
+        border-radius: 16px 16px 0 0;
+    }
+
+    .product-card .product-img {
+        object-fit: cover;
+        transform: scale(1);
+    }
+
+    .product-card .rating-card {
+        bottom: -4px;
+        left: 10px;
+    }
+
+    .product-card .card-information {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 6px;
+        padding: 10px 0 14px;
+    }
+
+    .product-card-name {
+        line-height: 1.2;
+        min-height: 2.4em;
+    }
+
 
     .product-img:not(.head) {
         opacity: 1;
         filter: blur(0);
         pointer-events: auto;
         z-index: 2;
+        transform: scale(1);
     }
 
     /* картинка товара */
@@ -212,9 +146,9 @@
         font-weight: 500;
         color: rgba(240, 172, 47, 1);
 
-        border-top: 1px solid rgba(245,247,248,1);
-        border-left: 1px solid rgba(245,247,248,1);
-        border-right: 1px solid rgba(245,247,248,1);
+        border-top: 1px solid #cfd8dc;
+        border-left: 1px solid #cfd8dc;
+        border-right: 1px solid #cfd8dc;
         border-bottom: 0;
 
         background-color: #fff; /* четкий белый фон */
@@ -335,8 +269,24 @@
         margin-right: 10px; /* отступ справа */
     }
 
-    .basket.active {
+    .basket:hover {
+        background: #eef7f2;
+    }
+
+    .basket:focus-visible {
+        outline: 2px solid #008148;
+        outline-offset: 2px;
+    }
+
+    .basket.active,
+    .basket.is-in-cart {
         background: rgba(0, 129, 72, 1); /* фон при активном состоянии */
+        border-color: #008148;
+    }
+
+    .basket.active:hover,
+    .basket.is-in-cart:hover {
+        background: #006b3c;
     }
 
     .shop-name {
@@ -348,15 +298,28 @@
     }
     /* --- Десктоп --- */
     .products-row {
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 20px;
+        align-items: stretch;
     }
 
     .product-card {
-        width: calc((100% - 3 * 20px) / 4); /* 4 карточки в ряд */
-        flex: 0 0 auto;
-        height: 374px;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+    }
+
+    @media (min-width: 1301px) {
+        .products-row {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 1600px) {
+        .products-row {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
     }
 
     .product-card-mob {
@@ -368,8 +331,8 @@
         font-family: 'SF Pro Display', sans-serif;
         font-weight: 600; /* Semibold */
         font-style: normal;
-        font-size: 46px;
-        line-height: 48px;
+        font-size: 32px;
+        line-height: 38px;
         letter-spacing: 0;
         color: rgba(51, 51, 52, 1);
         margin-top: 16px;
@@ -390,7 +353,8 @@
         }
 
         .products-row {
-            gap: 10px; /* уменьшаем расстояние между карточками на мобильных устройствах */
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px 12px; /* уменьшаем расстояние между карточками на мобильных устройствах */
         }
 
         .similar-products-title {
@@ -414,11 +378,9 @@
             flex-direction: column;
             border-radius: 12px; /* радиус самой карточки */
             box-shadow: 0 4px 4px rgba(0,0,0,0.04);
-            margin-bottom: 20px;
-
-            /* Планшетный режим: 3 карточки в ряд */
-            width: calc((100% - 2 * 20px) / 3);
-            flex: 0 0 auto;
+            margin-bottom: 0;
+            width: 100%;
+            min-width: 0;
         }
 
         /* Делаем радиус картинки 12px */
@@ -473,22 +435,197 @@
         }
     }
 
-    /* Мобильные устройства до 768px: 2 карточки в ряд */
-    @media (max-width: 768px) {
+    /* Мобильные устройства до 600px: 2 карточки в ряд */
+    @media (max-width: 600px) {
+        .products-row {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px 10px;
+        }
+
         .product-card-mob {
-            width: calc((100% - 1 * 20px) / 2);
+            width: 100%;
+            margin-bottom: 0;
         }
     }
 
+    .product-properties-info { display: flex; flex-direction: column; min-width: 0; }
+    .products-row + .products-row { margin-top: 24px; }
+    .product-seller { font-size: 13px; color: #68686b; }
+    .product-seller a { color: #008148; font-weight: 600; text-decoration: none; }
+    .product-seller a:hover { text-decoration: underline; }
+
+    /* Карточка-заполнитель последнего неполного ряда */
+    .products-row__filler {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 24px 18px;
+        border: 1px solid #cfd8dc;
+        border-radius: 16px;
+        background:
+            radial-gradient(220px 160px at 100% 0%, rgba(0, 129, 72, 0.10), transparent 70%),
+            linear-gradient(160deg, #f4faf7 0%, #ffffff 100%);
+        box-shadow: 0 4px 4px rgba(0, 0, 0, 0.04);
+        color: #333334;
+        text-align: center;
+        text-decoration: none;
+        box-sizing: border-box;
+        align-self: stretch;
+        min-height: 260px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .products-row__filler:hover {
+        border-color: #14955C;
+        color: #333334;
+        text-decoration: none;
+        box-shadow: 0 14px 28px -20px rgba(0, 129, 72, 0.45);
+    }
+
+    .products-row__filler:focus-visible {
+        outline: 2px solid #008148;
+        outline-offset: 3px;
+    }
+
+    .products-row__filler-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 1px solid #d8e6de;
+        color: #008148;
+        box-shadow: 0 8px 18px -12px rgba(0, 129, 72, 0.4);
+        flex-shrink: 0;
+    }
+
+    .products-row__filler-icon svg {
+        display: block;
+        width: 26px;
+        height: 26px;
+    }
+
+    .products-row__filler-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .products-row__filler-title {
+        max-width: 220px;
+        color: #333334;
+        font-family: 'SF Pro Display', 'Segoe UI', sans-serif;
+        font-size: 19px;
+        font-weight: 600;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+    }
+
+    .products-row__filler-text {
+        max-width: 220px;
+        color: #68686b;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .products-row__filler-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 6px;
+        color: #008148;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .products-row__filler-link svg {
+        display: block;
+        width: 16px;
+        height: 16px;
+        transition: transform 0.2s ease;
+    }
+
+    .products-row__filler:hover .products-row__filler-link svg {
+        transform: translateX(3px);
+    }
+
+    .products-row__filler--wide {
+        flex-direction: row;
+        gap: 20px;
+        padding: 24px 36px;
+        text-align: left;
+    }
+
+    .products-row__filler--wide .products-row__filler-content {
+        align-items: flex-start;
+    }
+
+    .products-row__filler--wide .products-row__filler-title,
+    .products-row__filler--wide .products-row__filler-text {
+        max-width: 320px;
+    }
+
+    @media (max-width: 1024px) {
+        .products-row__filler {
+            margin-bottom: 0;
+            min-height: 190px;
+            padding: 16px 12px;
+            border-radius: 12px;
+            gap: 6px;
+        }
+
+        .products-row__filler--wide {
+            padding: 16px 22px;
+            gap: 14px;
+        }
+
+        .products-row__filler-icon {
+            width: 42px;
+            height: 42px;
+        }
+
+        .products-row__filler-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .products-row__filler-title {
+            max-width: 160px;
+            font-size: 15px;
+        }
+
+        .products-row__filler--wide .products-row__filler-title {
+            max-width: 220px;
+        }
+
+        .products-row__filler-text {
+            display: none;
+        }
+
+        .products-row__filler-link {
+            margin-top: 2px;
+            font-size: 12.5px;
+        }
+    }
 </style>
 
 <script>
     //TODO По переключению слайдеров надо зафиксировать картинку в этом месте
     document.addEventListener('DOMContentLoaded', () => {
-        const sliders = document.querySelectorAll('.image-slider'); // все слайдеры на странице
+        function initProductSliders(scope = document) {
+            const sliders = scope.querySelectorAll('.image-slider');
 
-        sliders.forEach(slider => {
-            const images = Array.from(slider.querySelectorAll('.product-img'));
+            sliders.forEach(slider => {
+                if (slider.dataset.tmSliderReady === '1') return;
+                slider.dataset.tmSliderReady = '1';
+                const images = Array.from(slider.querySelectorAll('.product-img'));
             const maxImages = images.length;
             if (!maxImages) return;
             let currentIndex = 0;
@@ -542,42 +679,367 @@
                 indicators.forEach((ind, i) => ind.classList.toggle('active', i === 0));
                 currentIndex = 0;
             });
-        });
+            });
+        }
 
-        // Событие для сердечки
-        document.querySelectorAll('.heart-btn').forEach(button => {
+        initProductSliders(document);
+
+        function getProductGridColumns(row) {
+            const template = window.getComputedStyle(row).gridTemplateColumns;
+            if (template && template !== 'none') {
+                const cols = template.trim().split(/\s+/).filter(Boolean).length;
+                if (cols > 0) return cols;
+            }
+            return 4;
+        }
+
+        const FILLER_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>';
+        const FILLER_ARROW_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
+
+        function createProductFiller() {
+            const filler = document.createElement('a');
+            filler.className = 'products-row__filler';
+            filler.href = @json(url('/catalog'));
+            filler.innerHTML =
+                '<span class="products-row__filler-icon" aria-hidden="true">' + FILLER_ICON_SVG + '</span>' +
+                '<span class="products-row__filler-content">' +
+                    '<span class="products-row__filler-title">Больше товаров в каталоге</span>' +
+                    '<span class="products-row__filler-text">Посмотрите другие категории и предложения</span>' +
+                    '<span class="products-row__filler-link">Перейти в каталог ' + FILLER_ARROW_SVG + '</span>' +
+                '</span>';
+            return filler;
+        }
+
+        function getVisibleProductCards(row) {
+            return Array.from(row.children).filter(el => {
+                if (!el.classList.contains('product-card') && !el.classList.contains('product-card-mob')) {
+                    return false;
+                }
+                return window.getComputedStyle(el).display !== 'none';
+            });
+        }
+
+        function updateProductFillers() {
+            document.querySelectorAll('.products-row').forEach(row => {
+                Array.from(row.children).forEach(child => {
+                    if (child.classList.contains('products-row__filler')) {
+                        child.remove();
+                    }
+                });
+
+                const cards = getVisibleProductCards(row);
+                if (!cards.length) return;
+
+                const cols = getProductGridColumns(row);
+                const remainder = cards.length % cols;
+                const span = remainder === 0 ? cols : cols - remainder;
+
+                const filler = createProductFiller();
+                if (span > 1) {
+                    filler.classList.add('products-row__filler--wide');
+                    filler.style.gridColumn = 'span ' + span;
+                }
+                row.appendChild(filler);
+            });
+        }
+
+        function getProductPacks(row) {
+            const cards = Array.from(row.children).filter(el => {
+                return el.classList.contains('product-card') || el.classList.contains('product-card-mob');
+            });
+            const packs = [];
+            for (let i = 0; i < cards.length; i += 2) {
+                packs.push(cards.slice(i, i + 2));
+            }
+            return packs;
+        }
+
+        function prepareProductGridRows() {
+            document.querySelectorAll('.products-row').forEach(row => {
+                const cols = getProductGridColumns(row);
+                const targetCount = Math.max(1, cols * 3 - 1);
+                const packs = getProductPacks(row);
+                let hasMore = row.dataset.initialHasMore === '1';
+
+                if (packs.length > targetCount) {
+                    packs.slice(targetCount).forEach(pack => {
+                        pack.forEach(el => el.remove());
+                    });
+                    hasMore = true;
+                }
+
+                row.dataset.hasMore = hasMore ? '1' : '0';
+            });
+        }
+
+        window.tmProductGrid = {
+            getColumns: getProductGridColumns,
+            getVisibleCount(row = document.querySelector('.products-row')) {
+                return row ? getVisibleProductCards(row).length : 0;
+            },
+            rowsPerPage: 3
+        };
+
+        window.tmUpdateProductFillers = updateProductFillers;
+        window.tmInitProductSliders = initProductSliders;
+
+        window.tmInitProductGridPager = function (options = {}) {
+            const row = document.querySelector(options.rowSelector || '.products-row');
+            const wrap = document.querySelector(options.wrapSelector);
+            const button = document.querySelector(options.buttonSelector);
+            const label = options.labelSelector ? document.querySelector(options.labelSelector) : null;
+            if (!row || !wrap || !button) return;
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const rowsPerPage = options.rowsPerPage || 3;
+            let isLoading = false;
+
+            wrap.hidden = row.dataset.hasMore !== '1';
+
             button.addEventListener('click', () => {
-                const img = button.querySelector('.heart-img');
-                const productId = button.dataset.productId;
+                if (isLoading) return;
+                isLoading = true;
+                button.disabled = true;
+                button.classList.add('is-loading');
+                if (label) label.textContent = 'Загружаем...';
 
-                if (img.src.includes("unpressed-heart.svg")) {
-                    img.src = "/icon/pressed-heart.svg";
-                } else {
-                    img.src = "/icon/unpressed-heart.svg";
-                }
+                const offset = getVisibleProductCards(row).length;
+                const limit = getProductGridColumns(row) * rowsPerPage;
+                const extraPayload = typeof options.payload === 'function' ? options.payload() : (options.payload || {});
+                const payload = Object.assign({ offset: offset, limit: limit }, extraPayload);
 
-                console.log(productId);
+                fetch(options.endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(payload)
+                })
+                    .then(response => {
+                        if (!response.ok) throw new Error('load_failed');
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data && data.html) {
+                            window.tmAppendProductCards(data.html, row);
+                        }
+
+                        const hasMore = !!(data && (data.hasMore === true || data.nextPageUrl));
+                        row.dataset.hasMore = hasMore ? '1' : '0';
+                        wrap.hidden = !hasMore;
+                    })
+                    .catch(() => {
+                        if (label) label.textContent = 'Не удалось загрузить. Попробуйте ещё раз';
+                    })
+                    .finally(() => {
+                        isLoading = false;
+                        button.disabled = false;
+                        button.classList.remove('is-loading');
+                        if (wrap.hidden === false && label && label.textContent !== 'Не удалось загрузить. Попробуйте ещё раз') {
+                            label.textContent = 'Показать ещё';
+                        }
+                    });
             });
+        };
+
+        prepareProductGridRows();
+        updateProductFillers();
+
+        let fillerFrame = null;
+        function scheduleProductFillersUpdate() {
+            if (fillerFrame !== null) return;
+            fillerFrame = window.requestAnimationFrame(() => {
+                fillerFrame = null;
+                updateProductFillers();
+            });
+        }
+
+        let fillerResizeTimer = null;
+        window.addEventListener('resize', () => {
+            if (fillerResizeTimer) window.clearTimeout(fillerResizeTimer);
+            fillerResizeTimer = window.setTimeout(updateProductFillers, 100);
         });
 
-        // Событие для корзины
-        document.querySelectorAll('.basket').forEach(basket => {
-            basket.addEventListener('click', () => {
-                const img = basket.querySelector('.basket-img');
-                const productId = basket.dataset.productId;
+        if (typeof MutationObserver !== 'undefined') {
+            const gridObserver = new MutationObserver(mutations => {
+                const relevant = mutations.some(mutation => {
+                    const nodes = [...mutation.addedNodes, ...mutation.removedNodes];
+                    return nodes.some(node => {
+                        if (node.nodeType !== 1) return false;
+                        if (node.matches && (node.matches('.products-row') || node.matches('.product-card') || node.matches('.product-card-mob'))) {
+                            return true;
+                        }
+                        return !!(node.querySelector && node.querySelector('.products-row, .product-card, .product-card-mob'));
+                    });
+                });
+                if (relevant) scheduleProductFillersUpdate();
+            });
+            gridObserver.observe(document.body, { childList: true, subtree: true });
+        }
 
-                if (img.src.includes("basket-product-btn-inactive.svg")) {
-                    img.src = "/icon/basket-product-btn-active.svg";
-                    basket.classList.add('active');
-                } else {
-                    img.src = "/icon/basket-product-btn-inactive.svg";
-                    basket.classList.remove('active');
+        window.tmAppendProductCards = function (html, targetRowOverride = null) {
+            if (!html) return false;
+            const template = document.createElement('template');
+            template.innerHTML = html.trim();
+            const incomingRow = template.content.querySelector('.products-row');
+            if (!incomingRow) return false;
+
+            const cards = Array.from(incomingRow.children).filter(el => {
+                return el.classList.contains('product-card') || el.classList.contains('product-card-mob');
+            });
+            if (!cards.length) return false;
+
+            const targetRow = targetRowOverride || document.querySelector('.products-row');
+            if (targetRow) {
+                const existingFiller = Array.from(targetRow.children).find(el => el.classList.contains('products-row__filler'));
+                cards.forEach(card => {
+                    if (existingFiller) {
+                        targetRow.insertBefore(card, existingFiller);
+                    } else {
+                        targetRow.appendChild(card);
+                    }
+                });
+                initProductSliders(targetRow);
+                updateProductFillers();
+                return true;
+            }
+
+            const host = document.querySelector('#product-list');
+            if (host) {
+                cards.forEach(card => incomingRow.appendChild(card));
+                host.appendChild(incomingRow);
+                initProductSliders(incomingRow);
+                updateProductFillers();
+                return true;
+            }
+
+            return false;
+        };
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+        function syncFavoriteButtons(productId, favorited) {
+            document.querySelectorAll('.heart-btn[data-product-id="' + productId + '"]').forEach(btn => {
+                const img = btn.querySelector('.heart-img');
+                if (img) {
+                    img.src = favorited ? '/icon/pressed-heart.svg' : '/icon/unpressed-heart.svg';
+                }
+                btn.classList.toggle('active', favorited);
+            });
+        }
+
+        function updateBasketBadge(quantity) {
+            const badge = document.getElementById('basket-count');
+            if (!badge) return;
+            const count = Math.max(0, Number(quantity) || 0);
+            badge.textContent = String(count);
+            badge.classList.toggle('active', count > 0);
+        }
+
+        function syncBasketButtons(productId, inCart) {
+            document.querySelectorAll('.basket').forEach(btn => {
+                if (String(btn.dataset.productId) !== String(productId)) return;
+                btn.classList.toggle('is-in-cart', inCart);
+                btn.classList.toggle('active', inCart);
+                btn.setAttribute('aria-pressed', inCart ? 'true' : 'false');
+                btn.setAttribute('aria-label', inCart ? 'Убрать из корзины' : 'Добавить в корзину');
+                const img = btn.querySelector('.basket-img');
+                if (img) {
+                    img.src = inCart ? '/icon/basket-product-btn-active.svg' : '/icon/basket-product-btn-inactive.svg';
+                    img.alt = inCart ? 'В корзине' : 'В корзину';
+                }
+            });
+        }
+
+        if (!window.__productsGridClickHandlerAttached) {
+            window.__productsGridClickHandlerAttached = true;
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                const basket = event.target.closest ? event.target.closest('.basket') : null;
+                if (!basket) return;
+                event.preventDefault();
+                basket.click();
+            });
+
+            document.addEventListener('click', (event) => {
+                const heartButton = event.target.closest('.heart-btn');
+                if (heartButton) {
+                    event.preventDefault();
+                    const productId = heartButton.dataset.productId;
+
+                    fetch('/favorites/toggle', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+                        body: JSON.stringify({ product_id: Number(productId) })
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.favorited === undefined) return;
+                            syncFavoriteButtons(productId, data.favorited);
+
+                            const badge = document.getElementById('favorites-count');
+                            if (badge) {
+                                badge.textContent = data.count;
+                                badge.classList.toggle('active', Number(data.count) > 0);
+                            }
+
+                            if (document.querySelector('[data-page="favorites"]') && !data.favorited) {
+                                window.location.reload();
+                            }
+                        })
+                        .catch(error => console.error('Ошибка избранного:', error));
+                    return;
                 }
 
-                console.log(productId);
-            });
-        });
+                const basket = event.target.closest('.basket');
+                if (basket) {
+                    event.preventDefault();
+                    if (basket.dataset.pending === '1') return;
 
+                    const productId = basket.dataset.productId;
+                    const isInCart = basket.classList.contains('is-in-cart') || basket.classList.contains('active');
+                    const endpoint = isInCart ? '/user/removeCart' : '/user/addCart';
+                    const payload = isInCart
+                        ? { product_id: Number(productId) }
+                        : { product_id: Number(productId), quantity: 1 };
+
+                    basket.dataset.pending = '1';
+
+                    fetch(endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+                        body: JSON.stringify(payload)
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (isInCart) {
+                                if (!data.success) return;
+                                syncBasketButtons(productId, false);
+                                updateBasketBadge(data.quantity ?? 0);
+                            } else if (data.quantity !== undefined) {
+                                syncBasketButtons(productId, true);
+                                updateBasketBadge(data.quantity);
+                            }
+                        })
+                        .catch(error => console.error(isInCart ? 'Ошибка удаления из корзины:' : 'Ошибка добавления в корзину:', error))
+                        .finally(() => {
+                            delete basket.dataset.pending;
+                        });
+                }
+            });
+        }
     });
 </script>
 

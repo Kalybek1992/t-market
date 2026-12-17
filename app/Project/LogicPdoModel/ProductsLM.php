@@ -6,6 +6,7 @@ namespace App\Project\LogicPdoModel;
 use App\Project\Connectors\PdoConnector;
 use App\Project\Models\BuyerUsers;
 use App\Project\Models\Products;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @DESC Validates email unique in users table
@@ -47,6 +48,7 @@ class ProductsLM
                 'pi.product_id = id'
             ])
             ->groupBy('products.sort_order')
+            ->orderBy('products.sort_order')
             ->limit($limit);
 
         if ($offset) {
@@ -83,7 +85,32 @@ class ProductsLM
         //Log:
         //info('Webhook:', [$build->build()]);
 
-        return PdoConnector::execute($build);
+        $products = PdoConnector::execute($build);
+
+        if (empty($products)) {
+            return self::getSearchProductsLike($search, 0, $limit);
+        }
+
+        return $products;
+    }
+
+    private static function getSearchProductsLike($search, $offset = 0, $limit = 8): array
+    {
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string) $search) . '%';
+
+        return DB::table('products')
+            ->leftJoin('product_ratings as pr', 'pr.product_id', '=', 'products.id')
+            ->leftJoin('product_images as pi', 'pi.product_id', '=', 'products.id')
+            ->select(['products.*', 'pi.image_urls as image_urls', 'pr.rating as rating'])
+            ->where(function ($query) use ($like) {
+                $query->where('products.name', 'like', $like)
+                    ->orWhere('products.description', 'like', $like);
+            })
+            ->orderBy('products.sort_order')
+            ->limit($limit)
+            ->offset($offset)
+            ->get()
+            ->all();
     }
 
     public static function getSearchProductsType($search, $type, $offset = 0, $limit = 8)
@@ -136,13 +163,20 @@ class ProductsLM
             (['name', 'description'],
                 $search
             )
+            ->orderBy('products.sort_order')
             ->limit($limit);
 
         if ($offset) {
             $build->offset($offset);
         }
 
-        return PdoConnector::execute($build);
+        $products = PdoConnector::execute($build);
+
+        if (empty($products)) {
+            return self::getSearchProductsLike($search, $offset, $limit);
+        }
+
+        return $products;
     }
 
     public static function getSearchProductsTypeOffset($search, $type, $offset = 0, $limit = 8)
@@ -199,6 +233,7 @@ class ProductsLM
                 'type_id =' . $type_id,
             ])
             ->groupBy('products.sort_order')
+            ->orderBy('products.sort_order')
             ->limit($limit)
             ->offset($offset);
 
@@ -222,6 +257,57 @@ class ProductsLM
 
 
         return PdoConnector::execute($build)[0] ?? [];
+    }
+
+    public static function getCollectionProducts(array $categorySlugs = [], array $subcategorySlugs = [], array $typeSlugs = []): array
+    {
+        $query = DB::table('products as p')
+            ->leftJoin('product_ratings as pr', 'pr.product_id', '=', 'p.id')
+            ->leftJoin('product_images as pi', 'pi.product_id', '=', 'p.id')
+            ->leftJoin('product_categories as c', 'c.id', '=', 'p.type_id')
+            ->leftJoin('subcategories as s', 's.id', '=', 'p.subcategories')
+            ->leftJoin('product_types as pt', 'pt.id', '=', 'p.types')
+            ->select(['p.*', 'pi.image_urls as image_urls', 'pr.rating as rating'])
+            ->distinct();
+
+        $query->where(function ($subQuery) use ($categorySlugs, $subcategorySlugs, $typeSlugs) {
+            if (!empty($categorySlugs)) {
+                $subQuery->orWhereIn('c.slug', $categorySlugs);
+            }
+            if (!empty($subcategorySlugs)) {
+                $subQuery->orWhereIn('s.slug', $subcategorySlugs);
+            }
+            if (!empty($typeSlugs)) {
+                $subQuery->orWhereIn('pt.slug', $typeSlugs);
+            }
+        });
+
+        return $query->orderByDesc('p.sort_order')->limit(80)->get()->all();
+    }
+
+    public static function getProductsByShop(int $shopId, int $limit = 100): array
+    {
+        $build = Products::newQueryBuilder()
+            ->select([
+                'products.*',
+                'pi.image_urls as image_urls',
+                'pr.rating as rating',
+            ])
+            ->leftJoin('product_ratings pr')
+            ->on([
+                'pr.product_id = id',
+            ])
+            ->leftJoin('product_images pi')
+            ->on([
+                'pi.product_id = id',
+            ])
+            ->where([
+                'products.shop_id =' . $shopId,
+            ])
+            ->orderBy('products.sort_order', 'DESC')
+            ->limit($limit);
+
+        return PdoConnector::execute($build) ?: [];
     }
 
     public static function getProductsIdMax()
@@ -278,6 +364,7 @@ class ProductsLM
 
         $build
             ->groupBy('products.sort_order')
+            ->orderBy('products.sort_order')
             ->limit($limit)
             ->offset($offset);
 

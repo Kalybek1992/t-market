@@ -1,73 +1,28 @@
 <div class="container py-3">
-    @include('Products.products')
+    @include('Products.products', ['products' => $products, 'productsTitle' => 'Похожие товары'])
+
+    <div class="catalog-load-more-wrap" data-similar-more-wrap @if(empty($hasMore)) hidden @endif>
+        <button type="button" class="catalog-load-more-btn" data-similar-more>
+            <span class="catalog-load-more-spinner" aria-hidden="true"></span>
+            <span data-similar-more-label>Показать ещё</span>
+        </button>
+    </div>
 </div>
 
-<section id="product-list" class="container mt-2">
-    <!-- Здесь будут появляться продукты -->
-</section>
-<head>
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <!-- другие мета-теги -->
-</head>
-
-
-
-
-
-<!-- Скрипт JS -->
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const productList = document.querySelector('#product-list');
-        let currentPage = 1; // Текущая страница
-        let isLoading = false; // Флаг загрузки
-        const productId = {{ $product_id }};  // Получаем product_id из Blade
-        const typeId = {{ $type_id }};
-
-        const loadProducts = () => {
-            if (isLoading) return; // Если уже идёт загрузка, ничего не делаем
-            isLoading = true; // Устанавливаем флаг
-
-            fetch('/products/scrollProductsType', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify({
-                    page: currentPage,
-                    product_id: productId,
-                    type_id: typeId // Передаем product_id и номер страницы
+        if (typeof window.tmInitProductGridPager === 'function') {
+            window.tmInitProductGridPager({
+                endpoint: '/products/scrollProductsType',
+                wrapSelector: '[data-similar-more-wrap]',
+                buttonSelector: '[data-similar-more]',
+                labelSelector: '[data-similar-more-label]',
+                payload: () => ({
+                    product_id: {{ (int) $product_id }},
+                    type_id: {{ (int) $type_id }}
                 })
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.html) {
-                        productList.insertAdjacentHTML('beforeend', data.html);
-                    }
-
-                    if (data.nextPageUrl) {
-                        currentPage++; // Увеличиваем номер страницы
-                    } else {
-                        window.removeEventListener('scroll', handleScroll);
-                    }
-                })
-                .catch(err => console.error('Ошибка загрузки продуктов:', err))
-                .finally(() => {
-                    isLoading = false; // Сбрасываем флаг после завершения загрузки
-                });
-        };
-
-        const handleScroll = () => {
-            const scrollPosition = window.scrollY + window.innerHeight;
-            const bottomPosition = document.body.offsetHeight - 100;
-
-            if (scrollPosition >= bottomPosition) {
-                loadProducts();
-            }
-        };
-
-        window.addEventListener('scroll', handleScroll);
+            });
+        }
     });
 </script>
 
@@ -81,5 +36,4 @@
             margin-top: 0;
         }
     }
-
 </style>

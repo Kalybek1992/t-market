@@ -1,4 +1,9 @@
 @extends('main')
+
+@section('title', 'Добавить товар — ' . $user_shop->shop_name . ' | T-MARKET')
+@section('meta_description', 'Кабинет продавца T-MARKET: добавление нового товара с фотографиями, ценой и характеристиками.')
+@section('robots', 'noindex, nofollow')
+
 @section('content')
 
     <h2 class="pt-5 pb-1">
@@ -257,7 +262,7 @@
                 });
 
                 // Видео (одно)
-                const videoInput = document.querySelector('input.form-control[type="file"]');
+                const videoInput = document.querySelector('#video input[type="file"]');
 
                 if (videoInput && videoInput.files && videoInput.files.length > 0) {
                     formData.append('video', videoInput.files[0]);
@@ -279,7 +284,7 @@
                     })
                     .then(data => {
                         if (data.success) {
-                            productPage.href = '/product/productOrderPage?product_id=' + data.product_id;
+                            productPage.href = data.product_url || ('/product/' + data.product_id);
                             myModal.show();
                         } else {
                             throw new Error(`Ошибка сервера: ${data.message || 'Неизвестная ошибка'}`);

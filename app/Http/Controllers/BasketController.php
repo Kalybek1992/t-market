@@ -132,7 +132,7 @@ class BasketController extends Controller
             CartItemsLM::updateProductId(
                 $basket->id,
                 $product_id,
-                ['quantity =' . $quantity + $product->quantity]
+                ['quantity' => (int) $quantity + (int) $product->quantity]
             );
         }
 
@@ -163,18 +163,22 @@ class BasketController extends Controller
             return response()->json(['success' => false]);
         }
 
+        $basketSum = BasketsLM::getSumProduct($basket_id);
 
         //Log:
         //info('token:', [$result_remove]);
 
-        return response()->json(['success' => true]);
+        return response()->json([
+            'success' => true,
+            'quantity' => (int) ($basketSum->quantity ?? 0),
+        ]);
     }
 
     public function updateCountCart(Request $request)
     {
         $request->validate([
             'product_id' => 'required|integer',
-            'quantity' => 'required|integer',
+            'quantity' => 'required|integer|min:1',
         ]);
 
         $basket_id = sha1($request->userAgent());;
@@ -183,6 +187,10 @@ class BasketController extends Controller
 
         $basket = BasketsLM::getBasketId($basket_id);
 
+        if (!$basket) {
+            return response()->json(['error' => 'basket_not_found'], 404);
+        }
+
         //Log:
         //info('token:', [$product_id]);
 
@@ -190,11 +198,23 @@ class BasketController extends Controller
         CartItemsLM::updateProductId(
             $basket->id,
             $product_id,
-            ['quantity =' . $quantity]
+            ['quantity' => (int) $quantity]
         );
 
 
         return response()->json(['quantity' => 'true']);
+    }
+
+    public function clearCart(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $basket_id = sha1($request->userAgent());
+        $basket = BasketsLM::getBasketId($basket_id);
+
+        if ($basket) {
+            CartItemsLM::clearBasket($basket->id);
+        }
+
+        return response()->json(['success' => true, 'quantity' => 0]);
     }
 
     public function usersBasketOrders(Request $request)

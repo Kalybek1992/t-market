@@ -63,17 +63,21 @@ abstract class AbstractPdoConnector extends BaseLogicConnector
             } else {
                 // Create a new PDO connection using hostname and dbname
                 static::$connector = new PDO(
-                    sprintf(static::$type . ":dbname=%s;host=%s",
+                    sprintf(
+                        static::$type . ":dbname=%s;host=%s;port=%s;charset=utf8mb4",
                         static::$name,
-                        static::$host
+                        static::$host,
+                        static::$port ?: '3306'
                     ),
                     static::$user,
-                    static::$password
+                    static::$password,
+                    [
+                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    ]
                 );
             }
 
-            // Uncomment the line below if you want to set a specific PDO attribute
-            // static::$connector->setAttribute(\PDO::ATTR_ERRMODE);
+            static::$connector->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         }
         // Return the PDO connection instance
         return static::$connector;

@@ -50,26 +50,36 @@ class OrdersLM
         return PdoConnector::execute($build);
     }
 
-    public static function getProductsOrder($user_id)
+    public static function getProductsOrder($user_id, int $limit = 30)
     {
         $user_orders = Orders::newQueryBuilder()
             ->select([
+                'orders.id as order_id',
                 'orders.created_at as order_date',
                 'orders.status as order_status',
                 'orders.quantity as quantity',
+                'orders.total_amount as total_amount',
+                'orders.delivery_fee as delivery_fee',
+                'orders.product_attributes as product_attributes',
                 'p.id as product_id',
                 'p.name as product_name',
                 'p.price as product_price',
+                'p.slug as product_slug',
+                'pi.image_urls as product_image',
             ])
             ->leftJoin('products p')
             ->on([
                 'p.id = product_id',
             ])
+            ->leftJoin('product_images pi')
+            ->on([
+                'pi.product_id = p.id',
+            ])
             ->where([
                 'user_id =' . $user_id,
             ])
-            ->orderBy('order_date', 'desc')
-            ->limit(30);
+            ->orderBy('orders.created_at', 'desc')
+            ->limit($limit);
 
 
         return PdoConnector::execute($user_orders) ??  [];

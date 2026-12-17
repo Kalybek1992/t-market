@@ -3,14 +3,849 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>T-MARKET</title>
+    <title>@yield('title', 'T-MARKET — интернет-магазин товаров в Кыргызстане')</title>
+    <meta name="description" content="@yield('meta_description', 'T-MARKET — интернет-магазин в Кыргызстане: электроника, одежда, товары для дома, красоты и детей. Доставка по всем регионам КР, оплата при получении.')">
+    <meta name="robots" content="@yield('robots', 'index, follow')">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
+    <meta property="og:site_name" content="T-MARKET">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:title" content="@yield('title', 'T-MARKET — интернет-магазин товаров в Кыргызстане')">
+    <meta property="og:description" content="@yield('meta_description', 'T-MARKET — интернет-магазин в Кыргызстане: электроника, одежда, товары для дома, красоты и детей. Доставка по всем регионам КР, оплата при получении.')">
+    <meta property="og:url" content="@yield('canonical', url()->current())">
+    <meta property="og:image" content="@yield('og_image', url('/icon/logo-test.png'))">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#008148">
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "T-MARKET",
+            "url": "{{ url('/') }}",
+            "potentialAction": {
+                "@type": "SearchAction",
+                "target": "{{ url('/search') }}?query={search_term_string}",
+                "query-input": "required name=search_term_string"
+            }
+        }
+    </script>
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": "T-MARKET",
+            "url": "{{ url('/') }}",
+            "areaServed": "KG",
+            "contactPoint": {
+                "@type": "ContactPoint",
+                "telephone": "+996558558899",
+                "contactType": "customer service",
+                "availableLanguage": ["ru", "ky"]
+            }
+        }
+    </script>
+    @stack('structured_data')
+
     <link rel="icon" type="image/png" sizes="32x32" href="/icon/logo-test.png">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <style>
+        :root {
+            --brand: #008148;
+            --brand-dark: #006b3c;
+            --brand-soft: rgba(0, 129, 72, 0.08);
+            --surface: #f5f7f8;
+            --text-main: #333334;
+            --text-muted: #68686b;
+            --border-soft: #cfd8dc;
+        }
+        body {
+            color: var(--text-main);
+            background: #fff;
+            overflow-x: clip;
+        }
+        html {
+            overflow-x: clip;
+        }
+        /* Контейнер как на референсе: max-width 1480px вместе с отступами 20px,
+           полезная ширина контента 1440px. Адаптивные ограничения: 1480 -> 1160 -> 1000 -> без ограничения. */
+        :root {
+            --tm-page-pad: 20px;
+            --tm-container-max: 1480px;
+            --tm-content-max: 1440px;
+        }
+        @media (max-width: 1400px) {
+            :root {
+                --tm-container-max: 1160px;
+                --tm-content-max: 1120px;
+            }
+        }
+        @media (max-width: 1200px) {
+            :root {
+                --tm-container-max: 1000px;
+                --tm-content-max: 960px;
+            }
+        }
+        @media (max-width: 1024px) {
+            :root {
+                --tm-container-max: none;
+                --tm-content-max: 0px;
+            }
+        }
+        body > .container.mt-4 {
+            width: 100% !important;
+            max-width: var(--tm-container-max) !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            padding-left: var(--tm-page-pad) !important;
+            padding-right: var(--tm-page-pad) !important;
+            box-sizing: border-box;
+        }
+        @media (max-width: 768px) {
+            body > .container.mt-4 {
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+            }
+        }
+        body > .container.mt-4 > .row {
+            margin-left: -12px;
+            margin-right: -12px;
+        }
+        body > .container.mt-4 .container {
+            width: 100% !important;
+            max-width: none !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
+        header.navbar:not(.mob) {
+            --tm-header-gap: max(var(--tm-page-pad), calc((100% - var(--tm-content-max)) / 2));
+            width: 100%;
+            max-width: none;
+            margin-left: 0;
+            margin-right: 0;
+            padding-left: var(--tm-header-gap);
+            padding-right: calc(var(--tm-header-gap) + 8px);
+            box-sizing: border-box;
+        }
+        @media (max-width: 1024px) {
+            header.navbar:not(.mob) {
+                --tm-header-gap: var(--tm-page-pad);
+            }
+        }
+        header.navbar:not(.mob) .header-left {
+            margin-left: 0 !important;
+            padding-left: 0 !important;
+        }
+        header.navbar:not(.mob) .logo {
+            margin-left: 0 !important;
+        }
+        header.navbar:not(.mob) .header-nav {
+            margin-right: 0 !important;
+        }
+        header.navbar:not(.mob) .header-lang {
+            margin-right: 0 !important;
+        }
+        .btn-brand {
+            background: var(--brand);
+            border: 1px solid var(--brand);
+            color: #fff;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn-brand:hover, .btn-brand:focus {
+            background: var(--brand-dark);
+            border-color: var(--brand-dark);
+            color: #fff;
+        }
+        .btn-brand-outline {
+            background: #fff;
+            border: 1px solid var(--brand);
+            color: var(--brand);
+            border-radius: 12px;
+            padding: 9px 18px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn-brand-outline:hover, .btn-brand-outline:focus {
+            background: var(--brand);
+            color: #fff;
+        }
+        .page-shell {
+            padding-bottom: 48px;
+        }
+        .page-hero {
+            background: linear-gradient(135deg, #f5fbf8 0%, #eef7f2 100%);
+            border: 1px solid var(--border-soft);
+            border-radius: 20px;
+            padding: 24px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .page-title {
+            font-size: 30px;
+            line-height: 1.2;
+            font-weight: 700;
+            margin: 0 0 8px;
+            color: var(--text-main);
+        }
+        .page-subtitle {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+        .product-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px 16px;
+            flex-wrap: wrap;
+            width: 100%;
+            margin: 4px 0 14px;
+            font-size: 14px;
+            line-height: 1.35;
+        }
+        .product-top-left {
+            min-width: 0;
+        }
+        .breadcrumbs {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .breadcrumbs .crumb-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 0;
+            max-width: 100%;
+        }
+        .breadcrumbs a {
+            text-decoration: none;
+        }
+        .crumb {
+            font-size: 14px;
+            color: #6C6A6A;
+            font-weight: 500;
+            transition: color 0.15s ease;
+        }
+        .breadcrumbs a:hover .crumb {
+            color: var(--brand);
+        }
+        .crumb.active {
+            color: #000;
+        }
+        .crumb-icon {
+            width: 10px;
+            height: 10px;
+            flex-shrink: 0;
+            transform: translateY(1px);
+        }
+        .product-top-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .product-sku,
+        .product-share {
+            font-size: 14px;
+            line-height: 1.35;
+            color: #6C6A6A;
+            font-weight: 500;
+        }
+        .product-share {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 0;
+            background: transparent;
+            padding: 0;
+            cursor: pointer;
+        }
+        .product-share:hover {
+            color: var(--brand);
+        }
+        .top-icon {
+            width: 12px;
+            height: 12px;
+        }
+        .share-icon {
+            width: 16px;
+            height: 16px;
+        }
+        @media (max-width: 768px) {
+            .product-top {
+                font-size: 12px;
+                margin: 2px 0 10px;
+            }
+            .crumb,
+            .product-sku,
+            .product-share {
+                font-size: 12px;
+            }
+            .crumb-icon {
+                width: 8px;
+                height: 8px;
+            }
+            .share-icon {
+                width: 14px;
+                height: 14px;
+            }
+        }
+        .info-card {
+            background: #fff;
+            border: 1px solid var(--border-soft);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.035);
+        }
+        .info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 12px;
+        }
+        .info-list li {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            line-height: 1.5;
+        }
+        .info-list li i {
+            font-size: 18px;
+            line-height: 1.2;
+            flex-shrink: 0;
+        }
+        .empty-state {
+            background: #fafcfb;
+            border: 1px dashed #b6d1c3;
+            border-radius: 20px;
+            padding: 48px 24px;
+        }
+        .empty-state-links {
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 1px solid #e2ece6;
+        }
+        .empty-state-links-title {
+            margin-bottom: 12px;
+            color: #68686b;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .empty-state-links-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+        .empty-state-link {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 12px;
+            border: 1px solid #d5e3db;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #333334;
+            font-size: 13px;
+            line-height: 1.2;
+            text-decoration: none;
+            transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+        }
+        .empty-state-link:hover,
+        .empty-state-link:focus-visible {
+            border-color: #008148;
+            background: rgba(0, 129, 72, 0.06);
+            color: #008148;
+            text-decoration: none;
+        }
+        .empty-state-icon {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: var(--brand-soft);
+            color: var(--brand);
+            font-size: 30px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+        /* Liquid glass кнопки-стрелки для горизонтальных слайдеров */
+        .tm-glass-arrow {
+            position: absolute;
+            z-index: 20;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.78);
+            border-radius: 50%;
+            background:
+                linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(230, 248, 239, 0.74) 48%, rgba(196, 233, 215, 0.58) 100%);
+            -webkit-backdrop-filter: blur(14px) saturate(165%);
+            backdrop-filter: blur(14px) saturate(165%);
+            box-shadow:
+                0 12px 26px -12px rgba(16, 60, 40, 0.55),
+                0 4px 10px -6px rgba(16, 60, 40, 0.22),
+                inset 0 1px 1px rgba(255, 255, 255, 0.95),
+                inset 0 -4px 8px rgba(0, 129, 72, 0.13);
+            color: #15543a;
+            cursor: pointer;
+            overflow: hidden;
+            isolation: isolate;
+            -webkit-tap-highlight-color: transparent;
+            transition: box-shadow 0.22s ease, border-color 0.22s ease, color 0.22s ease, opacity 0.22s ease, scale 0.22s ease;
+        }
+        .tm-glass-arrow::before {
+            content: '';
+            position: absolute;
+            top: -45%;
+            left: -18%;
+            width: 70%;
+            height: 110%;
+            background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+            transform: rotate(-18deg);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .tm-glass-arrow::after {
+            content: '';
+            position: absolute;
+            right: -20%;
+            bottom: -48%;
+            width: 82%;
+            height: 86%;
+            border-radius: 50%;
+            background: radial-gradient(closest-side, rgba(0, 129, 72, 0.20), rgba(0, 129, 72, 0));
+            pointer-events: none;
+            z-index: -1;
+        }
+        .tm-glass-arrow svg {
+            display: block;
+            width: 46%;
+            height: 46%;
+            pointer-events: none;
+            filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.85));
+        }
+        .tm-glass-arrow svg path {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.1;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .tm-glass-arrow:hover:not(:disabled) {
+            border-color: rgba(255, 255, 255, 0.95);
+            color: #007c45;
+            box-shadow:
+                0 16px 30px -12px rgba(0, 129, 72, 0.48),
+                0 5px 12px -6px rgba(16, 60, 40, 0.20),
+                inset 0 1px 1px #ffffff,
+                inset 0 -4px 8px rgba(0, 129, 72, 0.16);
+            scale: 1.06;
+        }
+        .tm-glass-arrow:focus-visible {
+            outline: 2px solid rgba(0, 129, 72, 0.55);
+            outline-offset: 2px;
+        }
+        .tm-glass-arrow:active:not(:disabled) {
+            scale: 0.95;
+        }
+        .tm-glass-arrow:disabled,
+        .tm-glass-arrow.is-disabled {
+            opacity: 0.35;
+            pointer-events: none;
+            filter: saturate(0.75);
+        }
+        .tm-glass-arrow[hidden] {
+            display: none;
+        }
+        .catalog-categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+            align-items: start;
+        }
+        .catalog-category-box {
+            position: relative;
+            z-index: 1;
+            border: 1px solid var(--border-soft);
+            border-radius: 16px;
+            background: #fff;
+            padding: 12px 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .catalog-category-box:hover {
+            border-color: #b8d5c7;
+            box-shadow: 0 6px 18px rgba(0, 129, 72, 0.06);
+        }
+        .catalog-category-box.open {
+            z-index: 60;
+            border-color: rgba(0, 129, 72, 0.35);
+            box-shadow: 0 10px 24px rgba(0, 129, 72, 0.1);
+        }
+        .catalog-category-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .catalog-category-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+            padding: 2px 0;
+            background: #fff;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+        .catalog-category-card:hover {
+            color: var(--brand);
+        }
+        .catalog-category-toggle {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border-soft);
+            border-radius: 8px;
+            background: #f8faf9;
+            color: #555;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .catalog-category-toggle:hover {
+            border-color: rgba(0, 129, 72, 0.35);
+            color: var(--brand);
+            background: rgba(0, 129, 72, 0.06);
+        }
+        .catalog-category-toggle i {
+            font-size: 13px;
+            transition: transform 0.2s ease;
+        }
+        .catalog-category-box.open .catalog-category-toggle {
+            border-color: rgba(0, 129, 72, 0.35);
+            color: var(--brand);
+            background: rgba(0, 129, 72, 0.08);
+        }
+        .catalog-category-box.open .catalog-category-toggle i {
+            transform: rotate(180deg);
+        }
+        .catalog-category-card img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .catalog-category-card span {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .catalog-category-card i {
+            color: #9aa5a0;
+        }
+        .catalog-subcategory-links {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            z-index: 70;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 8px;
+            margin: 0;
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 18px 38px -18px rgba(18, 58, 40, 0.35), 0 4px 12px rgba(18, 58, 40, 0.08);
+            animation: catalogDropIn 0.16s ease;
+        }
+        .catalog-subcategory-links[hidden] {
+            display: none;
+        }
+        .catalog-subcategory-links a {
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            border-radius: 9px;
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.35;
+            text-decoration: none;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .catalog-subcategory-links a:hover,
+        .catalog-subcategory-links a:focus-visible {
+            background: rgba(0, 129, 72, 0.06);
+            color: var(--brand);
+            outline: none;
+        }
+        .catalog-subcategory-links .catalog-subcategory-all {
+            margin-bottom: 4px;
+            padding-bottom: 9px;
+            border-bottom: 1px solid #edf2ef;
+            border-radius: 9px 9px 0 0;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+        .catalog-load-more-wrap {
+            display: flex;
+            justify-content: center;
+            margin: 28px 0 8px;
+        }
+        .catalog-load-more-wrap[hidden] {
+            display: none;
+        }
+        .catalog-load-more-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 46px;
+            padding: 0 28px;
+            border: 1px solid rgba(0, 129, 72, 0.35);
+            border-radius: 999px;
+            background: #ffffff;
+            color: #006b3c;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+        .catalog-load-more-btn:hover {
+            background: #008148;
+            border-color: #008148;
+            color: #ffffff;
+            box-shadow: 0 12px 24px -16px rgba(0, 129, 72, 0.6);
+        }
+        .catalog-load-more-btn:focus-visible {
+            outline: 2px solid #008148;
+            outline-offset: 3px;
+        }
+        .catalog-load-more-btn:active {
+            transform: scale(0.98);
+        }
+        .catalog-load-more-btn:disabled {
+            opacity: 0.65;
+            cursor: default;
+            pointer-events: none;
+        }
+        .catalog-load-more-spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(0, 129, 72, 0.25);
+            border-top-color: #008148;
+            border-radius: 50%;
+            animation: catalogSpin 0.7s linear infinite;
+        }
+        .catalog-load-more-btn.is-loading .catalog-load-more-spinner {
+            display: inline-block;
+        }
+        .catalog-load-more-btn.is-loading:hover {
+            background: #ffffff;
+            color: #006b3c;
+            border-color: rgba(0, 129, 72, 0.35);
+            box-shadow: none;
+        }
+        @keyframes catalogSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        @keyframes catalogDropIn {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .catalog-subnav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .subnav-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-soft);
+            background: #fff;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .subnav-chip:hover,
+        .subnav-chip.active {
+            background: var(--brand);
+            border-color: var(--brand);
+            color: #fff;
+        }
+        .subnav-chip-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+            background: #f7f9f8;
+        }
+        .step-card {
+            background: #fafcfb;
+            border: 1px solid var(--border-soft);
+            border-radius: 14px;
+            padding: 18px;
+            height: 100%;
+        }
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--brand);
+            color: #fff;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+        .order-card {
+            background: #fff;
+            border: 1px solid var(--border-soft);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+        }
+        .order-card-main {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .order-meta {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .order-number {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .order-product-link {
+            display: inline-block;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-main);
+            text-decoration: none;
+            margin-bottom: 10px;
+        }
+        .order-product-link:hover {
+            color: var(--brand);
+        }
+        .order-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        .order-card-total {
+            text-align: right;
+            min-width: 140px;
+        }
+        .order-total-label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .order-total-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .orders-list {
+            display: grid;
+            gap: 14px;
+        }
+        .auth-card {
+            max-width: 480px;
+            margin: 40px auto;
+            background: #fff;
+            border: 1px solid var(--border-soft);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+        }
+        @media (max-width: 1024px) {
+            body {
+                padding-bottom: 74px;
+            }
+            .page-shell {
+                padding-bottom: 24px;
+            }
+            .page-hero {
+                padding: 18px;
+                border-radius: 16px;
+            }
+            .page-title {
+                font-size: 24px;
+            }
+            .catalog-categories-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .info-card {
+                padding: 18px;
+                border-radius: 16px;
+            }
+        }
+        @media (max-width: 576px) {
+            .page-hero {
+                align-items: flex-start;
+            }
+            .order-card-total {
+                text-align: left;
+            }
+            .catalog-categories-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
+
+@php
+    $tmUnreadNotifications = function_exists('notifications_unread_count') ? notifications_unread_count() : 0;
+@endphp
 
 <header class="navbar" style="align-items: center; justify-content: space-between;">
     <div class="header-left">
@@ -45,25 +880,34 @@
 
     <nav class="header-nav">
         <div class="header-icons">
-            <a class="header-user" href="/user/UserBasket">
+            <a class="header-user" href="{{ url('/cart') }}" aria-label="Корзина" title="Корзина">
                 <div class="user__icon-img">
                     <img src="/icon/header-basket.svg" alt="Корзина">
-                    <div id="basket-count" class="user__badge {{ $basket_quantity > 0 ? 'active' : '' }}">
-                        {{ $basket_quantity }}
+                    <div id="basket-count" class="user__badge {{ ($basket_quantity ?? 0) > 0 ? 'active' : '' }}">
+                        {{ $basket_quantity ?? 0 }}
                     </div>
                 </div>
             </a>
 
-            <a class="header-user" href="#">
+            <a class="header-user" href="{{ url('/favorites') }}" aria-label="Избранное" title="Избранное">
                 <div class="user__icon-img">
                     <img src="/icon/header-favorite.svg" alt="Избранное">
-                    <div class="user__badge">5</div>
+                    <div id="favorites-count" class="user__badge {{ ($favorites_count ?? 0) > 0 ? 'active' : '' }}">
+                        {{ $favorites_count ?? 0 }}
+                    </div>
                 </div>
             </a>
 
-            <a class="header-user" href="/user/userProfile">
+            <a class="header-user" href="{{ url('/notifications') }}" aria-label="Уведомления" title="Уведомления">
                 <div class="user__icon-img">
-                    <img src="/icon/user-auth.svg">
+                    <img src="/icon/header-notification.svg" alt="Уведомления">
+                    <span class="user__badge notifications-badge {{ $tmUnreadNotifications > 0 ? 'active' : '' }}" data-notifications-badge>{{ $tmUnreadNotifications }}</span>
+                </div>
+            </a>
+
+            <a class="header-user" href="{{ url('/profile') }}" aria-label="Личный кабинет" title="Личный кабинет">
+                <div class="user__icon-img">
+                    <img src="/icon/user-auth.svg" alt="Профиль">
                 </div>
             </a>
         </div>
@@ -85,6 +929,13 @@
             </a>
         </div>
 
+        <a class="header-user mob-notification-link" href="{{ url('/notifications') }}" aria-label="Уведомления" title="Уведомления">
+            <span class="mob-notification-icon">
+                <img src="/icon/header-notification.svg" alt="Уведомления">
+                <span class="user__badge notifications-badge {{ $tmUnreadNotifications > 0 ? 'active' : '' }}" data-notifications-badge>{{ $tmUnreadNotifications }}</span>
+            </span>
+        </a>
+
         <div class="header-lang">
             <a class="header-user" href="#">
                 <div class="user__icon-img">RU</div>
@@ -92,42 +943,30 @@
         </div>
     </div>
 
-    <div class="header-search">
-        <input type="text" class="search-input" id="search-input-mob" autocomplete="off" placeholder="Поиск">
-        <div class="icon-x none">
-            <img src="/icon/header-search-close.svg">
-        </div>
-        <a class="search-btn">
-            <img src="/icon/header-search-btn.svg" alt="search">
+    <div class="header-search" id="mobileHeaderSearch">
+        <input type="text" class="search-input" id="search-input-mob" autocomplete="off" placeholder="Поиск" readonly>
+        <a class="search-btn" role="button" aria-label="Открыть поиск">
+            <img src="/icon/header-search-btn.svg" alt="">
         </a>
     </div>
-
-    <div class="search-window-mob">
-
-        <div class="mob-search-engine">
-            <div class="header-search">
-                <input type="text" class="search-input" autocomplete="off" placeholder="Поиск">
-                <div class="icon-x none">
-                    <img src="/icon/header-search-close.svg">
-                </div>
-
-                <a class="search-btn">
-                    <img src="/icon/header-search-btn.svg">
-                </a>
-
-                <!-- Выпадающий список -->
-                <div class="search-dropdown" id="search-dropdown"></div>
-            </div>
-
-            <div class="icon-x-mob" id="con-x-mob">
-                <img src="/icon/header-search-close-mob.svg">
-            </div>
-        </div>
-        
-    </div>
-
-
 </header>
+
+<!-- Полноэкранное окно поиска (мобильные/планшеты) -->
+<div class="search-window-mob" id="mobileSearchWindow" aria-hidden="true">
+    <div class="mob-search-engine">
+        <div class="header-search">
+            <input type="text" class="search-input" id="search-input-overlay-mob" autocomplete="off" placeholder="Название товара">
+            <a class="search-btn" role="button" aria-label="Найти">
+                <img src="/icon/header-search-btn.svg" alt="">
+            </a>
+            <!-- Выпадающий список -->
+            <div class="search-dropdown" id="search-dropdown-mob"></div>
+        </div>
+        <button type="button" class="icon-x-mob" id="con-x-mob" aria-label="Закрыть поиск">
+            <img src="/icon/header-search-close-mob.svg" alt="">
+        </button>
+    </div>
+</div>
 
 
 <style>
@@ -139,7 +978,7 @@
         height: 114px;
         padding: 0 20px;
         box-sizing: border-box;
-        border-bottom: 1px solid rgba(245, 247, 248, 1)
+        border-bottom: 1px solid #cfd8dc
     }
 
     /* ====== Шапка всегда поверх ====== */
@@ -164,7 +1003,7 @@
         padding: 8px;                  /* внутренний отступ */
         box-sizing: border-box;
         background-color: rgba(245, 247, 248, 0.3);     /* фон кнопки */
-        border: 1px solid rgba(245, 247, 248, 1);     /* рамка */
+        border: 1px solid #cfd8dc;     /* рамка */
         border-radius: 10px;
         cursor: pointer;
         flex-shrink: 0;
@@ -217,70 +1056,85 @@
     }
 
     .header-search {
+        position: relative;
         display: flex;
         align-items: center;
-        gap: 8px; /* расстояние между input и кнопкой */
-        position: relative;
+        justify-content: space-between;
+        gap: 8px;
+        flex: 1;
+        width: 100%;
+        max-width: 560px;
+        min-width: 300px;
+        height: 48px;
+        padding: 0 12px 0 18px;
+        border: 1px solid #cfd8dc;
+        border-radius: 12px;
+        background-color: rgba(245, 247, 248, 1);
+        box-sizing: border-box;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .header-search:focus-within,
+    .header-search.dropdown-open {
+        border-color: rgba(0, 129, 72, 1);
+        background-color: #fff;
     }
 
     .header-search input {
+        flex: 1;
+        min-width: 0;
         border: none;
         outline: none;
         background: transparent;
         box-shadow: none;
         width: 100%;
+        font-family: inherit;
         font-size: 16px;
         padding: 0;
-
-        font-weight: 400; /* жирность текста */
-        color: rgba(104, 104, 104, 1); /* цвет текста */
+        font-weight: 400;
+        color: rgba(51, 51, 52, 1);
     }
 
-    .header-search {
-        display: flex;
+    .header-search input::placeholder {
+        color: rgba(104, 104, 104, 1);
+    }
+
+    .header-search .search-btn {
+        display: inline-flex;
         align-items: center;
-        gap: 8px;
-        border: 1px solid transparent;
-    }
-
-    .header-search:focus-within {
-        border: 1px solid rgba(0, 129, 72, 1);
-    }
-
-    .header-search {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%; /* занимает всю доступную ширину родителя */
-        max-width: 600px; /* ограничение по ширине */
-        height: 48px;
-        border-radius: 12px;
-        border: 1px solid rgba(245, 247, 248, 1);
-        padding: 5px 20px; /* отступы слева и справа по 20px */
-        background-color: rgba(245, 247, 248, 1);
-        box-sizing: border-box;
-        min-width: 300px;
-    }
-
-    .header-search a {
-        display: inline-flex; /* чтобы padding работал корректно */
-        align-items: center; /* выравниваем содержимое по центру */
-        justify-content: center; /* выравниваем содержимое по центру */
-        width: 58px; /* задаём ширину кнопки */
-        height: 38px; /* высота совпадает с input */
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        margin: 0;
+        border: none;
         border-radius: 8px;
-        background-color: rgba(255, 255, 255, 1); /* фон кнопки */
+        background: transparent;
         cursor: pointer;
+        flex-shrink: 0;
         box-sizing: border-box;
-        border: 1px solid rgba(237, 239, 240, 0.5);
-        margin-right: -16px; /* отступ справа */
     }
 
+    .header-search .search-btn img {
+        width: 20px;
+        height: 20px;
+        display: block;
+    }
 
-    /* важно: родитель — точка привязки */
-    .header-search {
-        position: relative;
+    .header-search .icon-x {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    .header-search .icon-x img {
+        width: 16px;
+        height: 16px;
+        display: block;
     }
 
     .search-window-mob .header-search {
@@ -291,20 +1145,20 @@
     /* выпадающий список */
     .search-dropdown {
         position: absolute;
-        top: calc(100% + 27px); /* строго под инпутом */
+        top: calc(100% + 8px); /* строго под инпутом */
         left: 0;
         right: 0; /* ширина = header-search */
 
         background: rgba(255, 255, 255, 1);
-        max-height: 440px;
+        max-height: 420px;
         overflow-y: auto;
 
-        border-bottom-left-radius: 24px;
-        border-bottom-right-radius: 24px;
+        border-radius: 16px;
+        padding: 8px;
+        box-sizing: border-box;
 
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
-        border: 1px solid rgba(245, 247, 248, 1);
-        border-top: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+        border: 1px solid #cfd8dc;
 
         display: none; /* по умолчанию скрыт */
         z-index: 1000;
@@ -313,25 +1167,32 @@
     /* элементы списка */
     .search-item {
         display: flex;
-        align-items: center; /* вертикально по центру */
-        gap: 5px; /* ⬅️ отступ между лупой и текстом */
+        align-items: center;
+        gap: 10px;
 
-        padding: 14px 20px; /* ⬅️➡️ 20px — отступ СЛЕВА и СПРАВА *//* ⬆️⬇️ 14px — отступ СВЕРХУ и СНИЗУ элемента */
-        font-weight: 400; /* жирность текста (Bold из Figma = 700) */
-        font-size: 18px; /* размер текста */
-
-        line-height: 24px; /* высота строки: влияет на расстояние между строками и визуально — на "воздух" сверху/снизу текста */
-        letter-spacing: 0; /* межбуквенное расстояние (в фигме = 0) */
-        color: rgba(51, 51, 52, 1); /* цвет текста */
-        cursor: pointer; /* курсор при наведении */
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-weight: 400;
+        font-size: 15px;
+        line-height: 22px;
+        letter-spacing: 0;
+        color: rgba(51, 51, 52, 1);
+        cursor: pointer;
+        transition: background-color 0.15s ease;
     }
 
-    .search-item:hover {
-        background: rgba(0, 129, 72, 0.05);
+    .search-item:hover,
+    .search-item.is-active {
+        background: rgba(0, 129, 72, 0.07);
+    }
+
+    .search-item__text {
+        min-width: 0;
     }
 
     .search-item__match {
         font-weight: 700;
+        color: rgba(0, 129, 72, 1);
     }
 
     .user__icon-img {
@@ -342,7 +1203,7 @@
         justify-content: center;
         border-radius: 12px;
         box-sizing: border-box;
-        border: 1px solid rgba(245, 247, 248, 1);
+        border: 1px solid #cfd8dc;
         position: relative; /* добавь эту строку */
     }
 
@@ -400,7 +1261,7 @@
     .logo__t {
         width: 74px; /* ширина круга */
         height: 74px; /* высота круга */
-        background-color: rgba(255, 255, 255, 1); /* фон круга, пока синий */
+        background-color: #e8efeb; /* лёгкий серо-зелёный фон, чтобы круг не сливался с шапкой */
         color: rgba(0, 129, 72, 1); /* цвет буквы T */
         font-size: 48px; /* размер буквы */
         font-weight: bold;
@@ -484,7 +1345,8 @@
 
         border-top: none;
 
-        max-height: 60vh;
+        height: min(600px, calc(100vh - 140px));
+        max-height: 70vh;
 
         box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
         transform: translateY(-20px);
@@ -505,102 +1367,233 @@
         opacity: 1;
     }
 
-    /* ====== Контейнер списка категорий ====== */
+    .catalog-modal-body {
+        display: flex;
+        height: 100%;
+        max-height: 100%;
+        min-height: 0;
+    }
+
+    /* ====== Левая колонка: категории ====== */
     .categories-list {
-        width: 350px;
-        max-height: calc(60vh - 40px); /* 60vh - высота заголовка/отступа */
+        flex: 0 0 380px;
+        width: 380px;
+        height: 100%;
         overflow-y: auto;
-        border-right: 1px solid rgba(245, 247, 248, 1);
-        padding-top: 6px;
+        border-right: 1px solid #cfd8dc;
+        padding: 14px 12px 17px 16px;
+        box-sizing: border-box;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(0, 129, 72, 1) rgba(245, 247, 248, 1);
     }
 
-
-    /* ====== Кастомный скролл ====== */
     .categories-list::-webkit-scrollbar {
-        width: 2px; /* чуть толще — хорошо видно */
+        width: 3px;
     }
 
-    /* Трек (фон за ползунком) */
     .categories-list::-webkit-scrollbar-track {
-        background: rgba(245, 247, 248, 1); /* светло-серый фон */
-        border-radius: 2px; /* немного скруглим */
+        background: rgba(245, 247, 248, 1);
+        border-radius: 2px;
     }
 
-    /* Сам ползунок */
     .categories-list::-webkit-scrollbar-thumb {
-        background-color: rgba(0, 129, 72, 1); /* зелёный */
-        border-radius: 2px; /* округлённый индикатор */
+        background-color: rgba(0, 129, 72, 1);
+        border-radius: 2px;
     }
 
-
-    /* ====== Один элемент категории ====== */
-    .category-item-header {
+    .catalog-cat-item {
         display: flex;
         align-items: center;
-        height: 48px; /* одинаковая высота для всех */
-        padding: 0 16px;
-        cursor: pointer;
-        background: none; /* убираем фон */
-        border-radius: 0; /* убираем округление */
-    }
-
-    /* Иконка категории */
-    .category-icon {
-        width: 24px;
-        height: 24px;
-        margin-right: 12px;
-        flex-shrink: 0;
-        transition: filter 0.2s ease; /* для изменения цвета через filter */
-    }
-
-    /* ====== Название категории ====== */
-    .category-name {
-        flex: 1;
+        gap: 12px;
+        width: 100%;
+        min-height: 48px;
+        padding: 8px 12px;
+        margin: 0 0 2px;
+        border: none;
+        border-radius: 12px;
+        background: transparent;
+        color: rgba(51, 51, 52, 1);
+        font-family: inherit;
         font-size: 15px;
         font-weight: 500;
-        color: rgba(33, 33, 33, 1); /* цвет по умолчанию */
-        transition: color 0.2s ease; /* плавное изменение цвета */
+        line-height: 20px;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+        box-sizing: border-box;
     }
 
-    /* Стрелка справа */
-    .category-item img:last-child {
-        margin-left: 8px;
-        transform: translateY(2px); /* слегка опускаем стрелку вниз */
-        opacity: 0.6;
+    .catalog-cat-item:hover {
+        background: rgba(0, 129, 72, 0.04);
     }
 
-    /* ====== Эффект при наведении, который сохраняется ====== */
-    .category-item-header.hovered {
-        background-color: rgba(0, 129, 72, 0.03);
-        border-radius: 10px;
+    .catalog-cat-item.active {
+        background: rgba(0, 129, 72, 0.075);
+        color: rgba(0, 129, 72, 1);
     }
 
-    .category-item-header.hovered .category-icon {
+    .catalog-cat-item .catalog-cat-icon {
+        width: 24px;
+        height: 24px;
+        margin: 0;
+        flex-shrink: 0;
+        object-fit: contain;
+        opacity: 0.85;
+        transition: filter 0.2s ease, opacity 0.2s ease;
+    }
+
+    .catalog-cat-item.active .catalog-cat-icon {
+        opacity: 1;
         filter: brightness(0) saturate(100%) invert(32%) sepia(86%) saturate(466%) hue-rotate(99deg) brightness(96%) contrast(91%);
     }
 
-    .category-item-header.hovered .category-name {
+    .catalog-cat-item .catalog-cat-name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 15px;
+        font-weight: 500;
+        color: inherit;
+        transition: color 0.15s ease;
+    }
+
+    .catalog-cat-item .catalog-cat-chevron {
+        flex-shrink: 0;
+        font-size: 13px;
+        color: #9aa0a6;
+        transition: color 0.15s ease;
+    }
+
+    .catalog-cat-item.active .catalog-cat-chevron {
         color: rgba(0, 129, 72, 1);
+    }
+
+    /* ====== Правая колонка: подкатегории и типы ====== */
+    .catalog-subcategories-panel {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        overflow-y: auto;
+        padding: 24px 32px 30px;
+        box-sizing: border-box;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(0, 129, 72, 0.8) rgba(245, 247, 248, 1);
+    }
+
+    .catalog-subcategories-panel::-webkit-scrollbar {
+        width: 3px;
+    }
+
+    .catalog-subcategories-panel::-webkit-scrollbar-track {
+        background: rgba(245, 247, 248, 1);
+    }
+
+    .catalog-subcategories-panel::-webkit-scrollbar-thumb {
+        background-color: rgba(0, 129, 72, 1);
+        border-radius: 2px;
+    }
+
+    .catalog-category-panel {
+        display: none;
+    }
+
+    .catalog-category-panel.active {
+        display: block;
+    }
+
+    .catalog-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    .catalog-panel-title {
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 24px;
+        color: rgba(51, 51, 52, 1);
+        text-decoration: none;
+    }
+
+    .catalog-panel-title:hover {
+        color: rgba(0, 129, 72, 1);
+    }
+
+    .catalog-panel-all {
+        font-size: 14px;
+        font-weight: 500;
+        color: rgba(0, 129, 72, 1);
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .catalog-panel-all:hover {
+        text-decoration: underline;
+    }
+
+    .catalog-subcategories-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 32px;
+        row-gap: 30px;
+        align-items: start;
+    }
+
+    .catalog-subcategory-block {
+        min-width: 0;
+    }
+
+    .catalog-subcategory-title {
+        display: inline-block;
+        margin-bottom: 10px;
+        color: rgba(51, 51, 52, 1);
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 20px;
+        text-decoration: none;
+        transition: color 0.15s ease;
+    }
+
+    .catalog-subcategory-title:hover {
+        color: rgba(0, 129, 72, 1);
+    }
+
+    .catalog-type-links {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .catalog-type-link {
+        display: block;
+        padding: 4px 0;
+        color: rgba(104, 104, 104, 1);
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+        text-decoration: none;
+        transition: color 0.15s ease;
+    }
+
+    .catalog-type-link:hover {
+        color: rgba(0, 129, 72, 1);
+    }
+
+    .catalog-panel-empty {
+        color: rgba(104, 104, 104, 1);
+        font-size: 14px;
+        line-height: 22px;
     }
 
     /* Скрыть на больших экранах */
     .navbar.mob {
         display: none;
         z-index: 2000; /* выше overlay */
-    }
-
-    .search-window-mob {
-        position: fixed;
-        top: 0; /* накрывает шапку */
-        left: 0;
-        right: 0;
-        bottom: var(--dropdown-bottom, 0); /* до footer */
-        width: 100%;
-        background: rgba(255, 255, 255, 1);
-        z-index: 1000;
-
-        display: flex;
-        flex-direction: column;
     }
 
     .search-window-mob {
@@ -626,7 +1619,7 @@
             width: 40px;
             height: 40px;
             font-size: 30px;
-            background: rgba(255, 255, 255, 1);
+            background: #e8efeb;
             box-shadow: 0px 0.58px 8.73px 0px rgba(0, 0, 0, 0.09);
 
         }
@@ -679,7 +1672,7 @@
             width: 100%;
             z-index: 9999;
             background-color: #fff;
-            border-bottom: 1px solid rgba(245, 247, 248, 1);
+            border-bottom: 1px solid #cfd8dc;
             box-sizing: border-box; /* сохраняем */
             height: 110px; /* сохраняем исходную высоту */
         }
@@ -785,44 +1778,153 @@
             display: flex;
             align-items: center;
             max-width: none;
-            gap: 10px;
+            gap: 8px;
             margin: -5px 15px 0 15px; /* одинаковые отступы слева и справа */
             width: calc(100% - 30px); /* ширина с учетом отступов */
+            height: 48px;
+            padding: 0 12px 0 16px;
+            border-radius: 12px;
         }
 
         .header-search input {
             flex: 1;
             height: 36px;
-            padding: 0 15px; /* внутренние отступы слева и справа одинаковые */
-            border-radius: 12px;
-            font-size: 16px;
+            padding: 0; /* внутренние отступы слева и справа одинаковые */
+            border-radius: 0;
+            font-size: 15px;
             outline: none;
             box-sizing: border-box;
             width: 100%;
         }
 
-        .header-search a {
+        .navbar.mob .header-search input[readonly] {
+            cursor: pointer;
+        }
+
+        .header-search .search-btn {
+            width: 28px;
+            height: 28px;
+        }
+
+        .header-search .search-btn img {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Полноэкранное мобильное окно поиска */
+        .search-window-mob {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            z-index: 9998;
+            flex-direction: column;
+            box-sizing: border-box;
+            padding-top: 12px;
+        }
+
+        .search-window-mob.active {
+            display: flex;
+        }
+
+        .search-window-mob .mob-search-engine {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 15px;
+            margin: 0;
+        }
+
+        .search-window-mob .header-search {
+            flex: 1;
+            width: auto;
+            max-width: none;
+            min-width: 0;
+            height: 48px;
+            margin: 0;
+            padding: 0 12px 0 16px;
+            gap: 8px;
+            border: 1px solid rgba(0, 129, 72, 1);
+            border-radius: 12px;
+            background-color: #fff;
+        }
+
+        .search-window-mob .header-search input {
+            height: auto;
+            padding: 0;
+            border-radius: 0;
+            font-size: 16px;
+            color: rgba(51, 51, 52, 1);
+            flex: 1;
+        }
+
+        .search-window-mob .header-search .search-btn {
+            width: 24px;
+            height: 24px;
+        }
+
+        .search-window-mob .header-search .search-btn img {
+            width: 20px;
+            height: 20px;
+        }
+
+        .search-window-mob .icon-x-mob {
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 60px; /* кнопка фиксированная */
+            width: 36px;
             height: 40px;
+            padding: 0;
+            margin: 0;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            flex-shrink: 0;
+            box-sizing: border-box;
         }
 
-        .search-dropdown {
-            border: none !important; /* убираем рамку */
-            border-radius: 0 !important; /* убираем скругления */
-            background: none !important; /* убираем фон */
+        .search-window-mob .icon-x-mob img {
+            width: 18px;
+            height: 18px;
+            display: block;
         }
 
-        .search-dropdown {
-            background: none !important; /* убираем фон */
-            max-height: none !important; /* снимаем ограничение по высоте */
+        .search-window-mob .search-dropdown {
+            position: absolute;
+            top: calc(100% + 14px);
+            left: 0;
+            right: 0;
+            width: auto;
+            max-height: calc(100vh - 190px);
+            overflow-y: auto;
+            background: #fff;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+            padding: 0;
         }
 
-        .search-dropdown {
-            box-shadow: none !important; /* убираем тень */
-            border: none !important; /* убираем рамку */
+        .search-window-mob .search-item {
+            padding: 12px 4px;
+            border-radius: 8px;
+            font-size: 15px;
+            line-height: 22px;
+            gap: 10px;
+        }
+
+        .search-window-mob .search-item:hover {
+            background: rgba(0, 129, 72, 0.05);
+        }
+
+        .search-window-mob .search-item__icon {
+            width: 18px;
+            height: 18px;
+        }
+
+        .mobile-search-open .navbar.mob,
+        .mobile-search-open .chat-assistant {
+            display: none;
         }
 
     }
@@ -853,6 +1955,10 @@
         overflow: hidden;
     }
 
+    html:has(body.no-scroll) {
+        overflow: hidden;
+    }
+
     .icon-x.none {
         display: none !important;
     }
@@ -862,12 +1968,89 @@
     }
 
     .search-item__icon {
-        width: 24px;
-        height: 24px;
+        width: 18px;
+        height: 18px;
         flex-shrink: 0;
         display: block;
+        margin-left: 0;
+    }
 
-        margin-left: -10px; /* слева без отступа */
+    /* Десктопная шапка: нижние края поиска, кнопок и иконок выравниваются по нижнему краю слова MARKET */
+    @media (min-width: 1025px) {
+        header.navbar:not(.mob) .header-top {
+            align-items: flex-end;
+            transform: translateY(var(--tm-header-top-shift, 0px));
+        }
+
+        header.navbar:not(.mob) .header-nav {
+            align-items: center;
+            transform: translateY(var(--tm-header-nav-shift, 0px));
+        }
+
+        header.navbar:not(.mob) .header-icons {
+            align-items: center;
+        }
+
+        header.navbar:not(.mob) .header-icons .header-user,
+        header.navbar:not(.mob) .header-lang .header-user {
+            margin-top: 0;
+            margin-bottom: 0;
+        }
+
+        header.navbar:not(.mob) .header-lang {
+            display: flex;
+            align-items: center;
+        }
+    }
+
+    .user__badge.notifications-badge {
+        display: none;
+    }
+
+    .user__badge.notifications-badge.active {
+        display: flex;
+    }
+
+    @media (max-width: 1024px) {
+        .navbar-top {
+            justify-content: flex-start;
+        }
+
+        .mob-notification-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: auto;
+            margin-right: 14px;
+            padding: 6px;
+            border: 0;
+            background: transparent;
+            text-decoration: none;
+        }
+
+        .mob-notification-icon {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+        }
+
+        .mob-notification-icon img {
+            display: block;
+            width: 24px;
+            height: 24px;
+        }
+
+        .mob-notification-icon .user__badge.notifications-badge {
+            top: -7px;
+            right: -8px;
+            width: 18px;
+            height: 18px;
+            padding: 0 3px;
+            font-size: 10px;
+        }
     }
 
 </style>
@@ -876,14 +2059,61 @@
 <!-- Модальное окно каталога -->
 <div id="catalogModal" class="catalog-modal-overlay">
     <div class="catalog-modal">
-        <div class="categories-list">
-            @foreach($categories as $key => $cate)
-                <div class="category-item-header">
-                    <img src="/icon/catalog/{{ $cate['svg'] ?? '/' }}" alt="{{ $cate['name'] }}" class="category-icon">
-                    <span class="category-name">{{ $cate['name'] }}</span>
-                    <img src="/icon/forward-arrow.svg" alt="стрелка">
-                </div>
-            @endforeach
+        @php
+            $catalogActiveIndex = 0;
+            foreach (($categories ?? []) as $catalogIndex => $catalogCategory) {
+                $catalogSlug = $catalogCategory['slug'] ?? '';
+                if ($catalogSlug && (request()->is('catalog/' . $catalogSlug) || request()->is('catalog/' . $catalogSlug . '/*'))) {
+                    $catalogActiveIndex = $catalogIndex;
+                    break;
+                }
+            }
+        @endphp
+        <div class="catalog-modal-body">
+            <div class="categories-list" role="tablist" aria-label="Категории">
+                @foreach(($categories ?? []) as $key => $cate)
+                    <a href="{{ url($cate['url'] ?? '/catalog') }}"
+                       class="catalog-cat-item {{ $key === $catalogActiveIndex ? 'active' : '' }}"
+                       data-category-index="{{ $key }}"
+                       role="tab"
+                       aria-selected="{{ $key === $catalogActiveIndex ? 'true' : 'false' }}">
+                        <img src="/icon/catalog/{{ $cate['svg'] ?? '' }}" alt="" class="catalog-cat-icon">
+                        <span class="catalog-cat-name">{{ $cate['name'] }}</span>
+                        <i class="bi bi-chevron-right catalog-cat-chevron" aria-hidden="true"></i>
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="catalog-subcategories-panel" id="catalogSubcategoriesPanel" role="tabpanel">
+                @foreach(($categories ?? []) as $key => $cate)
+                    <div class="catalog-category-panel {{ $key === $catalogActiveIndex ? 'active' : '' }}"
+                         data-category-panel="{{ $key }}">
+                        <div class="catalog-panel-header">
+                            <a class="catalog-panel-title" href="{{ url($cate['url'] ?? '/catalog') }}">{{ $cate['name'] }}</a>
+                            <a class="catalog-panel-all" href="{{ url($cate['url'] ?? '/catalog') }}">Все товары раздела</a>
+                        </div>
+
+                        @if(!empty($cate['subcategories']))
+                            <div class="catalog-subcategories-grid">
+                                @foreach($cate['subcategories'] as $subcategory)
+                                    <div class="catalog-subcategory-block">
+                                        <a class="catalog-subcategory-title" href="{{ url($subcategory['url'] ?? '/catalog') }}">{{ $subcategory['name'] }}</a>
+                                        @if(!empty($subcategory['types']))
+                                            <div class="catalog-type-links">
+                                                @foreach($subcategory['types'] as $type)
+                                                    <a class="catalog-type-link" href="{{ url($type['url'] ?? '/catalog') }}">{{ $type['name'] }}</a>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <p class="catalog-panel-empty">В этом разделе пока нет подкатегорий.</p>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
         </div>
     </div>
 </div>
@@ -902,46 +2132,51 @@
 </div>
 
 <!-- Нижнее меню (мобильное) -->
-<nav class="bottom-menu-mob">
+<nav class="bottom-menu-mob" aria-label="Мобильная навигация">
     <ul class="bottom-menu-list">
-        <li class="bottom-menu-item">
-            <a href="/" class="icon-wrapper">
+        <li class="bottom-menu-item {{ request()->is('/') ? 'active' : '' }}">
+            <a href="{{ url('/') }}" class="icon-wrapper" aria-label="Главная">
                 <img src="/icon/home-btn.svg" alt="Главная">
             </a>
         </li>
         <li class="bottom-menu-item" id="mobileCatalogToggle">
-            <div class="icon-wrapper">
+            <div class="icon-wrapper" role="button" tabindex="0" aria-label="Каталог">
                 <img src="/icon/catalog-header-mob.svg" alt="Каталог">
             </div>
         </li>
-        <li class="bottom-menu-item">
-            <div class="icon-wrapper">
+        <li class="bottom-menu-item {{ request()->is('cart') || request()->is('user/UserBasket') ? 'active' : '' }}">
+            <a href="{{ url('/cart') }}" class="icon-wrapper" aria-label="Корзина">
                 <img src="/icon/header-basket.svg" alt="Корзина">
-            </div>
+            </a>
         </li>
-        <li class="bottom-menu-item">
-            <div class="icon-wrapper">
+        <li class="bottom-menu-item {{ request()->is('favorites') ? 'active' : '' }}">
+            <a href="{{ url('/favorites') }}" class="icon-wrapper" aria-label="Избранное">
                 <img src="/icon/header-favorite.svg" alt="Избранное">
-            </div>
+            </a>
         </li>
-        <li class="bottom-menu-item">
-            <div class="icon-wrapper">
+        <li class="bottom-menu-item {{ request()->is('profile') || request()->is('user/userProfile') || request()->is('orders') || request()->is('notifications') ? 'active' : '' }}">
+            <a href="{{ url('/profile') }}" class="icon-wrapper" aria-label="Профиль">
                 <img src="/icon/user-auth.svg" alt="Профиль">
-            </div>
+            </a>
         </li>
     </ul>
 </nav>
 
 <div id="mobileCatalogOverlay" class="mobile-catalog-overlay" aria-hidden="true">
     <div class="mobile-catalog-panel">
-        <div class="mobile-catalog-header">
-            <button type="button" id="mobileCatalogBack" class="mobile-catalog-back" aria-label="Назад">
-                <img src="/icon/back-btn.svg" alt="">
-            </button>
+        <div class="mobile-catalog-top">
+            <div class="mobile-catalog-search">
+                <input type="text" id="mobileCatalogSearch" class="mobile-catalog-search-input" autocomplete="off" placeholder="Поиск в категории">
+                <img src="/icon/header-search-btn.svg" alt="" class="mobile-catalog-search-icon">
+            </div>
             <div id="mobileCatalogTitle" class="mobile-catalog-title">Каталог</div>
-            <button type="button" id="mobileCatalogClose" class="mobile-catalog-close" aria-label="Закрыть">
-                <img src="/icon/header-search-close-mob.svg" alt="">
-            </button>
+            <div id="mobileCatalogBreadcrumb" class="mobile-catalog-breadcrumb" hidden>
+                <button type="button" id="mobileCatalogBack" class="mobile-catalog-back">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    <span id="mobileCatalogBackLabel"></span>
+                </button>
+                <a id="mobileCatalogViewAll" class="mobile-catalog-viewall" href="/catalog">Все товары</a>
+            </div>
         </div>
 
         <div id="mobileCatalogContent" class="mobile-catalog-content"></div>
@@ -968,7 +2203,7 @@
             justify-content: space-between;
 
             background: rgba(255, 255, 255, 0.9);
-            border-top: 1px solid rgba(245, 247, 248, 1);
+            border-top: 1px solid #cfd8dc;
 
             box-shadow: 0px -2px 25px 0px rgba(0, 0, 0, 0.04);
             backdrop-filter: blur(30px);
@@ -1030,160 +2265,204 @@
             flex-direction: column;
             height: 100%;
             padding-bottom: 74px;
+            background: #fff;
             box-sizing: border-box;
         }
 
-        .mobile-catalog-header {
-            display: grid;
-            grid-template-columns: 48px 1fr 48px;
-            align-items: center;
-            min-height: 64px;
-            padding: 8px 14px;
-            border-bottom: 1px solid rgba(245, 247, 248, 1);
+        .mobile-catalog-top {
+            flex-shrink: 0;
+            padding: 12px 15px 0;
             box-sizing: border-box;
+        }
+
+        .mobile-catalog-search {
+            position: relative;
+            width: 100%;
+        }
+
+        .mobile-catalog-search-input {
+            width: 100%;
+            height: 44px;
+            padding: 0 44px 0 16px;
+            border: 1px solid rgba(0, 129, 72, 0.35);
+            border-radius: 12px;
+            background: #fff;
+            color: rgba(51, 51, 52, 1);
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 20px;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .mobile-catalog-search-input::placeholder {
+            color: rgba(104, 104, 104, 1);
+        }
+
+        .mobile-catalog-search-input:focus {
+            border-color: rgba(0, 129, 72, 1);
+            box-shadow: 0 0 0 2px rgba(0, 129, 72, 0.08);
+        }
+
+        .mobile-catalog-search-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            pointer-events: none;
         }
 
         .mobile-catalog-title {
+            margin: 16px 0 6px;
             color: rgba(51, 51, 52, 1);
             font-size: 20px;
             font-weight: 700;
             line-height: 24px;
-            text-align: center;
+            text-align: left;
         }
 
-        .mobile-catalog-back,
-        .mobile-catalog-close {
+        .mobile-catalog-breadcrumb {
             display: flex;
             align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0 0 6px;
+        }
+
+        .mobile-catalog-breadcrumb[hidden] {
+            display: none;
+        }
+
+        .mobile-catalog-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            margin: 0;
             padding: 0;
-            border: 1px solid rgba(245, 247, 248, 1);
-            border-radius: 12px;
-            background: rgba(245, 247, 248, 0.45);
+            border: none;
+            background: transparent;
+            color: rgba(0, 129, 72, 1);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 20px;
             cursor: pointer;
         }
 
-        .mobile-catalog-back.is-hidden {
-            visibility: hidden;
+        .mobile-catalog-back i {
+            font-size: 14px;
         }
 
-        .mobile-catalog-back img,
-        .mobile-catalog-close img {
-            width: 18px;
-            height: 18px;
-            object-fit: contain;
+        .mobile-catalog-viewall {
+            color: rgba(0, 129, 72, 1);
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 20px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .mobile-catalog-viewall:hover {
+            color: rgba(0, 129, 72, 1);
+            text-decoration: underline;
         }
 
         .mobile-catalog-content {
             flex: 1;
+            min-height: 0;
             overflow-y: auto;
-            padding: 12px 15px 20px;
+            padding: 4px 0 24px;
             background: rgba(255, 255, 255, 1);
             box-sizing: border-box;
+            scrollbar-width: thin;
+        }
+
+        .mobile-catalog-content::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .mobile-catalog-content::-webkit-scrollbar-thumb {
+            background-color: rgba(0, 129, 72, 0.8);
+            border-radius: 2px;
         }
 
         .mobile-catalog-row,
         .mobile-catalog-link {
             display: flex;
             align-items: center;
-            width: 100%;
-            min-height: 54px;
-            border: 1px solid rgba(245, 247, 248, 1);
-            border-radius: 16px;
-            background: rgba(245, 247, 248, 0.35);
-            color: rgba(51, 51, 52, 1);
-            box-sizing: border-box;
-            text-decoration: none;
-        }
-
-        .mobile-catalog-row {
-            justify-content: space-between;
-            padding: 11px 12px;
-            margin-bottom: 8px;
-            cursor: pointer;
-        }
-
-        .mobile-catalog-link {
-            padding: 12px 14px;
-            margin-bottom: 8px;
-        }
-
-        .mobile-catalog-row-left {
-            display: flex;
-            align-items: center;
-            min-width: 0;
             gap: 12px;
+            width: 100%;
+            min-height: 48px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 0;
+            background: transparent;
+            color: rgba(51, 51, 52, 1);
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 400;
+            line-height: 20px;
+            text-align: left;
+            text-decoration: none;
+            box-sizing: border-box;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .mobile-catalog-row:hover,
+        .mobile-catalog-link:hover {
+            background: rgba(0, 129, 72, 0.04);
+            color: rgba(51, 51, 52, 1);
         }
 
         .mobile-catalog-icon {
-            width: 26px;
-            height: 26px;
+            width: 22px;
+            height: 22px;
             object-fit: contain;
             flex-shrink: 0;
+            opacity: 0.85;
         }
 
-        .mobile-catalog-name,
-        .mobile-catalog-link-name {
+        .mobile-catalog-row-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
             min-width: 0;
-            color: rgba(51, 51, 52, 1);
+        }
+
+        .mobile-catalog-name {
+            flex: 1;
+            min-width: 0;
+            color: inherit;
             font-size: 15px;
             font-weight: 500;
             line-height: 20px;
         }
 
-        .mobile-catalog-arrow {
-            width: 16px;
-            height: 16px;
-            margin-left: 10px;
-            flex-shrink: 0;
-            opacity: 0.75;
-        }
-
-        .mobile-catalog-all {
-            border-color: rgba(0, 129, 72, 0.18);
-            background: rgba(0, 129, 72, 0.06);
-            color: rgba(0, 129, 72, 1);
-        }
-
-        .mobile-catalog-all .mobile-catalog-link-name {
-            color: rgba(0, 129, 72, 1);
-        }
-
-        .mobile-catalog-section-title {
-            margin: 18px 2px 10px;
-            color: rgba(104, 104, 104, 1);
-            font-size: 13px;
-            font-weight: 500;
-            line-height: 18px;
-        }
-
-        .mobile-catalog-subcategory {
-            margin-bottom: 14px;
-        }
-
-        .mobile-catalog-type-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 8px;
-        }
-
-        .mobile-catalog-type {
-            display: inline-flex;
-            align-items: center;
-            min-height: 36px;
-            padding: 8px 12px;
-            border: 1px solid rgba(237, 239, 240, 1);
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 1);
-            color: rgba(104, 104, 104, 1);
-            font-size: 13px;
+        .mobile-catalog-subtitle {
+            color: rgba(104, 104, 104, 0.85);
+            font-size: 12px;
             font-weight: 400;
             line-height: 16px;
-            text-decoration: none;
-            box-sizing: border-box;
+        }
+
+        .mobile-catalog-arrow {
+            flex-shrink: 0;
+            margin-left: auto;
+            font-size: 13px;
+            color: #8a8f94;
+        }
+
+        .mobile-catalog-empty {
+            padding: 24px 15px;
+            color: rgba(104, 104, 104, 1);
+            font-size: 14px;
+            line-height: 20px;
+            text-align: center;
         }
     }
 
@@ -1199,7 +2478,7 @@
         gap: 8px; /* расстояние между элементами внутри (если будут) */
 
         border-radius: 65px; /* скругление */
-        border: 1px solid rgba(245, 247, 248, 1); /* рамка */
+        border: 1px solid #cfd8dc; /* рамка */
         background-color: rgba(245, 247, 248, 1); /* полностью непрозрачный фон */
 
         cursor: pointer;
@@ -1222,8 +2501,11 @@
     /* Мобильный режим */
     @media (max-width: 1024px) {
         .chat-assistant {
-            right: 13px; /* отступ справа */
-            bottom: 42%; /* снижаем до 10% от низа */
+            right: 12px;
+            bottom: 170px;
+            width: 42px;
+            height: 42px;
+            padding: 10px;
         }
     }
 
@@ -1241,7 +2523,8 @@
 
         <div class="information-about-site">
             <span class="information-text">
-                Огромный ассортимент товаров для бизнеса. T-MARKET — это оптовый маркетплейс, на котором вы найдёте товары по отличным ценам напрямую от поставщиков. Найдите свой товар без суеты среди широкого количества продавцов.
+                T-MARKET — интернет-магазин Кыргызстана. Электроника, одежда, товары для дома, красоты и детей.
+                Доставка по областям КР, оплата при получении заказа.
             </span>
         </div>
 
@@ -1261,7 +2544,7 @@
 
         <div class="protection-rights">
             <span class="protection-text">
-                © 2025 T-MARKET. Все права защищены.
+                © {{ date('Y') }} T-MARKET. Все права защищены.
             </span>
         </div>
     </div>
@@ -1271,10 +2554,10 @@
         <div class="center-title">Разделы</div>
 
         <!-- Ссылки разделов -->
-        <a href="#">О нас</a>
-        <a href="#">Поддержка</a>
-        <a href="#">Избранное</a>
-        <a href="#">Доставка и оплата</a>
+        <a href="{{ url('/about') }}">О нас</a>
+        <a href="{{ url('/support') }}">Поддержка</a>
+        <a href="{{ url('/favorites') }}">Избранное</a>
+        <a href="{{ url('/delivery') }}">Доставка и оплата</a>
     </div>
 
     <div class="footer-right">
@@ -1318,8 +2601,8 @@
 
         <!-- Нижние ссылки -->
         <div class="footer-bottom">
-            <a href="#">Политика конфиденциальности</a>
-            <a href="#">Пользовательское соглашение</a>
+            <a href="{{ url('/privacy') }}">Политика конфиденциальности</a>
+            <a href="{{ url('/terms') }}">Пользовательское соглашение</a>
         </div>
     </div>
 </footer>
@@ -1331,21 +2614,27 @@
         transform-origin: left top; /* точка масштабирования, чтобы не съезжало */
     }
 
+    .footer .logo.f {
+        margin-left: 0 !important; /* выравниваем логотип футера по левому краю контейнера/шапки */
+    }
+
     /* Футер общий */
     .footer {
         display: flex;
         justify-content: space-between; /* колонки равномерно по ширине */
         align-items: flex-start; /* выравнивание по верху */
         background: rgba(245, 247, 248, 0.3);
-        border-top: 1px solid rgba(245, 247, 248, 1); /* тонкая линия сверху футера */
-        padding: 40px 50px; /* внутренние отступы */
+        border-top: 1px solid #cfd8dc; /* тонкая линия сверху футера */
+        --tm-footer-gap: max(var(--tm-page-pad, 20px), calc((100% - var(--tm-content-max, 1440px)) / 2));
+        --tm-footer-gap-right: calc(var(--tm-footer-gap) + 8px);
+        padding: 40px var(--tm-footer-gap-right) 40px var(--tm-footer-gap); /* как у шапки: по краям контейнера 1440px */
         box-sizing: border-box;
         font-family: Arial, sans-serif;
     }
 
     .footer {
         position: relative; /* нужно для absolute-позиционирования нижних элементов */
-        --footer-pad-h: 50px; /* совпадает с твоим padding-right/left; при необходимости поменяй */
+        --footer-pad-h: var(--tm-footer-gap); /* совпадает с боковым отступом футера/шапки */
         --footer-bottom-gap: 6px; /* расстояние от низа футера — можно увеличить до 20px */
         /* оставляем текущие паддинги (если они заданы ранее) */
     }
@@ -1406,7 +2695,7 @@
     .social-media > a > div {
         width: 79px;
         height: 37px;
-        border: 1px solid rgba(237, 239, 240, 1);
+        border: 1px solid #cfd8dc;
         border-radius: 8px;
         background: rgba(255, 255, 255, 1);
         display: flex; /* включаем флекс */
@@ -1418,7 +2707,7 @@
     .download-offer > a > div {
         width: 100px;
         height: 37px;
-        border: 1px solid rgba(237, 239, 240, 1);
+        border: 1px solid #cfd8dc;
         border-radius: 8px;
         background: rgba(255, 255, 255, 1);
         display: flex; /* включаем флекс */
@@ -1480,7 +2769,7 @@
         display: flex;
         flex-direction: column;
         align-items: flex-end; /* выравниваем содержимое по правому краю */
-        padding-right: 10px; /* отступ справа */
+        padding-right: 0; /* правый край выравниваем по шапке */
         padding-left: 20px; /* при необходимости */
         padding-top: 10px; /* отступ сверху */
         height: 100%; /* чтобы нижние элементы можно было прижать к низу */
@@ -1577,7 +2866,7 @@
     /* Копирайт -> прижать к низу + по левому краю футера */
     .protection-rights {
         position: absolute !important;
-        left: var(--footer-pad-h);
+        left: var(--tm-footer-gap);
         bottom: 12px; /* 👈 приподнял на 5px выше от нижнего края футера */
         margin: 0;
         z-index: 2;
@@ -1586,7 +2875,7 @@
     /* Нижние ссылки -> прижать к низу + по правому краю футера */
     .footer-bottom {
         position: absolute !important;
-        right: var(--footer-pad-h);
+        right: var(--tm-footer-gap-right);
         bottom: 12px; /* 👈 приподнял на 5px выше от нижнего края футера */
         display: flex;
         gap: 8px;
@@ -1602,6 +2891,16 @@
         margin-top: 0 !important;
         margin-bottom: 0 !important;
         padding-bottom: 1px; /* линия снизу от текста */
+    }
+
+    @media (min-width: 1025px) and (max-width: 1200px) {
+        .footer-center {
+            padding-left: 20px;
+        }
+
+        .footer-right {
+            padding-left: 0;
+        }
     }
 
 </style>
@@ -1631,13 +2930,10 @@
             document.body.classList.remove('no-scroll');
         }
 
-        function searchCloseIcon(visible) {
-            if (visible === true) {
-                document.querySelector('.icon-x')?.classList.remove('none');
-            }
-
-            if (visible === false) {
-                document.querySelector('.icon-x')?.classList.add('none');
+        function setSearchClearVisible(headerSearch, visible) {
+            const icon = headerSearch ? headerSearch.querySelector('.icon-x') : null;
+            if (icon) {
+                icon.classList.toggle('none', !visible);
             }
         }
 
@@ -1673,29 +2969,96 @@
         const searchInputMob = document.getElementById('search-input-mob');
         const searchWindow = document.querySelector('.search-window-mob');
         const conXMob = document.getElementById('con-x-mob');
-        //TODO если не най денно надо добавить (не найденно)
+        const overlayInputMob = document.getElementById('search-input-overlay-mob');
+
+        function normalizeSearchQuery(value) {
+            return (value || '').replace(/[^a-zA-Zа-яА-ЯёЁ\s]/g, ' ');
+        }
+
+        function navigateToSearch(value) {
+            const query = normalizeSearchQuery(value).trim();
+            if (!query) return;
+            window.location.href = '/search?query=' + encodeURIComponent(query);
+        }
+
+        function createSearchItem(item, search) {
+            const div = document.createElement('div');
+            div.className = 'search-item';
+            div.dataset.url = item.url;
+
+            const icon = document.createElement('img');
+            icon.src = '/icon/header-search-res.svg';
+            icon.alt = '';
+            icon.className = 'search-item__icon';
+
+            const text = document.createElement('span');
+            text.className = 'search-item__text';
+
+            const name = String(item.name || '');
+            const searchLower = (search || '').toLowerCase();
+            const nameLower = name.toLowerCase();
+            const index = searchLower ? nameLower.indexOf(searchLower) : -1;
+
+            if (index !== -1) {
+                text.appendChild(document.createTextNode(name.slice(0, index)));
+                const match = document.createElement('span');
+                match.className = 'search-item__match';
+                match.textContent = name.slice(index, index + search.length);
+                text.appendChild(match);
+                text.appendChild(document.createTextNode(name.slice(index + search.length)));
+            } else {
+                text.textContent = name;
+            }
+
+            div.appendChild(icon);
+            div.appendChild(text);
+            return div;
+        }
 
         searchInputs.forEach(input => {
-
-            const dropdown = input.closest('.header-search').querySelector('.search-dropdown');
+            const headerSearch = input.closest('.header-search');
+            if (!headerSearch) return;
+            const dropdown = headerSearch.querySelector('.search-dropdown');
             if (!dropdown) return;
 
-            const doSearch = (search) => {
-                dropdown.innerHTML = '';
-                openOverlay()
-                viewCatalog(false);
+            const clearIcon = headerSearch.querySelector('.icon-x');
+            const isMobileOverlay = !!headerSearch.closest('.search-window-mob');
+            let requestSeq = 0;
+
+            const closeDropdown = () => {
+                dropdown.style.display = 'none';
+                headerSearch.classList.remove('dropdown-open');
+            };
+
+            const showDropdown = () => {
+                dropdown.style.display = 'block';
+                headerSearch.classList.add('dropdown-open');
+            };
+
+            const doSearch = (rawSearch) => {
+                const search = (rawSearch || '').trim();
+                const seq = ++requestSeq;
+                setSearchClearVisible(headerSearch, search.length > 0);
+                dropdown.dispatchEvent(new Event('reset-search'));
+
                 if (!search) {
-                    closeOverlay()
-                    searchCloseIcon(false)
-                    dropdown.style.display = 'none';
+                    dropdown.innerHTML = '';
+                    closeDropdown();
+                    if (!isMobileOverlay) {
+                        closeOverlay();
+                    }
                     return;
                 }
 
+                if (!isMobileOverlay) {
+                    openOverlay();
+                    viewCatalog(false);
+                }
 
                 const form = new FormData();
                 form.append('query', search);
 
-                fetch("/products/productsSearch", {
+                fetch('/products/productsSearch', {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': '{{ csrf_token() }}',
@@ -1705,73 +3068,46 @@
                 })
                     .then(res => res.json())
                     .then(data => {
+                        if (seq !== requestSeq) return;
 
-                        searchCloseIcon(true)
-                        viewCatalog(false);
-
+                        dropdown.innerHTML = '';
                         if (!Array.isArray(data) || data.length === 0) {
-                            dropdown.style.display = 'none';
+                            closeDropdown();
                             return;
                         }
 
                         data.forEach(item => {
                             if (!item.name || !item.url) return;
-
-                            const div = document.createElement('div');
-                            div.className = 'search-item';
-                            div.dataset.url = item.url;
-
-                            // иконка лупы
-                            const icon = document.createElement('img');
-                            icon.src = '/icon/header-search-res.svg';
-                            icon.className = 'search-item__icon';
-
-                            // текст
-                            const text = document.createElement('span');
-                            text.className = 'search-item__text';
-
-                            const searchLower = search.toLowerCase();
-                            const nameLower = item.name.toLowerCase();
-                            const index = nameLower.indexOf(searchLower);
-
-                            if (index !== -1) {
-                                const before = item.name.slice(0, index);
-                                const match = item.name.slice(index, index + search.length);
-                                const after = item.name.slice(index + search.length);
-
-                                text.innerHTML = `${before}<span class="search-item__match">${match}</span>${after}`;
-                            } else {
-                                text.textContent = item.name;
-                            }
-
-                            div.appendChild(icon);
-                            div.appendChild(text);
-                            dropdown.appendChild(div);
+                            dropdown.appendChild(createSearchItem(item, search));
                         });
 
-                        dropdown.style.display = 'block';
+                        if (dropdown.children.length === 0) {
+                            closeDropdown();
+                            return;
+                        }
+
+                        showDropdown();
                     })
-                    .catch(err =>
-                        console.error('SEARCH ERROR:', err)
-                    );
+                    .catch(err => console.error('SEARCH ERROR:', err));
             };
 
             // поиск при вводе
             input.addEventListener('input', (e) => {
-                doSearch(e.target.value.trim());
+                doSearch(e.target.value);
             });
 
             // клик по input
             input.addEventListener('click', () => {
+                if (isMobileOverlay) return;
                 viewCatalog(false);
-                if (dropdown.children.length > 0) {
-                    openOverlay()
-                    searchCloseIcon(true)
-                    dropdown.style.display = 'block';
-                } else {
-                    closeOverlay()
-                    searchCloseIcon(false)
-                    dropdown.style.display = 'none';
+                const hasQuery = input.value.trim().length > 0;
+                setSearchClearVisible(headerSearch, hasQuery);
+                if (hasQuery && dropdown.children.length > 0) {
+                    openOverlay();
+                    showDropdown();
+                } else if (!hasQuery) {
+                    closeOverlay();
+                    closeDropdown();
                 }
             });
 
@@ -1783,81 +3119,110 @@
                 const url = target.dataset.url;
                 if (url) window.location.href = url;
             });
+
+            // очистка поля
+            if (clearIcon) {
+                clearIcon.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    input.value = '';
+                    requestSeq++;
+                    dropdown.innerHTML = '';
+                    closeDropdown();
+                    setSearchClearVisible(headerSearch, false);
+                    if (!isMobileOverlay) {
+                        closeOverlay();
+                    }
+                    input.focus();
+                });
+            }
         });
 
         searchInputs.forEach(input => {
             input.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    if (input.value.trim() !== '') {
-                        let query = input.value;
-                        query = query.replace(/[^a-zA-Zа-яА-ЯёЁ\s]/g, ' ');
-                        window.location.href = '/products/searchPage' + '?query=' + query;
-                    }
+                    navigateToSearch(input.value);
                 }
             });
         });
 
         document.querySelectorAll('.search-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                console.log('search-btn clicked');
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (btn.closest('#mobileHeaderSearch')) {
+                    openMobileSearch();
+                    return;
+                }
 
-                // ищем input рядом с кнопкой
-                const wrapper = btn.closest('.header-search'); // или '.search-wrapper'
+                const wrapper = btn.closest('.header-search');
                 const input = wrapper?.querySelector('.search-input');
-
                 if (!input) return;
+                navigateToSearch(input.value);
+            });
+        });
 
-                if (input.value.trim() !== '') {
-                    let query = input.value;
-                    query = query.replace(/[^a-zA-Zа-яА-ЯёЁ\s]/g, ' ');
+        function openMobileSearch() {
+            if (!searchWindow) return;
+            if (searchWindow.classList.contains('active')) return;
+            viewCatalog(false);
+            closeOverlay();
+            searchWindow.classList.add('active');
+            searchWindow.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('mobile-search-open', 'no-scroll');
+            if (overlayInputMob) {
+                overlayInputMob.value = '';
+                requestAnimationFrame(() => overlayInputMob.focus());
+            }
+            searchInputMob?.blur();
+        }
 
-                    window.location.href = '/products/searchPage?query=' + encodeURIComponent(query);
+        function closeMobileSearch() {
+            if (!searchWindow) return;
+            searchWindow.classList.remove('active');
+            searchWindow.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('mobile-search-open');
+            if (!catalogModal?.classList.contains('active') && !mobileCatalogOverlay?.classList.contains('active')) {
+                document.body.classList.remove('no-scroll');
+            }
+            searchInputs.forEach(input => {
+                if (input.closest('.search-window-mob')) {
+                    input.value = '';
+                    input.blur();
+                } else if (input === searchInputMob) {
+                    input.blur();
                 }
             });
-        });
-
-
-        document.querySelectorAll('.icon-x').forEach(el => {
-            el.addEventListener('click', () => {
-
-                // скрываем все dropdown
-                const dropdowns = document.querySelectorAll('.search-dropdown');
-                dropdowns.forEach(dropdown => {
-                    dropdown.style.display = 'none';
-                });
-
-                // очищаем все input
-                const searchInputs = document.querySelectorAll('.search-input');
-                searchInputs.forEach(input => {
-                    input.value = '';
-                });
-
-                closeOverlay();
-                searchCloseIcon(false);
+            searchWindow.querySelectorAll('.search-dropdown').forEach(dropdown => {
+                dropdown.style.display = 'none';
+                dropdown.innerHTML = '';
+                dropdown.closest('.header-search')?.classList.remove('dropdown-open');
             });
-        });
+            setSearchClearVisible(searchWindow.querySelector('.header-search'), false);
+        }
 
-        searchInputMob.addEventListener('click', () => {
-            searchWindow.style.display = 'block';
-            openOverlay();
-            searchInputMob.blur();
-        });
+        searchInputMob?.addEventListener('click', openMobileSearch);
+        searchInputMob?.addEventListener('focus', openMobileSearch);
+        conXMob?.addEventListener('click', closeMobileSearch);
 
-        conXMob.addEventListener('click', () => {
-            searchWindow.style.display = 'none';
-            closeOverlay();
-            searchInputs.forEach(input => {
-                input.value = '';
-                input.blur();
-            });
-        })
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 1024 && searchWindow?.classList.contains('active')) {
+                closeMobileSearch();
+            }
+        });
 
         searchDropdowns.forEach(dropdown => {
             let lastScrollTop = 0;
             let page = 1;
             let isLoading = false;
             let loadedPages = new Set(); // защита от повторов
+
+            dropdown.addEventListener('reset-search', () => {
+                lastScrollTop = 0;
+                page = 1;
+                isLoading = false;
+                loadedPages.clear();
+            });
 
             dropdown.addEventListener('scroll', () => {
                 const currentScroll = dropdown.scrollTop;
@@ -1869,74 +3234,47 @@
                 }
 
                 lastScrollTop = currentScroll;
-                if (currentScroll >= maxScroll - 100) {
-                    if (isLoading) return;
-                    if (loadedPages.has(page)) return;
+                if (currentScroll < maxScroll - 100) return;
+                if (isLoading || loadedPages.has(page)) return;
 
-                    isLoading = true;
-                    loadedPages.add(page);
-                    const wrapper = dropdown.closest('.header-search');
-                    const input = wrapper?.querySelector('.search-input');
+                const wrapper = dropdown.closest('.header-search');
+                const input = wrapper?.querySelector('.search-input');
+                if (!input) return;
 
-                    if (!input) return;
+                const rawQuery = input.value.trim();
+                if (!rawQuery) return;
+                const query = normalizeSearchQuery(rawQuery).trim();
+                if (!query) return;
 
-                    let query = input.value.trim();
-                    if (!query) return;
-                    query = query.replace(/[^a-zA-Zа-яА-ЯёЁ\s]/g, ' ');
+                isLoading = true;
+                loadedPages.add(page);
+                const requestPage = page;
 
-                    isLoading = true;
-                    loadedPages.add(page);
-                    const form = new FormData();
-                    form.append('query', query);
-                    form.append('page', page);
+                const form = new FormData();
+                form.append('query', query);
+                form.append('page', requestPage);
 
-                    fetch("/products/productsSearchScroll", {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                            'Accept': 'application/json'
-                        },
-                        body: form
+                fetch('/products/productsSearchScroll', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    },
+                    body: form
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (!Array.isArray(data)) return;
+                        data.forEach(item => {
+                            if (!item.name || !item.url) return;
+                            dropdown.appendChild(createSearchItem(item, query));
+                        });
+                        page = requestPage + 1;
                     })
-                        .then(res => res.json())
-                        .then(data => {
-                            data.forEach(item => {
-                                if (!item.name || !item.url) return;
-
-                                const div = document.createElement('div');
-                                div.className = 'search-item';
-                                div.dataset.url = item.url;
-
-                                const icon = document.createElement('img');
-                                icon.src = '/icon/header-search-res.svg';
-                                icon.className = 'search-item__icon';
-
-                                const text = document.createElement('span');
-                                text.className = 'search-item__text';
-
-
-                                const searchLower = query.toLowerCase();
-                                const nameLower = item.name.toLowerCase();
-                                const index = nameLower.indexOf(searchLower);
-
-                                if (index !== -1) {
-                                    const before = item.name.slice(0, index);
-                                    const match = item.name.slice(index, index + query.length);
-                                    const after = item.name.slice(index + query.length);
-
-                                    text.innerHTML = `${before}<span class="search-item__match">${match}</span>${after}`;
-                                } else {
-                                    text.textContent = item.name;
-                                }
-
-                                div.append(icon, text);
-                                dropdown.appendChild(div);
-                            });
-                        })
-                        .catch(err =>
-                            console.error('SEARCH ERROR:', err)
-                        );
-                }
+                    .catch(err => console.error('SEARCH ERROR:', err))
+                    .finally(() => {
+                        isLoading = false;
+                    });
             });
         });
 
@@ -1945,8 +3283,12 @@
         const mobileCatalogContent = document.getElementById('mobileCatalogContent');
         const mobileCatalogTitle = document.getElementById('mobileCatalogTitle');
         const mobileCatalogBack = document.getElementById('mobileCatalogBack');
-        const mobileCatalogClose = document.getElementById('mobileCatalogClose');
+        const mobileCatalogBackLabel = document.getElementById('mobileCatalogBackLabel');
+        const mobileCatalogBreadcrumb = document.getElementById('mobileCatalogBreadcrumb');
+        const mobileCatalogViewAll = document.getElementById('mobileCatalogViewAll');
+        const mobileCatalogSearch = document.getElementById('mobileCatalogSearch');
         let mobileCatalogData = [];
+        let mobileCatalogState = { level: 0, category: null, subcategory: null };
 
         function createMobileCatalogElement(tag, classNames = [], text = '', attrs = {}) {
             const element = document.createElement(tag);
@@ -1963,84 +3305,216 @@
             return element;
         }
 
-        function createMobileCatalogLink(text, href, extraClasses = []) {
-            const link = createMobileCatalogElement('a', ['mobile-catalog-link', ...extraClasses], '', {href});
-            link.appendChild(createMobileCatalogElement('span', ['mobile-catalog-link-name'], text));
-            return link;
+        function createMobileCatalogChevron() {
+            const icon = createMobileCatalogElement('i', ['bi', 'bi-chevron-right', 'mobile-catalog-arrow']);
+            icon.setAttribute('aria-hidden', 'true');
+            return icon;
+        }
+
+        function openMobileCatalogCategory(category) {
+            if (!category) return;
+            if (mobileCatalogSearch) mobileCatalogSearch.value = '';
+            if (mobileCatalogSearch) mobileCatalogSearch.blur();
+            mobileCatalogState = { level: 1, category, subcategory: null };
+            renderMobileCatalogSubcategories(category);
+        }
+
+        function openMobileCatalogSubcategory(category, subcategory) {
+            if (!subcategory) return;
+            if (mobileCatalogSearch) mobileCatalogSearch.value = '';
+            if (mobileCatalogSearch) mobileCatalogSearch.blur();
+            mobileCatalogState = { level: 2, category, subcategory };
+            renderMobileCatalogTypes(category, subcategory);
+        }
+
+        function createMobileCatalogCategoryRow(category) {
+            const row = createMobileCatalogElement('button', ['mobile-catalog-row'], '', {type: 'button'});
+            const icon = createMobileCatalogElement('img', ['mobile-catalog-icon'], '', {
+                src: `/icon/catalog/${category.svg || ''}`,
+                alt: ''
+            });
+            const name = createMobileCatalogElement('span', ['mobile-catalog-name'], category.name || '');
+            row.append(icon, name, createMobileCatalogChevron());
+            row.addEventListener('click', () => openMobileCatalogCategory(category));
+            return row;
+        }
+
+        function createMobileCatalogSubcategoryRow(category, subcategory) {
+            const row = createMobileCatalogElement('button', ['mobile-catalog-row'], '', {type: 'button'});
+            const name = createMobileCatalogElement('span', ['mobile-catalog-name'], subcategory.name || '');
+            row.append(name, createMobileCatalogChevron());
+            row.addEventListener('click', () => openMobileCatalogSubcategory(category, subcategory));
+            return row;
+        }
+
+        function setMobileCatalogBreadcrumb(visible, label = '', viewAllHref = '') {
+            if (!mobileCatalogBreadcrumb) return;
+            mobileCatalogBreadcrumb.hidden = !visible;
+            if (mobileCatalogBackLabel) mobileCatalogBackLabel.textContent = label || '';
+            if (mobileCatalogViewAll) {
+                mobileCatalogViewAll.hidden = !visible;
+                mobileCatalogViewAll.href = viewAllHref || '/catalog';
+            }
         }
 
         function renderMobileCatalogCategories(data) {
-            mobileCatalogContent.innerHTML = '';
+            mobileCatalogState = { level: 0, category: null, subcategory: null };
             mobileCatalogTitle.textContent = 'Каталог';
-            mobileCatalogBack.classList.add('is-hidden');
+            setMobileCatalogBreadcrumb(false);
+            mobileCatalogContent.innerHTML = '';
+            mobileCatalogContent.scrollTop = 0;
+
+            if (!Array.isArray(data) || data.length === 0) {
+                mobileCatalogContent.appendChild(createMobileCatalogElement('div', ['mobile-catalog-empty'], 'Каталог пока пуст'));
+                return;
+            }
 
             data.forEach(category => {
-                const row = createMobileCatalogElement('button', ['mobile-catalog-row'], '', {type: 'button'});
-                const rowLeft = createMobileCatalogElement('span', ['mobile-catalog-row-left']);
-                const icon = createMobileCatalogElement('img', ['mobile-catalog-icon'], '', {
-                    src: `/icon/catalog/${category.svg || ''}`,
-                    alt: category.name || ''
-                });
-                const name = createMobileCatalogElement('span', ['mobile-catalog-name'], category.name || '');
-                const arrow = createMobileCatalogElement('img', ['mobile-catalog-arrow'], '', {
-                    src: '/icon/forward-arrow.svg',
-                    alt: ''
-                });
-
-                rowLeft.append(icon, name);
-                row.append(rowLeft, arrow);
-                row.addEventListener('click', () => renderMobileCatalogSubcategories(category));
-                mobileCatalogContent.appendChild(row);
+                mobileCatalogContent.appendChild(createMobileCatalogCategoryRow(category));
             });
         }
 
         function renderMobileCatalogSubcategories(category) {
+            mobileCatalogState = { level: 1, category, subcategory: null };
+            mobileCatalogTitle.textContent = 'Каталог';
+            const categoryUrl = category.url || `/catalog/${category.id}`;
+            setMobileCatalogBreadcrumb(true, category.name || '', categoryUrl);
             mobileCatalogContent.innerHTML = '';
-            mobileCatalogTitle.textContent = category.name || 'Каталог';
-            mobileCatalogBack.classList.remove('is-hidden');
-
-            mobileCatalogContent.appendChild(
-                createMobileCatalogLink('Все товары категории', `/products/catalog?category=${category.id}`, ['mobile-catalog-all'])
-            );
+            mobileCatalogContent.scrollTop = 0;
 
             (category.subcategories || []).forEach(subcategory => {
-                const section = createMobileCatalogElement('div', ['mobile-catalog-subcategory']);
-                section.appendChild(
-                    createMobileCatalogElement('div', ['mobile-catalog-section-title'], subcategory.name || '')
-                );
-                section.appendChild(
-                    createMobileCatalogLink(subcategory.name || '', `/products/catalog?category=${category.id}&subcategory=${subcategory.id}`)
-                );
-
-                if (Array.isArray(subcategory.types) && subcategory.types.length > 0) {
-                    const typeList = createMobileCatalogElement('div', ['mobile-catalog-type-list']);
-
-                    subcategory.types.forEach(type => {
-                        typeList.appendChild(
-                            createMobileCatalogElement('a', ['mobile-catalog-type'], type.name || '', {
-                                href: `/products/catalog?category=${category.id}&subcategory=${subcategory.id}&type=${type.id}`
-                            })
-                        );
-                    });
-
-                    section.appendChild(typeList);
-                }
-
-                mobileCatalogContent.appendChild(section);
+                mobileCatalogContent.appendChild(createMobileCatalogSubcategoryRow(category, subcategory));
             });
         }
 
+        function renderMobileCatalogTypes(category, subcategory) {
+            mobileCatalogState = { level: 2, category, subcategory };
+            mobileCatalogTitle.textContent = 'Каталог';
+            const categoryUrl = category.url || '/catalog';
+            const subcategoryUrl = subcategory.url || `${categoryUrl}/${subcategory.id}`;
+            setMobileCatalogBreadcrumb(true, subcategory.name || '', subcategoryUrl);
+            mobileCatalogContent.innerHTML = '';
+            mobileCatalogContent.scrollTop = 0;
+
+            (subcategory.types || []).forEach(type => {
+                const typeUrl = type.url || `${subcategoryUrl}/${type.id}`;
+                mobileCatalogContent.appendChild(
+                    createMobileCatalogElement('a', ['mobile-catalog-link'], type.name || '', {href: typeUrl})
+                );
+            });
+        }
+
+        function buildMobileCatalogSearchIndex(data) {
+            const items = [];
+            (data || []).forEach(category => {
+                items.push({kind: 'category', category});
+                (category.subcategories || []).forEach(subcategory => {
+                    items.push({kind: 'subcategory', category, subcategory});
+                    (subcategory.types || []).forEach(type => {
+                        items.push({kind: 'type', category, subcategory, type});
+                    });
+                });
+            });
+            return items;
+        }
+
+        function renderMobileCatalogSearch(query) {
+            const needle = query.trim().toLowerCase();
+            mobileCatalogTitle.textContent = 'Каталог';
+            setMobileCatalogBreadcrumb(false);
+            mobileCatalogContent.innerHTML = '';
+            mobileCatalogContent.scrollTop = 0;
+
+            if (!needle) {
+                renderCurrentMobileCatalogLevel();
+                return;
+            }
+
+            const matches = buildMobileCatalogSearchIndex(mobileCatalogData)
+                .filter(entry => {
+                    if (entry.kind === 'category') return (entry.category.name || '').toLowerCase().includes(needle);
+                    if (entry.kind === 'subcategory') return (entry.subcategory.name || '').toLowerCase().includes(needle);
+                    return (entry.type.name || '').toLowerCase().includes(needle);
+                })
+                .slice(0, 60);
+
+            if (matches.length === 0) {
+                mobileCatalogContent.appendChild(createMobileCatalogElement('div', ['mobile-catalog-empty'], 'Ничего не найдено'));
+                return;
+            }
+
+            matches.forEach(entry => {
+                if (entry.kind === 'category') {
+                    mobileCatalogContent.appendChild(createMobileCatalogCategoryRow(entry.category));
+                    return;
+                }
+
+                const isSubcategory = entry.kind === 'subcategory';
+                const item = isSubcategory ? entry.subcategory : entry.type;
+                const parentLabel = isSubcategory
+                    ? (entry.category.name || '')
+                    : `${entry.category.name || ''} / ${entry.subcategory.name || ''}`;
+
+                const icon = createMobileCatalogElement('img', ['mobile-catalog-icon'], '', {
+                    src: '/icon/header-search-res.svg',
+                    alt: ''
+                });
+                const textWrap = createMobileCatalogElement('span', ['mobile-catalog-row-text']);
+                textWrap.append(
+                    createMobileCatalogElement('span', ['mobile-catalog-name'], item.name || ''),
+                    createMobileCatalogElement('span', ['mobile-catalog-subtitle'], parentLabel)
+                );
+
+                if (isSubcategory) {
+                    const row = createMobileCatalogElement('button', ['mobile-catalog-row'], '', {type: 'button'});
+                    row.append(icon, textWrap, createMobileCatalogChevron());
+                    row.addEventListener('click', () => openMobileCatalogSubcategory(entry.category, entry.subcategory));
+                    mobileCatalogContent.appendChild(row);
+                } else {
+                    const fallbackUrl = `${entry.subcategory.url || '/catalog'}/${item.id}`;
+                    const link = createMobileCatalogElement('a', ['mobile-catalog-link'], '', {
+                        href: item.url || fallbackUrl
+                    });
+                    link.append(icon, textWrap);
+                    mobileCatalogContent.appendChild(link);
+                }
+            });
+        }
+
+        function renderCurrentMobileCatalogLevel() {
+            if (mobileCatalogState.level === 2 && mobileCatalogState.category && mobileCatalogState.subcategory) {
+                renderMobileCatalogTypes(mobileCatalogState.category, mobileCatalogState.subcategory);
+            } else if (mobileCatalogState.level === 1 && mobileCatalogState.category) {
+                renderMobileCatalogSubcategories(mobileCatalogState.category);
+            } else {
+                renderMobileCatalogCategories(mobileCatalogData);
+            }
+        }
+
         function openMobileCatalog() {
+            if (!mobileCatalogOverlay) return;
+            closeMobileSearch();
+            closeOverlay();
+            viewCatalog(false);
+
             mobileCatalogOverlay.classList.add('active');
             mobileCatalogOverlay.setAttribute('aria-hidden', 'false');
             mobileCatalogToggle.classList.add('active');
-            document.body.classList.add('mobile-catalog-open');
-            document.body.classList.add('no-scroll');
+            document.body.classList.add('mobile-catalog-open', 'no-scroll');
+
+            if (mobileCatalogSearch) mobileCatalogSearch.value = '';
+            if (mobileCatalogSearch) mobileCatalogSearch.blur();
+            mobileCatalogState = {level: 0, category: null, subcategory: null};
+            mobileCatalogTitle.textContent = 'Каталог';
+            setMobileCatalogBreadcrumb(false);
 
             if (mobileCatalogData.length > 0) {
                 renderMobileCatalogCategories(mobileCatalogData);
                 return;
             }
+
+            mobileCatalogContent.innerHTML = '';
+            mobileCatalogContent.appendChild(createMobileCatalogElement('div', ['mobile-catalog-empty'], 'Загрузка...'));
 
             fetch('/products/categories')
                 .then(response => response.json())
@@ -2048,15 +3522,23 @@
                     mobileCatalogData = Array.isArray(data) ? data : [];
                     renderMobileCatalogCategories(mobileCatalogData);
                 })
-                .catch(err => console.error('CATALOG ERROR:', err));
+                .catch(err => {
+                    console.error('CATALOG ERROR:', err);
+                    mobileCatalogContent.innerHTML = '';
+                    mobileCatalogContent.appendChild(createMobileCatalogElement('div', ['mobile-catalog-empty'], 'Не удалось загрузить каталог'));
+                });
         }
 
         function closeMobileCatalog() {
+            if (!mobileCatalogOverlay) return;
             mobileCatalogOverlay.classList.remove('active');
             mobileCatalogOverlay.setAttribute('aria-hidden', 'true');
             mobileCatalogToggle.classList.remove('active');
             document.body.classList.remove('mobile-catalog-open');
-            document.body.classList.remove('no-scroll');
+            if (!searchWindow?.classList.contains('active') && !catalogModal?.classList.contains('active')) {
+                document.body.classList.remove('no-scroll');
+            }
+            if (mobileCatalogSearch) mobileCatalogSearch.blur();
         }
 
         mobileCatalogToggle?.addEventListener('click', () => {
@@ -2064,18 +3546,67 @@
                 closeMobileCatalog();
                 return;
             }
-
-            searchWindow.style.display = 'none';
-            closeOverlay();
-            viewCatalog(false);
             openMobileCatalog();
         });
 
-        mobileCatalogClose?.addEventListener('click', closeMobileCatalog);
-        mobileCatalogBack?.addEventListener('click', () => renderMobileCatalogCategories(mobileCatalogData));
+        mobileCatalogSearch?.addEventListener('input', () => {
+            const query = mobileCatalogSearch.value.trim();
+            if (!query) {
+                renderCurrentMobileCatalogLevel();
+                return;
+            }
+            renderMobileCatalogSearch(query);
+        });
+
+        mobileCatalogBack?.addEventListener('click', () => {
+            if (mobileCatalogSearch) mobileCatalogSearch.value = '';
+            if (mobileCatalogState.level === 2 && mobileCatalogState.category) {
+                renderMobileCatalogSubcategories(mobileCatalogState.category);
+            } else {
+                renderMobileCatalogCategories(mobileCatalogData);
+            }
+        });
+
+        // Десктопный каталог: переключение правой панели
+        const desktopCategoryItems = document.querySelectorAll('.catalog-cat-item[data-category-index]');
+        const desktopCategoryPanels = document.querySelectorAll('[data-category-panel]');
+        const desktopCategoryPanelWrap = document.getElementById('catalogSubcategoriesPanel');
+
+        function selectDesktopCatalogCategory(index) {
+            desktopCategoryItems.forEach(item => {
+                const isActive = item.dataset.categoryIndex === String(index);
+                item.classList.toggle('active', isActive);
+                item.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+            desktopCategoryPanels.forEach(panel => {
+                panel.classList.toggle('active', panel.dataset.categoryPanel === String(index));
+            });
+            if (desktopCategoryPanelWrap) desktopCategoryPanelWrap.scrollTop = 0;
+        }
+
+        const desktopCategoryHoverQuery = window.matchMedia('(min-width: 1025px) and (hover: hover)');
+
+        desktopCategoryItems.forEach(item => {
+            item.addEventListener('click', () => selectDesktopCatalogCategory(item.dataset.categoryIndex));
+
+            item.addEventListener('mouseenter', () => {
+                if (!desktopCategoryHoverQuery.matches) return;
+                selectDesktopCatalogCategory(item.dataset.categoryIndex);
+            });
+
+            item.addEventListener('focus', () => {
+                if (!desktopCategoryHoverQuery.matches) return;
+                selectDesktopCatalogCategory(item.dataset.categoryIndex);
+            });
+        });
+
+        const initialDesktopCategory = document.querySelector('.catalog-cat-item.active') || desktopCategoryItems[0];
+        if (initialDesktopCategory) {
+            selectDesktopCatalogCategory(initialDesktopCategory.dataset.categoryIndex);
+        }
 
         // Обработчик клика по кнопке каталога
-        catalogBtn.addEventListener('click', () => {
+        catalogBtn?.addEventListener('click', () => {
             const isActive = catalogModal.classList.contains('active');
 
             if (isActive) {
@@ -2088,7 +3619,7 @@
         });
 
         // Обработчик клика по фону (чтобы закрывать при клике вне окна)
-        catalogModal.addEventListener('click', (e) => {
+        catalogModal?.addEventListener('click', (e) => {
             // Проверяем, что кликнули именно по фону, а не по содержимому
             if (e.target === catalogModal) {
                 viewCatalog(false);
@@ -2096,27 +3627,111 @@
             }
         });
 
-        const categoryItems = document.querySelectorAll('.category-item-header');
-        let currentHover = null;
-        categoryItems.forEach(item => {
-            item.addEventListener('mouseenter', () => {
-                // снимаем состояние с предыдущего
-                if (currentHover && currentHover !== item) {
-                    currentHover.classList.remove('hovered');
-                }
-                // ставим класс на текущий
-                item.classList.add('hovered');
-                currentHover = item;
+        // Клик по затемнению закрывает поиск и каталог
+        overlay?.addEventListener('click', () => {
+            viewCatalog(false);
+            document.querySelectorAll('.search-dropdown').forEach(dropdown => {
+                dropdown.style.display = 'none';
+                dropdown.closest('.header-search')?.classList.remove('dropdown-open');
             });
+            closeOverlay();
+        });
 
-            item.addEventListener('mouseleave', () => {
-                // ничего не делаем при уходе курсора, состояние сохраняется
-            });
+        // Закрытие по Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            if (catalogModal?.classList.contains('active')) {
+                viewCatalog(false);
+                closeOverlay();
+            }
+            if (searchWindow?.classList.contains('active')) {
+                closeMobileSearch();
+            }
+            if (mobileCatalogOverlay?.classList.contains('active')) {
+                closeMobileCatalog();
+            }
         });
     });
 
 </script>
 
+<script>
+    (function () {
+        function alignDesktopHeader() {
+            const header = document.querySelector('header.navbar:not(.mob)');
+            if (!header) return;
 
+            if (!window.matchMedia('(min-width: 1025px)').matches) {
+                header.style.removeProperty('--tm-header-top-shift');
+                header.style.removeProperty('--tm-header-nav-shift');
+                return;
+            }
+
+            const market = header.querySelector('.logo__market');
+            const topRow = header.querySelector('.header-top');
+            const nav = header.querySelector('.header-nav');
+            const search = header.querySelector('.header-search');
+            const catalog = header.querySelector('#catalog');
+            if (!market || !topRow || !nav || !search || !catalog) return;
+
+            header.style.setProperty('--tm-header-top-shift', '0px');
+            header.style.setProperty('--tm-header-nav-shift', '0px');
+
+            const marketStyle = window.getComputedStyle(market);
+            const marketRect = market.getBoundingClientRect();
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            ctx.font = marketStyle.fontStyle + ' ' + marketStyle.fontWeight + ' ' + marketStyle.fontSize + ' ' + marketStyle.fontFamily;
+            const metrics = ctx.measureText((market.textContent || 'MARKET').trim());
+            const ascent = metrics.fontBoundingBoxAscent || metrics.actualBoundingBoxAscent || parseFloat(marketStyle.fontSize) * 0.8;
+            const descent = metrics.fontBoundingBoxDescent || metrics.actualBoundingBoxDescent || 0;
+            const lineHeight = parseFloat(marketStyle.lineHeight) || (ascent + descent);
+            const halfLeading = (lineHeight - (ascent + descent)) / 2;
+            const inkBottom = marketRect.top + halfLeading + ascent + (metrics.actualBoundingBoxDescent || 0);
+
+            const topBottom = Math.max(
+                catalog.getBoundingClientRect().bottom,
+                search.getBoundingClientRect().bottom
+            );
+            header.style.setProperty('--tm-header-top-shift', (inkBottom - topBottom).toFixed(2) + 'px');
+
+            const navControls = nav.querySelectorAll('.header-icons .header-user, .header-lang .header-user');
+            if (navControls.length) {
+                let navBottom = 0;
+                navControls.forEach(el => {
+                    navBottom = Math.max(navBottom, el.getBoundingClientRect().bottom);
+                });
+                header.style.setProperty('--tm-header-nav-shift', (inkBottom - navBottom).toFixed(2) + 'px');
+            } else {
+                header.style.setProperty('--tm-header-nav-shift', (inkBottom - nav.getBoundingClientRect().bottom).toFixed(2) + 'px');
+            }
+        }
+
+        let headerAlignFrame = null;
+        function scheduleHeaderAlign() {
+            if (headerAlignFrame !== null) return;
+            headerAlignFrame = window.requestAnimationFrame(() => {
+                headerAlignFrame = null;
+                alignDesktopHeader();
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', alignDesktopHeader);
+        } else {
+            alignDesktopHeader();
+        }
+
+        window.addEventListener('load', scheduleHeaderAlign);
+        window.addEventListener('resize', scheduleHeaderAlign);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(scheduleHeaderAlign);
+        }
+    })();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

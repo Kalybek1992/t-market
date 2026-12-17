@@ -1,0 +1,67 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bec-laravel-app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      APP_NAME: "T-MARKET"
+      APP_ENV: local
+      APP_KEY: "${APP_KEY}"
+      APP_DEBUG: "true"
+      APP_TIMEZONE: UTC
+      APP_URL: "http://localhost:${APP_PORT:-8080}"
+      APP_LOCALE: ru
+      APP_FALLBACK_LOCALE: en
+      APP_FAKER_LOCALE: ru_RU
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: lovebot_db
+      DB_USERNAME: lovebot
+      DB_PASSWORD: lovebot_secret
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      FILESYSTEM_DISK: local
+      LOG_CHANNEL: stack
+      LOG_LEVEL: debug
+      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:-}"
+      TELEGRAM_CHAT_ID: "${TELEGRAM_CHAT_ID:-}"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - app_public_storage:/var/www/html/storage/app/public
+      - app_logs:/var/www/html/storage/logs
+
+  db:
+    image: mariadb:10.11
+    container_name: bec-laravel-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: lovebot_db
+      MARIADB_USER: lovebot
+      MARIADB_PASSWORD: lovebot_secret
+      MARIADB_ROOT_PASSWORD: root_secret
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --sql-mode=NO_ENGINE_SUBSTITUTION
+    ports:
+      - "${DB_FORWARD_PORT:-3307}:3306"
+    volumes:
+      - app_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  app_db_data:
+  app_public_storage:
+  app_logs:

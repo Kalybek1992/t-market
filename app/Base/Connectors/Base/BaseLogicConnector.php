@@ -36,6 +36,25 @@ abstract class BaseLogicConnector extends Connector
             $path = 'App\\Base\\Constants\\Settings\\' . ucfirst(static::$config_name);
             $env_var_value = $path::{$env_var_name};
 
+            $env_map = [
+                'PDO_TYPE' => 'DB_CONNECTION',
+                'PDO_HOST' => 'DB_HOST',
+                'PDO_PORT' => 'DB_PORT',
+                'PDO_NAME' => 'DB_DATABASE',
+                'PDO_USER' => 'DB_USERNAME',
+                'PDO_PASSWORD' => 'DB_PASSWORD',
+                'PDO_SOCK' => 'DB_SOCKET',
+            ];
+
+            if (isset($env_map[$env_var_name])) {
+                $override = function_exists('env')
+                    ? env($env_map[$env_var_name])
+                    : getenv($env_map[$env_var_name]);
+
+                if ($override !== null && $override !== false) {
+                    $env_var_value = $override;
+                }
+            }
 
             if ($env_var_value === false) {
                 throw new RuntimeException("Environment variable $env_var_name not found.");
