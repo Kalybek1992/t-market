@@ -175,7 +175,7 @@
     pointer-events: none;
 }
 
-.tm-slide--pickup::before {
+.tm-slide--support::before {
     content: '';
     position: absolute;
     left: 44%;
@@ -1484,7 +1484,7 @@
         height: 340px;
     }
 
-    .tm-slide--pickup::before {
+    .tm-slide--support::before {
         display: none;
     }
 

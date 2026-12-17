@@ -2,10 +2,12 @@
     <h2 class="similar-products-title">{{ $productsTitle ?? 'Наши товары' }}</h2>
 @endif
 
+@once
+    <link rel="stylesheet" href="{{ asset('css/tmarket-inline-banners.css') }}?v=1">
+@endonce
+
 <div class="products-row" data-initial-has-more="{{ !empty($hasMore) ? '1' : '0' }}">
-    @foreach($products as $product)
-        @include('Products._card', ['product' => $product])
-    @endforeach
+    @include('Products._grid_items', ['products' => $products, 'offset' => $offset ?? 0])
 </div>
 <style>
     /* Контейнер со всеми товарами */
@@ -14,6 +16,7 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 20px; /* расстояние между карточками */
         align-items: stretch;
+        grid-auto-flow: dense;
     }
 
     .product-card {
@@ -719,6 +722,29 @@
             });
         }
 
+        function getInlineBannerSpan(banner, cols) {
+            const declared = parseInt(banner.dataset.bannerSpan || '2', 10) || 2;
+            if (cols <= 2) return cols;
+            if (banner.classList.contains('tm-inline-banner--wide')) return Math.min(3, cols);
+            if (banner.classList.contains('tm-inline-banner--compact')) return Math.min(2, cols);
+            return Math.min(declared, cols);
+        }
+
+        function getGridOccupiedSlots(row) {
+            const cols = getProductGridColumns(row);
+            let slots = 0;
+            Array.from(row.children).forEach(el => {
+                if (el.classList.contains('products-row__filler')) return;
+                if (window.getComputedStyle(el).display === 'none') return;
+                if (el.classList.contains('tm-inline-banner')) {
+                    slots += getInlineBannerSpan(el, cols);
+                } else if (el.classList.contains('product-card') || el.classList.contains('product-card-mob')) {
+                    slots += 1;
+                }
+            });
+            return { cols, slots };
+        }
+
         function updateProductFillers() {
             document.querySelectorAll('.products-row').forEach(row => {
                 Array.from(row.children).forEach(child => {
@@ -730,8 +756,8 @@
                 const cards = getVisibleProductCards(row);
                 if (!cards.length) return;
 
-                const cols = getProductGridColumns(row);
-                const remainder = cards.length % cols;
+                const { cols, slots } = getGridOccupiedSlots(row);
+                const remainder = slots % cols;
                 const span = remainder === 0 ? cols : cols - remainder;
 
                 const filler = createProductFiller();
@@ -743,31 +769,68 @@
             });
         }
 
-        function getProductPacks(row) {
-            const cards = Array.from(row.children).filter(el => {
-                return el.classList.contains('product-card') || el.classList.contains('product-card-mob');
-            });
-            const packs = [];
-            for (let i = 0; i < cards.length; i += 2) {
-                packs.push(cards.slice(i, i + 2));
+        function getFeedUnits(row) {
+            const children = Array.from(row.children).filter(el => !el.classList.contains('products-row__filler'));
+            const units = [];
+            let i = 0;
+
+            while (i < children.length) {
+                const el = children[i];
+                if (el.classList.contains('tm-inline-banner')) {
+                    units.push([el]);
+                    i++;
+                    continue;
+                }
+
+                if (el.classList.contains('product-card') || el.classList.contains('product-card-mob')) {
+                    const group = [el];
+                    i++;
+                    if (i < children.length) {
+                        const next = children[i];
+                        if (next.classList.contains('product-card') || next.classList.contains('product-card-mob')) {
+                            group.push(next);
+                            i++;
+                        }
+                    }
+                    units.push(group);
+                    continue;
+                }
+
+                i++;
             }
-            return packs;
+
+            return units;
         }
 
         function prepareProductGridRows() {
             document.querySelectorAll('.products-row').forEach(row => {
                 const cols = getProductGridColumns(row);
                 const targetCount = Math.max(1, cols * 3 - 1);
-                const packs = getProductPacks(row);
+                const units = getFeedUnits(row);
+                let keptProducts = 0;
+                let removedSomething = false;
                 let hasMore = row.dataset.initialHasMore === '1';
 
-                if (packs.length > targetCount) {
-                    packs.slice(targetCount).forEach(pack => {
-                        pack.forEach(el => el.remove());
-                    });
-                    hasMore = true;
-                }
+                units.forEach(unit => {
+                    const isBanner = unit.length === 1 && unit[0].classList.contains('tm-inline-banner');
 
+                    if (isBanner) {
+                        if (keptProducts >= targetCount) {
+                            unit[0].remove();
+                            removedSomething = true;
+                        }
+                        return;
+                    }
+
+                    if (keptProducts >= targetCount) {
+                        unit.forEach(el => el.remove());
+                        removedSomething = true;
+                    } else {
+                        keptProducts += 1;
+                    }
+                });
+
+                if (removedSomething) hasMore = true;
                 row.dataset.hasMore = hasMore ? '1' : '0';
             });
         }
@@ -869,10 +932,10 @@
                     const nodes = [...mutation.addedNodes, ...mutation.removedNodes];
                     return nodes.some(node => {
                         if (node.nodeType !== 1) return false;
-                        if (node.matches && (node.matches('.products-row') || node.matches('.product-card') || node.matches('.product-card-mob'))) {
+                        if (node.matches && (node.matches('.products-row') || node.matches('.product-card') || node.matches('.product-card-mob') || node.matches('.tm-inline-banner'))) {
                             return true;
                         }
-                        return !!(node.querySelector && node.querySelector('.products-row, .product-card, .product-card-mob'));
+                        return !!(node.querySelector && node.querySelector('.products-row, .product-card, .product-card-mob, .tm-inline-banner'));
                     });
                 });
                 if (relevant) scheduleProductFillersUpdate();
@@ -887,19 +950,21 @@
             const incomingRow = template.content.querySelector('.products-row');
             if (!incomingRow) return false;
 
-            const cards = Array.from(incomingRow.children).filter(el => {
-                return el.classList.contains('product-card') || el.classList.contains('product-card-mob');
+            const incomingNodes = Array.from(incomingRow.children).filter(el => {
+                return el.classList.contains('product-card')
+                    || el.classList.contains('product-card-mob')
+                    || el.classList.contains('tm-inline-banner');
             });
-            if (!cards.length) return false;
+            if (!incomingNodes.length) return false;
 
             const targetRow = targetRowOverride || document.querySelector('.products-row');
             if (targetRow) {
                 const existingFiller = Array.from(targetRow.children).find(el => el.classList.contains('products-row__filler'));
-                cards.forEach(card => {
+                incomingNodes.forEach(node => {
                     if (existingFiller) {
-                        targetRow.insertBefore(card, existingFiller);
+                        targetRow.insertBefore(node, existingFiller);
                     } else {
-                        targetRow.appendChild(card);
+                        targetRow.appendChild(node);
                     }
                 });
                 initProductSliders(targetRow);
@@ -909,7 +974,7 @@
 
             const host = document.querySelector('#product-list');
             if (host) {
-                cards.forEach(card => incomingRow.appendChild(card));
+                incomingNodes.forEach(node => incomingRow.appendChild(node));
                 host.appendChild(incomingRow);
                 initProductSliders(incomingRow);
                 updateProductFillers();

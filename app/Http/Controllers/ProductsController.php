@@ -32,7 +32,8 @@ class ProductsController extends Controller
                 return response()->json([
                     'html' => view('Products.products_next_list',
                         [
-                            'products' => $products
+                            'products' => $products,
+                            'offset' => $offset,
                         ]
                     )->render(),
                     'hasMore' => $hasMore,
@@ -191,7 +192,8 @@ class ProductsController extends Controller
         return response()->json([
             'html' => view('Products.products_next_list',
                 [
-                    'products' => $products
+                    'products' => $products,
+                    'offset' => $offset,
                 ]
             )->render(),
             'hasMore' => $hasMore,
@@ -278,7 +280,8 @@ class ProductsController extends Controller
         return response()->json([
             'html' => view('Products.products_next_list',
                 [
-                    'products' => $products
+                    'products' => $products,
+                    'offset' => $offset,
                 ]
             )->render(),
             'hasMore' => $hasMore,
@@ -343,6 +346,7 @@ class ProductsController extends Controller
         return response()->json([
             'html' => view('Products.products_next_list', [
                 'products' => $products,
+                'offset' => $offset,
             ])->render(),
             'hasMore' => $hasMore,
             'nextPageUrl' => $hasMore ? '/catalog' : null,
@@ -584,7 +588,8 @@ class ProductsController extends Controller
         return response()->json([
             'html' => view('Products.products_next_list',
                 [
-                    'products' => $products
+                    'products' => $products,
+                    'offset' => $offset,
                 ]
             )->render(),
             'hasMore' => $hasMore,

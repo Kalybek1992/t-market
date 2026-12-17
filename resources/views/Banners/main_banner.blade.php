@@ -8,7 +8,7 @@
              data-tm-banner
              data-autoplay-ms="{{ $autoplayMs }}"
              aria-roledescription="carousel"
-             aria-label="Рекламные предложения TMarket"
+             aria-label="Предложения и информация T-MARKET"
              tabindex="0">
         <div class="tm-banner-track">
             @foreach($banners as $index => $slide)
@@ -52,7 +52,7 @@
     </section>
 
     @once
-        <link rel="stylesheet" href="{{ asset('css/tmarket-banners.css') }}?v=2">
+        <link rel="stylesheet" href="{{ asset('css/tmarket-banners.css') }}?v=3">
     @endonce
 
     <script src="{{ asset('js/tmarket-banners.js') }}?v=1" defer></script>

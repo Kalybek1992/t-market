@@ -20,7 +20,7 @@
                     <path d="M9 7a3 3 0 0 1 6 0"/>
                 </svg>
             </span>
-            <span>Товары из каталога</span>
+            <span>Товары из Китая</span>
         </div>
     </div>
 

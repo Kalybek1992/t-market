@@ -9,7 +9,7 @@
         <picture>
             <source media="(max-width: 767px)" srcset="/image/banners/pickup-mobile.jpg">
             <img src="/image/banners/pickup-desktop.jpg"
-                 alt="Курьер TMarket передаёт заказ покупателю"
+                 alt="Курьер T-MARKET передаёт заказ покупателю — забота о заказе и поддержка"
                  width="1150" height="873"
                  loading="eager" decoding="async">
         </picture>
@@ -28,7 +28,7 @@
                     <path d="m4 8.5 8 4.5 8-4.5M12 13v7"/>
                 </svg>
             </span>
-            <span>Удобное получение</span>
+            <span>Забота о заказе</span>
         </div>
     </div>
 </div>

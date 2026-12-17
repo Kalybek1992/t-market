@@ -1,5 +1,3 @@
 <div class="products-row">
-    @foreach($products as $product)
-        @include('Products._card', ['product' => $product])
-    @endforeach
+    @include('Products._grid_items', ['products' => $products, 'offset' => $offset ?? 0])
 </div>
