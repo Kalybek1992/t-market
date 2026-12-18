@@ -1341,11 +1341,6 @@
         border-radius: 12px;
         background: #f5f5f5;
         box-sizing: border-box;
-        transition: background-color 0.18s ease;
-    }
-
-    .product-reviews-link:hover .product-reviews {
-        background: #f0f1f0;
     }
 
     .reviews-preview-title {
