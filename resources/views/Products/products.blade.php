@@ -16,7 +16,6 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 20px; /* расстояние между карточками */
         align-items: stretch;
-        grid-auto-flow: dense;
     }
 
     .product-card {
@@ -802,6 +801,120 @@
             return units;
         }
 
+        function layoutInlineBanners(rowOverride = null) {
+            const rows = rowOverride ? [rowOverride] : Array.from(document.querySelectorAll('.products-row'));
+
+            rows.forEach(row => {
+                const cols = getProductGridColumns(row);
+                if (!cols) return;
+
+                Array.from(row.children).forEach(el => {
+                    if (el.classList.contains('products-row__filler')) {
+                        el.remove();
+                    }
+                });
+
+                const children = Array.from(row.children);
+                const products = [];
+                const banners = [];
+                let i = 0;
+                const isCard = el => el.classList.contains('product-card') || el.classList.contains('product-card-mob');
+
+                while (i < children.length) {
+                    const el = children[i];
+                    if (el.classList.contains('tm-inline-banner')) {
+                        banners.push(el);
+                        i++;
+                        continue;
+                    }
+                    if (isCard(el)) {
+                        const group = [el];
+                        i++;
+                        if (i < children.length && isCard(children[i])) {
+                            group.push(children[i]);
+                            i++;
+                        }
+                        products.push(group);
+                        continue;
+                    }
+                    i++;
+                }
+
+                if (!banners.length) return;
+
+                let needs = banners.map(banner => cols <= 2 ? 0 : Math.max(0, cols - getInlineBannerSpan(banner, cols)));
+                let totalNeed = needs.reduce((sum, value) => sum + value, 0);
+                let forceFull = false;
+
+                if (totalNeed > products.length) {
+                    forceFull = true;
+                    needs = banners.map(() => 0);
+                    totalNeed = 0;
+                }
+
+                banners.forEach(banner => {
+                    banner.style.gridColumn = forceFull ? '1 / -1' : '';
+                });
+
+                const freeProducts = products.length - totalNeed;
+                const fullCardRows = Math.floor(freeProducts / cols);
+                const sequence = [];
+                let productCursor = 0;
+                let cardRowsUsed = 0;
+
+                function pushCardRow() {
+                    for (let k = 0; k < cols && productCursor < products.length; k++) {
+                        const unit = products[productCursor++];
+                        unit.forEach(el => sequence.push(el));
+                    }
+                }
+
+                banners.forEach((banner, index) => {
+                    const targetCardRowsBefore = banners.length > 0
+                        ? Math.round(((index + 0.5) * fullCardRows) / banners.length)
+                        : fullCardRows;
+
+                    while (cardRowsUsed < targetCardRowsBefore && productCursor < products.length) {
+                        const before = productCursor;
+                        pushCardRow();
+                        if (productCursor === before) break;
+                        cardRowsUsed++;
+                    }
+
+                    const need = needs[index];
+                    const partner = products.slice(productCursor, productCursor + need);
+                    productCursor += partner.length;
+
+                    if (forceFull) {
+                        banner.dataset.bannerSide = 'full';
+                        sequence.push(banner);
+                    } else if (index % 2 === 0) {
+                        banner.dataset.bannerSide = 'left';
+                        sequence.push(banner);
+                        partner.forEach(unit => unit.forEach(el => sequence.push(el)));
+                    } else {
+                        banner.dataset.bannerSide = 'right';
+                        partner.forEach(unit => unit.forEach(el => sequence.push(el)));
+                        sequence.push(banner);
+                    }
+                });
+
+                while (cardRowsUsed < fullCardRows && productCursor < products.length) {
+                    pushCardRow();
+                    cardRowsUsed++;
+                }
+
+                while (productCursor < products.length) {
+                    const unit = products[productCursor++];
+                    unit.forEach(el => sequence.push(el));
+                }
+
+                const fragment = document.createDocumentFragment();
+                sequence.forEach(el => fragment.appendChild(el));
+                row.appendChild(fragment);
+            });
+        }
+
         function prepareProductGridRows() {
             document.querySelectorAll('.products-row').forEach(row => {
                 const cols = getProductGridColumns(row);
@@ -844,6 +957,7 @@
         };
 
         window.tmUpdateProductFillers = updateProductFillers;
+        window.tmLayoutInlineBanners = layoutInlineBanners;
         window.tmInitProductSliders = initProductSliders;
 
         window.tmInitProductGridPager = function (options = {}) {
@@ -909,6 +1023,7 @@
         };
 
         prepareProductGridRows();
+        layoutInlineBanners();
         updateProductFillers();
 
         let fillerFrame = null;
@@ -920,11 +1035,35 @@
             });
         }
 
-        let fillerResizeTimer = null;
-        window.addEventListener('resize', () => {
-            if (fillerResizeTimer) window.clearTimeout(fillerResizeTimer);
-            fillerResizeTimer = window.setTimeout(updateProductFillers, 100);
-        });
+        if (typeof ResizeObserver !== 'undefined') {
+            const gridRowSizes = new WeakMap();
+            const gridResizeObserver = new ResizeObserver(entries => {
+                entries.forEach(entry => {
+                    const row = entry.target;
+                    const width = row.clientWidth;
+                    const cols = getProductGridColumns(row);
+                    const previous = gridRowSizes.get(row);
+                    if (previous && previous.width === width && previous.cols === cols) return;
+                    gridRowSizes.set(row, { width, cols });
+                    layoutInlineBanners(row);
+                    updateProductFillers();
+                });
+            });
+
+            document.querySelectorAll('.products-row').forEach(row => {
+                gridRowSizes.set(row, { width: row.clientWidth, cols: getProductGridColumns(row) });
+                gridResizeObserver.observe(row);
+            });
+        } else {
+            let fallbackResizeTimer = null;
+            window.addEventListener('resize', () => {
+                if (fallbackResizeTimer) window.clearTimeout(fallbackResizeTimer);
+                fallbackResizeTimer = window.setTimeout(() => {
+                    layoutInlineBanners();
+                    updateProductFillers();
+                }, 200);
+            });
+        }
 
         if (typeof MutationObserver !== 'undefined') {
             const gridObserver = new MutationObserver(mutations => {
@@ -968,6 +1107,7 @@
                     }
                 });
                 initProductSliders(targetRow);
+                layoutInlineBanners(targetRow);
                 updateProductFillers();
                 return true;
             }
@@ -977,6 +1117,7 @@
                 incomingNodes.forEach(node => incomingRow.appendChild(node));
                 host.appendChild(incomingRow);
                 initProductSliders(incomingRow);
+                layoutInlineBanners(incomingRow);
                 updateProductFillers();
                 return true;
             }

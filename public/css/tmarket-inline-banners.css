@@ -1,9 +1,5 @@
 /* Внутренние баннеры T-MARKET в лентах товаров */
 
-.products-row {
-    grid-auto-flow: dense;
-}
-
 .products-row .tm-inline-banner {
     display: flex;
 }
