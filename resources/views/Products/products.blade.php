@@ -6,7 +6,7 @@
     <link rel="stylesheet" href="{{ asset('css/tmarket-inline-banners.css') }}?v=1">
 @endonce
 
-<div class="products-row" data-initial-has-more="{{ !empty($hasMore) ? '1' : '0' }}">
+<div class="products-row" data-initial-has-more="{{ !empty($hasMore) ? '1' : '0' }}" data-inline-banner-pool="{{ count((array) config('inline_banners', [])) }}">
     @include('Products._grid_items', ['products' => $products, 'offset' => $offset ?? 0])
 </div>
 <style>
@@ -735,13 +735,18 @@
             return cols >= 4 ? 2 : 1;
         }
 
+        function getInlineBannerPoolSize(row) {
+            const value = parseInt((row && row.dataset.inlineBannerPool) || '0', 10) || 0;
+            return Math.max(0, value);
+        }
+
         function getBannerSpanForOrdinal(ordinal, cols) {
             if (cols <= 2) return cols;
             return (ordinal % 2 === 0) ? Math.min(3, cols) : Math.min(2, cols);
         }
 
-        function getPageProductCount(cols, bannerStartOrdinal, reserveFiller = false, rowsPerPage = GRID_ROWS_PER_PAGE) {
-            const bannerCount = getInlineBannersPerPage(cols);
+        function getPageProductCount(cols, bannerStartOrdinal, reserveFiller = false, rowsPerPage = GRID_ROWS_PER_PAGE, bannersCount = null) {
+            const bannerCount = bannersCount === null ? getInlineBannersPerPage(cols) : Math.max(0, bannersCount);
             let bannerSlots = 0;
             for (let i = 0; i < bannerCount; i++) {
                 bannerSlots += getBannerSpanForOrdinal(bannerStartOrdinal + i, cols);
@@ -1011,8 +1016,9 @@
                 const cols = getProductGridColumns(row);
                 const offset = getVisibleProductCards(row).length;
                 const bannerOffset = row.querySelectorAll('.tm-inline-banner').length;
-                const bannersCount = getInlineBannersPerPage(cols);
-                const limit = getPageProductCount(cols, bannerOffset, false, rowsPerPage);
+                const bannerPoolSize = getInlineBannerPoolSize(row);
+                const bannersCount = Math.min(getInlineBannersPerPage(cols), Math.max(0, bannerPoolSize - bannerOffset));
+                const limit = getPageProductCount(cols, bannerOffset, false, rowsPerPage, bannersCount);
                 const extraPayload = typeof options.payload === 'function' ? options.payload() : (options.payload || {});
                 const payload = Object.assign({
                     offset: offset,

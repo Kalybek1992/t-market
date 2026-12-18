@@ -11,10 +11,13 @@
 @endphp
 
 @if($chunkBannersCount !== null && $inlineBannerCount > 0)
-    @for($chunkBannerIndex = 0; $chunkBannerIndex < $chunkBannersCount; $chunkBannerIndex++)
+    @php
+        $chunkBannersAvailable = min($chunkBannersCount, max(0, $inlineBannerCount - $chunkBannerOffset));
+    @endphp
+    @for($chunkBannerIndex = 0; $chunkBannerIndex < $chunkBannersAvailable; $chunkBannerIndex++)
         @php
             $bannerOrdinal = $chunkBannerOffset + $chunkBannerIndex;
-            $banner = $inlineBannerPool[$bannerOrdinal % $inlineBannerCount];
+            $banner = $inlineBannerPool[$bannerOrdinal];
             $bannerSpan = (int) ($banner['span'] ?? (($bannerOrdinal % 2 === 0) ? 3 : 2));
         @endphp
         @include('Banners.inline_banner', [
