@@ -755,9 +755,10 @@
                 const cards = getVisibleProductCards(row);
                 if (!cards.length) return;
 
+                const hasMore = row.dataset.hasMore === '1';
                 const { cols, slots } = getGridOccupiedSlots(row);
                 const remainder = slots % cols;
-                const span = remainder === 0 ? cols : cols - remainder;
+                const span = hasMore ? 1 : (remainder === 0 ? cols : cols - remainder);
 
                 const filler = createProductFiller();
                 if (span > 1) {
@@ -1000,13 +1001,15 @@
                         return response.json();
                     })
                     .then(data => {
-                        if (data && data.html) {
-                            window.tmAppendProductCards(data.html, row);
-                        }
-
                         const hasMore = !!(data && (data.hasMore === true || data.nextPageUrl));
                         row.dataset.hasMore = hasMore ? '1' : '0';
                         wrap.hidden = !hasMore;
+
+                        if (data && data.html) {
+                            window.tmAppendProductCards(data.html, row);
+                        } else {
+                            updateProductFillers();
+                        }
                     })
                     .catch(() => {
                         if (label) label.textContent = 'Не удалось загрузить. Попробуйте ещё раз';
