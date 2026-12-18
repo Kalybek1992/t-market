@@ -6,16 +6,14 @@
         $inlineBannerPool = [];
     }
     $inlineBannerCount = count($inlineBannerPool);
+    $chunkBannersCount = isset($bannersCount) && $bannersCount !== null ? max(0, (int) $bannersCount) : null;
+    $chunkBannerOffset = max(0, (int) ($bannerOffset ?? 0));
 @endphp
 
-@foreach($gridProducts as $gridIndex => $product)
-    @php
-        $globalIndex = $gridOffset + (int) $gridIndex;
-    @endphp
-
-    @if($inlineBannerCount > 0 && $globalIndex > 0 && ($globalIndex % 4) === 3)
+@if($chunkBannersCount !== null && $inlineBannerCount > 0)
+    @for($chunkBannerIndex = 0; $chunkBannerIndex < $chunkBannersCount; $chunkBannerIndex++)
         @php
-            $bannerOrdinal = intdiv($globalIndex - 3, 4);
+            $bannerOrdinal = $chunkBannerOffset + $chunkBannerIndex;
             $banner = $inlineBannerPool[$bannerOrdinal % $inlineBannerCount];
             $bannerSpan = (int) ($banner['span'] ?? (($bannerOrdinal % 2 === 0) ? 3 : 2));
         @endphp
@@ -24,7 +22,30 @@
             'span' => $bannerSpan,
             'ordinal' => $bannerOrdinal,
         ])
-    @endif
+    @endfor
 
-    @include('Products._card', ['product' => $product])
-@endforeach
+    @foreach($gridProducts as $product)
+        @include('Products._card', ['product' => $product])
+    @endforeach
+@else
+    @foreach($gridProducts as $gridIndex => $product)
+        @php
+            $globalIndex = $gridOffset + (int) $gridIndex;
+        @endphp
+
+        @if($inlineBannerCount > 0 && $globalIndex > 0 && ($globalIndex % 4) === 3)
+            @php
+                $bannerOrdinal = intdiv($globalIndex - 3, 4);
+                $banner = $inlineBannerPool[$bannerOrdinal % $inlineBannerCount];
+                $bannerSpan = (int) ($banner['span'] ?? (($bannerOrdinal % 2 === 0) ? 3 : 2));
+            @endphp
+            @include('Banners.inline_banner', [
+                'banner' => $banner,
+                'span' => $bannerSpan,
+                'ordinal' => $bannerOrdinal,
+            ])
+        @endif
+
+        @include('Products._card', ['product' => $product])
+    @endforeach
+@endif

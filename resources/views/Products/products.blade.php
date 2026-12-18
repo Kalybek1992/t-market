@@ -729,6 +729,26 @@
             return Math.min(declared, cols);
         }
 
+        const GRID_ROWS_PER_PAGE = 3;
+
+        function getInlineBannersPerPage(cols) {
+            return cols >= 4 ? 2 : 1;
+        }
+
+        function getBannerSpanForOrdinal(ordinal, cols) {
+            if (cols <= 2) return cols;
+            return (ordinal % 2 === 0) ? Math.min(3, cols) : Math.min(2, cols);
+        }
+
+        function getPageProductCount(cols, bannerStartOrdinal, reserveFiller = false, rowsPerPage = GRID_ROWS_PER_PAGE) {
+            const bannerCount = getInlineBannersPerPage(cols);
+            let bannerSlots = 0;
+            for (let i = 0; i < bannerCount; i++) {
+                bannerSlots += getBannerSpanForOrdinal(bannerStartOrdinal + i, cols);
+            }
+            return Math.max(1, cols * rowsPerPage - bannerSlots - (reserveFiller ? 1 : 0));
+        }
+
         function getGridOccupiedSlots(row) {
             const cols = getProductGridColumns(row);
             let slots = 0;
@@ -919,28 +939,35 @@
         function prepareProductGridRows() {
             document.querySelectorAll('.products-row').forEach(row => {
                 const cols = getProductGridColumns(row);
-                const targetCount = Math.max(1, cols * 3 - 1);
                 const units = getFeedUnits(row);
+                const isBannerUnit = unit => unit.length === 1 && unit[0].classList.contains('tm-inline-banner');
+                const bannerUnits = units.filter(isBannerUnit);
+                const targetBanners = Math.min(getInlineBannersPerPage(cols), bannerUnits.length);
+                const bannerSlots = bannerUnits
+                    .slice(0, targetBanners)
+                    .reduce((sum, unit) => sum + getInlineBannerSpan(unit[0], cols), 0);
+                const targetProducts = Math.max(1, cols * GRID_ROWS_PER_PAGE - bannerSlots - 1);
                 let keptProducts = 0;
+                let keptBanners = 0;
                 let removedSomething = false;
                 let hasMore = row.dataset.initialHasMore === '1';
 
                 units.forEach(unit => {
-                    const isBanner = unit.length === 1 && unit[0].classList.contains('tm-inline-banner');
-
-                    if (isBanner) {
-                        if (keptProducts >= targetCount) {
+                    if (isBannerUnit(unit)) {
+                        if (keptBanners < targetBanners) {
+                            keptBanners += 1;
+                        } else {
                             unit[0].remove();
                             removedSomething = true;
                         }
                         return;
                     }
 
-                    if (keptProducts >= targetCount) {
+                    if (keptProducts < targetProducts) {
+                        keptProducts += 1;
+                    } else {
                         unit.forEach(el => el.remove());
                         removedSomething = true;
-                    } else {
-                        keptProducts += 1;
                     }
                 });
 
@@ -981,10 +1008,19 @@
                 button.classList.add('is-loading');
                 if (label) label.textContent = 'Загружаем...';
 
+                const cols = getProductGridColumns(row);
                 const offset = getVisibleProductCards(row).length;
-                const limit = getProductGridColumns(row) * rowsPerPage;
+                const bannerOffset = row.querySelectorAll('.tm-inline-banner').length;
+                const bannersCount = getInlineBannersPerPage(cols);
+                const limit = getPageProductCount(cols, bannerOffset, false, rowsPerPage);
                 const extraPayload = typeof options.payload === 'function' ? options.payload() : (options.payload || {});
-                const payload = Object.assign({ offset: offset, limit: limit }, extraPayload);
+                const payload = Object.assign({
+                    offset: offset,
+                    limit: limit,
+                    columns: cols,
+                    banner_offset: bannerOffset,
+                    banners_count: bannersCount,
+                }, extraPayload);
 
                 fetch(options.endpoint, {
                     method: 'POST',

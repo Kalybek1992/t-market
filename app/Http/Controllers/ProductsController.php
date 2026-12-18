@@ -30,12 +30,7 @@ class ProductsController extends Controller
 
             if ($products) {
                 return response()->json([
-                    'html' => view('Products.products_next_list',
-                        [
-                            'products' => $products,
-                            'offset' => $offset,
-                        ]
-                    )->render(),
+                    'html' => $this->renderProductGridChunk($products, $offset, $request),
                     'hasMore' => $hasMore,
                     'nextPageUrl' => $hasMore ? '/products/scroll?offset=' . ($offset + $limit) . '&limit=' . $limit : null,
                 ]);
@@ -190,12 +185,7 @@ class ProductsController extends Controller
         }
 
         return response()->json([
-            'html' => view('Products.products_next_list',
-                [
-                    'products' => $products,
-                    'offset' => $offset,
-                ]
-            )->render(),
+            'html' => $this->renderProductGridChunk($products, $offset, $request),
             'hasMore' => $hasMore,
             'nextPageUrl' => $hasMore ? '/product/' . $product_id : null,
         ]);
@@ -278,12 +268,7 @@ class ProductsController extends Controller
         }
 
         return response()->json([
-            'html' => view('Products.products_next_list',
-                [
-                    'products' => $products,
-                    'offset' => $offset,
-                ]
-            )->render(),
+            'html' => $this->renderProductGridChunk($products, $offset, $request),
             'hasMore' => $hasMore,
             'nextPageUrl' => $hasMore ? '/search?query=' . urlencode($query) : null,
         ]);
@@ -344,10 +329,7 @@ class ProductsController extends Controller
         }
 
         return response()->json([
-            'html' => view('Products.products_next_list', [
-                'products' => $products,
-                'offset' => $offset,
-            ])->render(),
+            'html' => $this->renderProductGridChunk($products, $offset, $request),
             'hasMore' => $hasMore,
             'nextPageUrl' => $hasMore ? '/catalog' : null,
         ]);
@@ -586,12 +568,7 @@ class ProductsController extends Controller
         }
 
         return response()->json([
-            'html' => view('Products.products_next_list',
-                [
-                    'products' => $products,
-                    'offset' => $offset,
-                ]
-            )->render(),
+            'html' => $this->renderProductGridChunk($products, $offset, $request),
             'hasMore' => $hasMore,
             'nextPageUrl' => $hasMore ? '/catalog' : null,
         ]);
@@ -626,5 +603,15 @@ class ProductsController extends Controller
         }
 
         return response()->json($products_arr);
+    }
+
+    private function renderProductGridChunk(array $products, int $offset, Request $request): string
+    {
+        return view('Products.products_next_list', [
+            'products' => $products,
+            'offset' => $offset,
+            'bannersCount' => $request->filled('banners_count') ? max(0, (int) $request->input('banners_count')) : null,
+            'bannerOffset' => max(0, (int) $request->input('banner_offset', 0)),
+        ])->render();
     }
 }
