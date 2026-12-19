@@ -4,14 +4,15 @@
 
 @php
     $showCatalogFiller = !empty($showCatalogFiller);
+    $showInlineBanners = !empty($showInlineBanners);
 @endphp
 
 @once
     <link rel="stylesheet" href="{{ asset('css/tmarket-inline-banners.css') }}?v=1">
 @endonce
 
-<div class="products-row" data-initial-has-more="{{ !empty($hasMore) ? '1' : '0' }}" data-inline-banner-pool="{{ count((array) config('inline_banners', [])) }}" data-show-catalog-filler="{{ $showCatalogFiller ? '1' : '0' }}">
-    @include('Products._grid_items', ['products' => $products, 'offset' => $offset ?? 0])
+<div class="products-row" data-initial-has-more="{{ !empty($hasMore) ? '1' : '0' }}" data-inline-banner-pool="{{ $showInlineBanners ? count((array) config('inline_banners', [])) : 0 }}" data-show-inline-banners="{{ $showInlineBanners ? '1' : '0' }}" data-show-catalog-filler="{{ $showCatalogFiller ? '1' : '0' }}">
+    @include('Products._grid_items', ['products' => $products, 'offset' => $offset ?? 0, 'showInlineBanners' => $showInlineBanners])
 </div>
 <style>
     /* Контейнер со всеми товарами */
@@ -1050,6 +1051,7 @@
                     columns: cols,
                     banner_offset: bannerOffset,
                     banners_count: bannersCount,
+                    inline_banners: row.dataset.showInlineBanners === '1' ? 1 : 0,
                 }, extraPayload);
 
                 fetch(options.endpoint, {

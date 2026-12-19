@@ -4,5 +4,6 @@
         'offset' => $offset ?? 0,
         'bannersCount' => $bannersCount ?? null,
         'bannerOffset' => $bannerOffset ?? 0,
+        'showInlineBanners' => $showInlineBanners ?? false,
     ])
 </div>

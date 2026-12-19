@@ -12,7 +12,7 @@
         @include('QuickAccessCategories.main_categories')
         @include('Shops.main_shops')
 
-        @include('Products.products', ['showCatalogFiller' => true])
+        @include('Products.products', ['showCatalogFiller' => true, 'showInlineBanners' => true])
 
         <div class="catalog-load-more-wrap" data-home-more-wrap @if(empty($hasMore)) hidden @endif>
             <button type="button" class="catalog-load-more-btn" data-home-more>

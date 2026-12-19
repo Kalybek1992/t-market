@@ -612,6 +612,7 @@ class ProductsController extends Controller
             'offset' => $offset,
             'bannersCount' => $request->filled('banners_count') ? max(0, (int) $request->input('banners_count')) : null,
             'bannerOffset' => max(0, (int) $request->input('banner_offset', 0)),
+            'showInlineBanners' => (int) $request->input('inline_banners', 0) === 1,
         ])->render();
     }
 }
