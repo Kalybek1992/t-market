@@ -17,6 +17,7 @@
 <a class="tm-inline-banner tm-inline-banner--{{ $inlineTheme }} tm-inline-banner--{{ $inlineSpan >= 3 ? 'wide' : 'compact' }}"
    href="{{ url($inlineUrl) }}"
    data-inline-banner="{{ $banner['id'] ?? '' }}"
+   data-banner-ordinal="{{ (int) ($ordinal ?? 0) }}"
    data-banner-span="{{ $inlineSpan }}"
    aria-label="{{ $banner['title'] ?? 'Предложение T-MARKET' }}">
     <span class="tm-inline-banner__glow" aria-hidden="true"></span>

@@ -744,6 +744,17 @@
             return Math.max(0, value);
         }
 
+        function getNextInlineBannerOffset(row) {
+            const banners = Array.from(row.querySelectorAll('.tm-inline-banner'));
+            if (!banners.length) return 0;
+            let maxOrdinal = -1;
+            banners.forEach(banner => {
+                const ordinal = parseInt(banner.dataset.bannerOrdinal, 10);
+                if (Number.isFinite(ordinal)) maxOrdinal = Math.max(maxOrdinal, ordinal);
+            });
+            return maxOrdinal >= 0 ? maxOrdinal + 1 : banners.length;
+        }
+
         function getBannerSpanForOrdinal(ordinal, cols) {
             if (cols <= 2) return cols;
             return (ordinal % 2 === 0) ? Math.min(3, cols) : Math.min(2, cols);
@@ -962,15 +973,20 @@
                 const targetProducts = Math.max(1, cols * GRID_ROWS_PER_PAGE - bannerSlots - reserveFiller);
                 let keptProducts = 0;
                 let keptBanners = 0;
+                const seenBannerIds = new Set();
                 let removedSomething = false;
                 let hasMore = row.dataset.initialHasMore === '1';
 
                 units.forEach(unit => {
                     if (isBannerUnit(unit)) {
-                        if (keptBanners < targetBanners) {
+                        const banner = unit[0];
+                        const bannerId = banner.dataset.inlineBanner || '';
+                        const isDuplicate = bannerId !== '' && seenBannerIds.has(bannerId);
+                        if (!isDuplicate && keptBanners < targetBanners) {
+                            if (bannerId !== '') seenBannerIds.add(bannerId);
                             keptBanners += 1;
                         } else {
-                            unit[0].remove();
+                            banner.remove();
                             removedSomething = true;
                         }
                         return;
@@ -1023,7 +1039,7 @@
 
                 const cols = getProductGridColumns(row);
                 const offset = getVisibleProductCards(row).length;
-                const bannerOffset = row.querySelectorAll('.tm-inline-banner').length;
+                const bannerOffset = getNextInlineBannerOffset(row);
                 const bannerPoolSize = getInlineBannerPoolSize(row);
                 const bannersCount = Math.min(getInlineBannersPerPage(cols), Math.max(0, bannerPoolSize - bannerOffset));
                 const limit = getPageProductCount(cols, bannerOffset, false, rowsPerPage, bannersCount);
@@ -1152,7 +1168,18 @@
             const targetRow = targetRowOverride || document.querySelector('.products-row');
             if (targetRow) {
                 const existingFiller = Array.from(targetRow.children).find(el => el.classList.contains('products-row__filler'));
+                const existingBannerIds = new Set(Array.from(targetRow.querySelectorAll('.tm-inline-banner')).map(b => b.dataset.inlineBanner || '').filter(Boolean));
+                const bannerPoolSize = getInlineBannerPoolSize(targetRow);
+                let currentBannerCount = targetRow.querySelectorAll('.tm-inline-banner').length;
                 incomingNodes.forEach(node => {
+                    if (node.classList.contains('tm-inline-banner')) {
+                        const bannerId = node.dataset.inlineBanner || '';
+                        if ((bannerId !== '' && existingBannerIds.has(bannerId)) || currentBannerCount >= bannerPoolSize) {
+                            return;
+                        }
+                        if (bannerId !== '') existingBannerIds.add(bannerId);
+                        currentBannerCount += 1;
+                    }
                     if (existingFiller) {
                         targetRow.insertBefore(node, existingFiller);
                     } else {

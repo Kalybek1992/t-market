@@ -5,12 +5,13 @@
     if (!is_array($inlineBannerPool)) {
         $inlineBannerPool = [];
     }
+    $inlineBannerPool = array_values($inlineBannerPool);
     $inlineBannerCount = count($inlineBannerPool);
     $chunkBannersCount = isset($bannersCount) && $bannersCount !== null ? max(0, (int) $bannersCount) : null;
     $chunkBannerOffset = max(0, (int) ($bannerOffset ?? 0));
 @endphp
 
-@if($chunkBannersCount !== null && $inlineBannerCount > 0)
+@if($inlineBannerCount > 0 && $chunkBannersCount !== null)
     @php
         $chunkBannersAvailable = min($chunkBannersCount, max(0, $inlineBannerCount - $chunkBannerOffset));
     @endphp
@@ -34,12 +35,19 @@
     @foreach($gridProducts as $gridIndex => $product)
         @php
             $globalIndex = $gridOffset + (int) $gridIndex;
+            // Баннеры не зацикливаются: каждый баннер пула выводится один раз.
+            $bannerOrdinal = ($inlineBannerCount > 0 && $globalIndex > 0 && ($globalIndex % 4) === 3)
+                ? intdiv($globalIndex - 3, 4)
+                : null;
+            // Первичная отрисовка страницы выводит максимум два баннера (дальше их добавляет догрузка).
+            $canShowBanner = $bannerOrdinal !== null
+                && $bannerOrdinal < $inlineBannerCount
+                && ($gridOffset > 0 || $bannerOrdinal < 2);
         @endphp
 
-        @if($inlineBannerCount > 0 && $globalIndex > 0 && ($globalIndex % 4) === 3)
+        @if($canShowBanner)
             @php
-                $bannerOrdinal = intdiv($globalIndex - 3, 4);
-                $banner = $inlineBannerPool[$bannerOrdinal % $inlineBannerCount];
+                $banner = $inlineBannerPool[$bannerOrdinal];
                 $bannerSpan = (int) ($banner['span'] ?? (($bannerOrdinal % 2 === 0) ? 3 : 2));
             @endphp
             @include('Banners.inline_banner', [
