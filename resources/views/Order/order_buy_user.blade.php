@@ -283,7 +283,7 @@
                         <span>К оплате после обработки заказа</span>
                         <strong data-success-total>{{ number_format($grandTotal, 0, ',', ' ') }} KGS</strong>
                     </div>
-                    <p class="tm-dialog__lead">Состав: <span data-success-qty>{{ $quantity }} шт.</span>. Статус и детали появятся в разделе «Мои заказы».</p>
+                    <p class="tm-dialog__lead">Состав: <span data-success-qty>{{ $quantity }} шт.</span> Статус и детали появятся в разделе «Мои заказы».</p>
                 </div>
                 <div class="tm-dialog__foot">
                     <a href="{{ url('/catalog') }}" class="tm-btn tm-btn--ghost">Продолжить покупки</a>

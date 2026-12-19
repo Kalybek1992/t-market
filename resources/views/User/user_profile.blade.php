@@ -147,7 +147,7 @@
                                                     </p>
                                                 </div>
                                                 <div class="tm-order-row__side">
-                                                    @include('Partials.order_status', ['info' => $orderStatusInfo])
+                                                    @include('Partials.order_status', ['statusInfo' => $orderStatusInfo])
                                                     <span class="tm-order-row__total">{{ number_format($orderTotal, 0, ',', ' ') }} KGS</span>
                                                 </div>
                                             </a>

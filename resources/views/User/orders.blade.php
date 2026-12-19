@@ -142,7 +142,7 @@
                                         <div class="tm-order-detail__main">
                                             <p class="tm-order-detail__number">
                                                 <span>Заказ № {{ $groupAnchor }}</span>
-                                                @include('Partials.order_status', ['info' => $statusInfo])
+                                                @include('Partials.order_status', ['statusInfo' => $statusInfo])
                                                 @if($isCartGroup)
                                                     <span class="tm-tag tm-order-detail__source">Из корзины</span>
                                                 @endif
