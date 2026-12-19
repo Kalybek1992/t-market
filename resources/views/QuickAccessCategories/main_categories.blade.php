@@ -330,8 +330,7 @@
         }
 
         .category-btn {
-            width: 34px;
-            height: 34px;
+            display: none;
         }
 
         .category-btn.back-btn {
@@ -366,8 +365,7 @@
         }
 
         .category-btn {
-            width: 32px;
-            height: 32px;
+            display: none;
         }
 
         .category-btn svg {

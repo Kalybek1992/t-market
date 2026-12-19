@@ -257,10 +257,7 @@
         }
 
         .shops-btn {
-            width: 34px;
-            height: 34px;
-            top: 36%;
-            transform: translateY(-50%);
+            display: none;
         }
 
         .shops-wrapper .back-btn {

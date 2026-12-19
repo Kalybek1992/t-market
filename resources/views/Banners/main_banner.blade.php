@@ -52,7 +52,7 @@
     </section>
 
     @once
-        <link rel="stylesheet" href="{{ asset('css/tmarket-banners.css') }}?v=3">
+        <link rel="stylesheet" href="{{ asset('css/tmarket-banners.css') }}?v=4">
     @endonce
 
     <script src="{{ asset('js/tmarket-banners.js') }}?v=1" defer></script>

@@ -1869,6 +1869,13 @@
     }
 }
 
+/* На мобильном слайдер листается свайпом — стрелки скрываем, точки оставляем */
+@media (max-width: 768px) {
+    .tm-banner-arrow {
+        display: none;
+    }
+}
+
 /* Уважение к настройкам пользователя */
 
 @media (prefers-reduced-motion: reduce) {
