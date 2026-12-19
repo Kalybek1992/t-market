@@ -34,8 +34,9 @@
         $userDisplayName = trim((string) ($user->name ?? ''));
         $avatarInitial = mb_strtoupper(mb_substr($userDisplayName !== '' ? $userDisplayName : (string) ($user->phone ?? ''), 0, 1)) ?: 'T';
         $ordersList = is_array($orders ?? null) ? $orders : (array) ($orders ?? []);
-        $recentOrders = array_slice($ordersList, 0, 3);
-        $ordersCount = count($ordersList);
+        $orderGroups = group_user_orders($ordersList);
+        $recentOrders = array_slice($orderGroups, 0, 3);
+        $ordersCount = count($orderGroups);
         // TODO: временно отключено — область, район и стоимость доставки по городам не показываем.
         // $deliveryFee = (float) ($user->prise_delivery ?? 0);
         // $userRegionId = $user->regions_id ?? $user->region_id ?? '';
@@ -56,7 +57,7 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Личный кабинет']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261217b">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261221a">
 
     <div class="tm-redesign tm-page-profile">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -111,35 +112,57 @@
 
                             @if($recentOrders)
                                 <div class="tm-order-list">
-                                    @foreach($recentOrders as $order)
+                                    @foreach($recentOrders as $group)
                                         @php
-                                            $orderStatus = (int) ($order->order_status ?? 0);
+                                            $orderStatus = (int) ($group['status'] ?? 0);
                                             $orderStatusInfo = $profileStatusMap[$orderStatus] ?? $profileStatusMap[0];
-                                            $orderTotal = $order->total_amount ?? (($order->product_price ?? 0) * ($order->quantity ?? 1));
-                                            $orderDate = (int) ($order->order_date ?? 0);
-                                            $orderImage = $decodeOrderImage($order->product_image ?? null);
-                                            $orderAnchor = $order->order_id ?? $loop->iteration;
+                                            $orderTotal = (float) ($group['total'] ?? 0);
+                                            $orderDateTs = (int) ($group['date_ts'] ?? 0);
+                                            $orderDate = $orderDateTs ? format_order_datetime($orderDateTs) : '—';
+                                            $groupItems = is_array($group['items'] ?? null) ? $group['items'] : [];
+                                            $firstItem = $groupItems[0] ?? null;
+                                            $orderImage = $decodeOrderImage($firstItem->product_image ?? null);
+                                            $orderAnchor = (int) ($group['anchor'] ?? $loop->iteration);
+                                            $isCartGroup = !empty($group['is_cart']);
+                                            $groupItemsCount = count($groupItems);
+                                            $groupQuantity = (int) ($group['quantity'] ?? 0);
+                                            $groupTitle = $isCartGroup
+                                                ? $groupItemsCount . ' ' . plural_ru($groupItemsCount, 'товар', 'товара', 'товаров') . ' в заказе'
+                                                : ($firstItem->product_name ?? 'Товар');
+                                            $askProduct = (!$isCartGroup || $groupItemsCount === 1) ? $firstItem : null;
+                                            $askLabel = ($isCartGroup && $groupItemsCount > 1) ? 'Вопрос по заказу' : 'Задать вопрос';
                                         @endphp
-                                        <a class="tm-order-row" href="{{ url('/orders') }}#order-{{ $orderAnchor }}">
-                                            <img class="tm-order-row__thumb" src="{{ asset($orderImage) }}" alt="{{ $order->product_name ?? 'Товар' }}" loading="lazy" width="58" height="58">
-                                            <div class="tm-order-row__body">
-                                                <span class="tm-order-row__name">{{ $order->product_name ?? 'Товар' }}</span>
-                                                <p class="tm-order-row__meta">
-                                                    <span class="tm-order-row__date">
-                                                        @include('Partials.icon', ['name' => 'calendar'])
-                                                        {{ $orderDate ? date('d.m.Y', $orderDate) : '—' }}
+                                        <div class="tm-order-row tm-order-row--group">
+                                            <a class="tm-order-row__main" href="{{ url('/orders') }}#order-{{ $orderAnchor }}">
+                                                <img class="tm-order-row__thumb" src="{{ asset($orderImage) }}" alt="{{ $groupTitle }}" loading="lazy" width="58" height="58">
+                                                <div class="tm-order-row__body">
+                                                    <span class="tm-order-row__title-line">
+                                                        <span class="tm-order-row__name">{{ $groupTitle }}</span>
+                                                        @if($isCartGroup)
+                                                            <span class="tm-tag tm-order-row__tag">Из корзины</span>
+                                                        @endif
                                                     </span>
-                                                    <span>
-                                                        @include('Partials.icon', ['name' => 'package'])
-                                                        {{ $order->quantity ?? 1 }} шт.
-                                                    </span>
-                                                </p>
-                                            </div>
-                                            <div class="tm-order-row__side">
-                                                <span class="tm-status tm-status--{{ $orderStatusInfo['class'] }}">{{ $orderStatusInfo['label'] }}</span>
-                                                <span class="tm-order-row__total">{{ number_format((float) $orderTotal, 0, ',', ' ') }} KGS</span>
-                                            </div>
-                                        </a>
+                                                    <p class="tm-order-row__meta">
+                                                        <span class="tm-order-row__date">
+                                                            @include('Partials.icon', ['name' => 'calendar'])
+                                                            {{ $orderDate }}
+                                                        </span>
+                                                        <span>
+                                                            @include('Partials.icon', ['name' => 'package'])
+                                                            {{ $groupQuantity }} шт.@if($isCartGroup) · {{ $groupItemsCount }} поз.@endif
+                                                        </span>
+                                                    </p>
+                                                </div>
+                                                <div class="tm-order-row__side">
+                                                    <span class="tm-status tm-status--{{ $orderStatusInfo['class'] }}">{{ $orderStatusInfo['label'] }}</span>
+                                                    <span class="tm-order-row__total">{{ number_format($orderTotal, 0, ',', ' ') }} KGS</span>
+                                                </div>
+                                            </a>
+                                            <a class="tm-order-row__ask" href="{{ support_question_url($askProduct, $orderAnchor) }}" aria-label="{{ $askLabel }} по заказу № {{ $orderAnchor }}">
+                                                @include('Partials.icon', ['name' => 'support', 'size' => 15])
+                                                <span>{{ $askLabel }}</span>
+                                            </a>
+                                        </div>
                                     @endforeach
                                 </div>
                             @else
@@ -366,5 +389,5 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261220a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261221b" defer></script>
 @endsection

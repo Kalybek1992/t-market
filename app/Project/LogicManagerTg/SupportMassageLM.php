@@ -6,18 +6,20 @@ namespace App\Project\LogicManagerTg;
 
 use App\Base\HttpRequests\TgBot;
 use App\Project\Models\BuyerUsers;
-use App\Project\Models\Products;
 
 
 
 /**
- * @DESC Validates email unique in users table
+ * @DESC Формирует уведомление о вопросе покупателя в поддержку и отправляет его в Telegram.
  */
 class SupportMassageLM
 {
+    private static function esc($value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
 
-
-    public static function supportMassage($phone, $massage): void
+    public static function supportMassage($phone, $massage, array $context = []): void
     {
         $token = config('services.telegram.bot_token');
         $chatId = config('services.telegram.chat_id');
@@ -30,22 +32,71 @@ class SupportMassageLM
         $tg_bot = new TgBot($token, $chatId);
 
         $user = BuyerUsers::$user;
-        $user_id = $user->id ?? "нет";
+        $user_id = $user->id ?? 'нет';
+        $phoneFormatted = function_exists('format_display_phone')
+            ? format_display_phone((string) $phone)
+            : (string) $phone;
 
-        $message_txt = "🤳 *Сообщение к поддержке*\n\n";
+        $message_txt = "🛟 <b>Новое обращение в поддержку</b>\n\n";
 
-        $message_txt .= "*Номер телефона клиента:* `$phone`\n";
-        $message_txt .= "*ID клиента:* `$user_id`\n\n";
+        $message_txt .= "👤 <b>Клиент</b>\n";
+        $message_txt .= "Телефон: <code>" . self::esc($phoneFormatted) . "</code>\n";
+        $message_txt .= "ID клиента: <code>" . self::esc($user_id) . "</code>\n";
 
-        $message_txt .= "_Сообщение от клиента:_ \n`$massage`";
+        $productName = trim((string) ($context['product_name'] ?? ''));
+        if ($productName !== '' || !empty($context['product_id'])) {
+            $message_txt .= "\n📦 <b>Товар</b>\n";
+            if (!empty($context['product_id'])) {
+                $message_txt .= "ID: <code>" . self::esc($context['product_id']) . "</code>\n";
+            }
+            if ($productName !== '') {
+                $message_txt .= "<b>" . self::esc($productName) . "</b>\n";
+            }
+        }
 
+        $orderLabel = trim((string) ($context['order_label'] ?? ''));
+        if ($orderLabel !== '' || !empty($context['order_id'])) {
+            $message_txt .= "\n🧾 <b>Заказ</b>\n";
+            $orderTitle = '№ ' . ($orderLabel !== '' ? $orderLabel : (string) ($context['order_id'] ?? ''));
+            if (!empty($context['order_is_cart'])) {
+                $orderTitle .= ' · из корзины';
+            }
+            $message_txt .= "Номер: <b>" . self::esc($orderTitle) . "</b>\n";
 
+            $orderDate = trim((string) ($context['order_date_label'] ?? ''));
+            if ($orderDate !== '') {
+                $message_txt .= "Дата: " . self::esc($orderDate) . "\n";
+            }
+
+            $itemsCount = (int) ($context['order_items_count'] ?? 0);
+            $quantity = (int) ($context['order_quantity'] ?? 0);
+            if ($itemsCount > 0 || $quantity > 0) {
+                $parts = [];
+                if ($itemsCount > 0) {
+                    $parts[] = $itemsCount . ' ' . (function_exists('plural_ru') ? plural_ru($itemsCount, 'позиция', 'позиции', 'позиций') : 'поз.');
+                }
+                if ($quantity > 0) {
+                    $parts[] = $quantity . ' шт.';
+                }
+                $message_txt .= "Состав: " . self::esc(implode(' · ', $parts)) . "\n";
+            }
+
+            $orderItemsText = trim((string) ($context['order_items_text'] ?? ''));
+            if ($orderItemsText !== '') {
+                $message_txt .= "Товары: " . self::esc($orderItemsText) . "\n";
+            }
+
+            if (isset($context['order_total']) && (float) $context['order_total'] > 0) {
+                $message_txt .= "Сумма заказа: <b>" . self::esc(number_format((float) $context['order_total'], 0, ',', ' ')) . " KGS</b>\n";
+            }
+        }
+
+        $message_txt .= "\n💬 <b>Сообщение</b>\n";
+        $message_txt .= self::esc((string) $massage);
 
         TgManager::sendMessages(
             $tg_bot, [
-            'r_text' => $message_txt,
-        ]);
+                'r_text' => $message_txt,
+            ]);
     }
-
-
 }

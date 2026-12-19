@@ -11,6 +11,9 @@
     const successPanel = root.querySelector('[data-support-success]');
     const phoneInput = root.querySelector('#supportPhone');
     const messageInput = root.querySelector('#supportMessage');
+    const productIdInput = root.querySelector('#supportProductId');
+    const orderIdInput = root.querySelector('#supportOrderId');
+    const initialPrefill = messageInput ? messageInput.value : '';
     const charCount = root.querySelector('[data-support-counter]');
     const submitButton = root.querySelector('#supportSubmit');
     const submitLabel = root.querySelector('[data-submit-label]');
@@ -196,7 +199,9 @@
             },
             body: JSON.stringify({
                 phone: phone,
-                message: message
+                message: message,
+                product_id: productIdInput?.value || '',
+                order_id: orderIdInput?.value || ''
             })
         })
             .then(async response => {
@@ -257,7 +262,7 @@
     resetButton?.addEventListener('click', () => {
         if (successPanel) successPanel.hidden = true;
         if (formWrap) formWrap.hidden = false;
-        if (messageInput) messageInput.value = '';
+        if (messageInput) messageInput.value = initialPrefill;
         topicButtons.forEach(btn => btn.classList.remove('is-active'));
         updateCounter();
         setFieldError('phone', '');

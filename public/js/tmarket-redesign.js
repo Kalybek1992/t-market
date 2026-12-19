@@ -533,6 +533,32 @@
             });
         });
 
+        function openOrderFromHash() {
+            const match = /^#order-(\d+)$/.exec(window.location.hash || '');
+            if (!match) return;
+
+            const target = document.getElementById(`order-${match[1]}`);
+            if (!target || !target.classList.contains('tm-order-detail')) return;
+
+            if (target.hidden) {
+                const allButton = filterButtons.find((item) => item.dataset.filter === 'all');
+                if (allButton) allButton.click();
+            }
+
+            target.open = true;
+            requestAnimationFrame(() => {
+                target.scrollIntoView({
+                    behavior: reduceMotion ? 'auto' : 'smooth',
+                    block: 'start',
+                });
+            });
+        }
+
+        if (root.classList.contains('tm-page-orders')) {
+            openOrderFromHash();
+            window.addEventListener('hashchange', openOrderFromHash);
+        }
+
         /* ==================================================================
            Checkout · quantity + summary + real submit
            ================================================================== */

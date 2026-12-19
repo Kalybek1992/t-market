@@ -17,7 +17,7 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Корзина']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261217b">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261221a">
 
     <div class="tm-redesign tm-page-cart"
          data-cart-root
@@ -123,6 +123,11 @@
                                                 @endif
 
                                                 <p class="tm-cart-item__desc">{{ \Illuminate\Support\Str::limit($product->description, 140) }}</p>
+
+                                                <a class="tm-link tm-cart-item__ask" href="{{ support_question_url($product) }}">
+                                                    @include('Partials.icon', ['name' => 'support', 'size' => 15])
+                                                    Задать вопрос по товару
+                                                </a>
 
                                                 <div class="tm-cart-item__foot">
                                                     <div class="tm-cart-qty" role="group" aria-label="Количество товара">
@@ -320,6 +325,6 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261220a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261221b" defer></script>
     <script src="{{ asset('js/tmarket-cart.js') }}?v=20261220a" defer></script>
 @endsection

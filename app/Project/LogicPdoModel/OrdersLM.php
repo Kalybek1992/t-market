@@ -7,6 +7,7 @@ use App\Project\Models\Baskets;
 use App\Project\Models\BuyerUsers;
 use App\Project\Models\CartItems;
 use App\Project\Models\Orders;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @DESC Validates email unique in users table
@@ -82,7 +83,42 @@ class OrdersLM
             ->limit($limit);
 
 
-        return PdoConnector::execute($user_orders) ??  [];
+        $orders = PdoConnector::execute($user_orders) ?? [];
+
+        if (!$orders) {
+            return [];
+        }
+
+        // Помечаем позиции, которые были оформлены из корзины (cart_items_order.orders_id = orders.created_at).
+        $cartPairs = [];
+        try {
+            $orderTimestamps = array_values(array_unique(array_filter(array_map(
+                static fn($order) => (string) ($order->order_date ?? ''),
+                $orders
+            ))));
+            if ($orderTimestamps) {
+                $cartRows = DB::table('cart_items_order')
+                    ->whereIn('orders_id', $orderTimestamps)
+                    ->get(['orders_id', 'product_id']);
+                foreach ($cartRows as $cartRow) {
+                    $cartPairs[(string) $cartRow->orders_id . ':' . (int) $cartRow->product_id] = true;
+                }
+            }
+        } catch (\Throwable $e) {
+            $cartPairs = [];
+        }
+
+        foreach ($orders as $order) {
+            $pairKey = (string) ($order->order_date ?? '') . ':' . (int) ($order->product_id ?? 0);
+            $isCart = isset($cartPairs[$pairKey]);
+            $order->is_cart_order = $isCart;
+            $order->order_source = $isCart ? 'cart' : 'product';
+            $order->order_group_key = $isCart
+                ? 'cart-' . (int) ($order->order_date ?? 0)
+                : 'order-' . (int) ($order->order_id ?? 0);
+        }
+
+        return $orders;
     }
 
 

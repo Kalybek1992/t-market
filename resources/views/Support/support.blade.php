@@ -29,7 +29,7 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Поддержка']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261217b">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261221a">
 
     <div class="tm-redesign tm-page-support">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -61,7 +61,39 @@
                                     <span class="tm-tag">Обращение</span>
                                 </div>
 
+                                @php
+                                    $contextProduct = $supportContext['product'] ?? null;
+                                    $contextOrder = $supportContext['order'] ?? null;
+                                @endphp
+                                @if($contextProduct || $contextOrder)
+                                    <div class="tm-support-context" data-support-context>
+                                        <span class="tm-support-context__label">Вопрос по:</span>
+                                        @if($contextProduct)
+                                            <span class="tm-support-context__item">
+                                                @include('Partials.icon', ['name' => 'tag', 'size' => 14])
+                                                <span>Товар <b><a href="{{ url(product_path(['id' => $contextProduct->id, 'slug' => $contextProduct->slug ?? ''])) }}" target="_blank" rel="noopener">{{ $contextProduct->name }}</a></b></span>
+                                            </span>
+                                        @endif
+                                        @if($contextOrder)
+                                            <span class="tm-support-context__item">
+                                                @include('Partials.icon', ['name' => 'package', 'size' => 14])
+                                                <span>
+                                                    Заказ <b>№ {{ $contextOrder->id }}</b>
+                                                    @if($contextOrder->is_cart)
+                                                        <span class="tm-tag tm-order-detail__source">Из корзины</span>
+                                                    @endif
+                                                </span>
+                                            </span>
+                                            <span class="tm-support-context__meta">
+                                                {{ $contextOrder->date_label }} · {{ $contextOrder->items_count }} {{ plural_ru($contextOrder->items_count, 'позиция', 'позиции', 'позиций') }} · {{ number_format((float) $contextOrder->total, 0, ',', ' ') }} KGS
+                                            </span>
+                                        @endif
+                                    </div>
+                                @endif
+
                                 <form class="tm-support-form" id="supportForm" data-support-form novalidate>
+                                    <input type="hidden" id="supportProductId" name="product_id" value="{{ $contextProduct->id ?? '' }}">
+                                    <input type="hidden" id="supportOrderId" name="order_id" value="{{ $contextOrder->id ?? '' }}">
                                     <div class="tm-field" data-field="phone">
                                         <div class="tm-support-label-row">
                                             <label for="supportPhone">Номер телефона</label>
@@ -121,7 +153,7 @@
                                                   rows="5"
                                                   maxlength="250"
                                                   placeholder="Например: заказ № 8 задерживается, подскажите, когда ожидать доставку…"
-                                                  required></textarea>
+                                                  required>{{ $supportContext['prefill'] ?? '' }}</textarea>
                                         <div class="tm-support-counter-row">
                                             <p class="tm-field-error" id="supportMessageError" role="alert" hidden></p>
                                             <span class="tm-support-counter" id="charCount" data-support-counter>0 / 250</span>
@@ -292,6 +324,6 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261220a" defer></script>
-    <script src="{{ asset('js/tmarket-support.js') }}" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261221b" defer></script>
+    <script src="{{ asset('js/tmarket-support.js') }}?v=20261221a" defer></script>
 @endsection

@@ -276,3 +276,133 @@ if (!function_exists('product_review_comment_counts')) {
         return $cache[$productId] = $counts;
     }
 }
+
+if (!function_exists('group_user_orders')) {
+    /**
+     * Группирует позиции заказов: заказы из корзины (общий created_at + записи cart_items_order)
+     * показываются одним заказом, обычные заказы — отдельными карточками.
+     *
+     * @param iterable<int, mixed> $orders
+     * @return array<int, array<string, mixed>>
+     */
+    function group_user_orders(iterable $orders): array
+    {
+        $groups = [];
+
+        foreach ($orders as $order) {
+            if (!is_object($order)) {
+                $order = (object) $order;
+            }
+
+            $isCart = (bool) $order->is_cart_order;
+            $dateTs = (int) ($order->order_date ?? 0);
+            $orderId = (int) ($order->order_id ?? 0);
+            $key = $isCart ? 'cart-' . $dateTs : 'order-' . $orderId;
+
+            if (!isset($groups[$key])) {
+                $groups[$key] = [
+                    'key' => $key,
+                    'is_cart' => $isCart,
+                    'anchor' => $orderId,
+                    'date_ts' => $dateTs,
+                    'status' => (int) ($order->order_status ?? 0),
+                    'items' => [],
+                    'total' => 0.0,
+                    'quantity' => 0,
+                ];
+            }
+
+            $itemTotal = (float) ($order->total_amount ?? (($order->product_price ?? 0) * ($order->quantity ?? 1)));
+            $groups[$key]['items'][] = $order;
+            $groups[$key]['total'] += $itemTotal;
+            $groups[$key]['quantity'] += (int) ($order->quantity ?? 1);
+        }
+
+        return array_values($groups);
+    }
+}
+
+if (!function_exists('support_question_url')) {
+    /**
+     * Ссылка на страницу поддержки с заранее заполненным вопросом о товаре/заказе.
+     */
+    function support_question_url(mixed $product, ?int $orderId = null): string
+    {
+        $productId = 0;
+        if (is_object($product)) {
+            $productId = (int) ($product->product_id ?? $product->id ?? 0);
+        } elseif (is_array($product)) {
+            $productId = (int) ($product['product_id'] ?? $product['id'] ?? 0);
+        } elseif (is_numeric($product)) {
+            $productId = (int) $product;
+        }
+
+        $params = [];
+        if ($productId > 0) {
+            $params['product_id'] = $productId;
+        }
+        if ($orderId !== null && $orderId > 0) {
+            $params['order_id'] = $orderId;
+        }
+
+        return url('/support') . ($params ? '?' . http_build_query($params) : '');
+    }
+}
+
+if (!function_exists('format_order_datetime')) {
+    /**
+     * Дата/время заказа в часовом поясе Кыргызстана (метки времени в БД хранятся в UTC).
+     */
+    function format_order_datetime(?int $timestamp, string $format = 'd.m.Y, H:i'): string
+    {
+        if (!$timestamp || $timestamp <= 0) {
+            return '—';
+        }
+
+        try {
+            return (new DateTimeImmutable('@' . $timestamp))
+                ->setTimezone(new DateTimeZone('Asia/Bishkek'))
+                ->format($format);
+        } catch (Throwable $e) {
+            return date($format, $timestamp);
+        }
+    }
+}
+
+if (!function_exists('format_display_phone')) {
+    /**
+     * Телефон в формате +996 (XXX) XX-XX-XX для уведомлений и подсказок.
+     */
+    function format_display_phone(?string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $phone);
+        if (str_starts_with($digits, '996') && strlen($digits) >= 12) {
+            $digits = substr($digits, -9);
+        }
+        if (strlen($digits) === 10 && str_starts_with($digits, '0')) {
+            $digits = substr($digits, 1);
+        }
+        $digits = substr($digits, 0, 9);
+
+        if ($digits === '') {
+            return (string) $phone;
+        }
+
+        $out = '+996';
+        $out .= ' (' . substr($digits, 0, 3);
+        if (strlen($digits) >= 3) {
+            $out .= ')';
+        }
+        if (strlen($digits) > 3) {
+            $out .= ' ' . substr($digits, 3, 2);
+        }
+        if (strlen($digits) > 5) {
+            $out .= '-' . substr($digits, 5, 2);
+        }
+        if (strlen($digits) > 7) {
+            $out .= '-' . substr($digits, 7, 2);
+        }
+
+        return $out;
+    }
+}

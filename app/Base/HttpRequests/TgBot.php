@@ -61,7 +61,7 @@ class TgBot extends ProxyHttpRequest
     /**
      * @var string|null
      */
-    public ?string $parse_mode = 'MarkDown';
+    public ?string $parse_mode = 'HTML';
 
     /**
      * @var array
@@ -167,41 +167,95 @@ class TgBot extends ProxyHttpRequest
         $data['parse_mode'] = $this->parse_mode;
 
         if ($this->field != []) {
-            $data['reply_markup'] = json_encode($this->field);
+            $data['reply_markup'] = json_encode($this->field, JSON_UNESCAPED_UNICODE);
         }
 
-        $this->addOptions([
-            CURLOPT_URL => 'https://api.telegram.org/bot' . $this->token . '/' . $method,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POST => true,
-            CURLOPT_TIMEOUT_MS => 600
-        ]);
+        $chatIds = is_array($this->chat_id ?? false) ? $this->chat_id : [$this->chat_id];
+        $responses = [];
 
-        if (is_array($this->chat_id ?? false)){
-            foreach ($this->chat_id as $chat_id){
-                $this->addOptions([
-                    CURLOPT_POSTFIELDS => $data
-                ]);
-
-                $response[] = json_decode($this->exec());
+        foreach ($chatIds as $chatId) {
+            if ($chatId === null || $chatId === '') {
+                continue;
             }
-        } else {
-            $data['chat_id'] = $this->chat_id;
+
+            $payload = $data;
+            $payload['chat_id'] = $chatId;
+
+            // Раньше стоял таймаут 600 мс и multipart-тело: при задержке ответа Telegram
+            // запрос обрывался без понятной ошибки. Используем form-urlencoded и нормальный таймаут.
             $this->addOptions([
-                CURLOPT_POSTFIELDS => $data
+                CURLOPT_URL => 'https://api.telegram.org/bot' . $this->token . '/' . $method,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_CUSTOMREQUEST => 'POST',
+                CURLOPT_POST => true,
+                CURLOPT_POSTFIELDS => http_build_query($payload),
+                CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'],
+                CURLOPT_CONNECTTIMEOUT_MS => 5000,
+                CURLOPT_TIMEOUT_MS => 10000,
             ]);
 
-            $response = json_decode($this->exec());
+            $raw = $this->exec();
+            $response = is_string($raw) ? json_decode($raw) : null;
 
-            if($response->result->message_id ?? false) {
-                $this->send_message_id = $response->result->message_id;
+            if (!is_string($raw)) {
+                \Illuminate\Support\Facades\Log::warning('Telegram request failed: ' . $method, [
+                    'curl_error' => $this->error?->getMessage(),
+                    'curl_errno' => $this->error?->getCode(),
+                ]);
+            } elseif (!is_object($response) || empty($response->ok)) {
+                \Illuminate\Support\Facades\Log::warning('Telegram API error: ' . $method, [
+                    'error_code' => $response->error_code ?? null,
+                    'description' => $response->description ?? mb_substr($raw, 0, 300),
+                ]);
+            } else {
+                if (!empty($response->result->message_id)) {
+                    $this->send_message_id = (int) $response->result->message_id;
+                }
+                \Illuminate\Support\Facades\Log::info('Telegram message sent: ' . $method, [
+                    'message_id' => $response->result->message_id ?? null,
+                ]);
             }
+
+            $responses[] = $response;
         }
 
         $this->field = [];
 
-        return $response ?? null;
+        if (is_array($this->chat_id ?? false)) {
+            return $responses;
+        }
+
+        return $responses[0] ?? null;
+    }
+
+    /**
+     * Telegram отклоняет всё сообщение, если URL inline-кнопки недоступен извне
+     * (localhost, приватный IP). В dev-окружении такие кнопки просто не добавляем.
+     */
+    private function isTelegramButtonUrl(string $url): bool
+    {
+        $url = trim($url);
+        if ($url === '' || !filter_var($url, FILTER_VALIDATE_URL)) {
+            return false;
+        }
+
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        if (!in_array($scheme, ['http', 'https'], true)) {
+            return true;
+        }
+
+        $host = strtolower(trim((string) parse_url($url, PHP_URL_HOST), '[]'));
+        if ($host === '' || in_array($host, ['localhost', '127.0.0.1', '::1', '0.0.0.0'], true)) {
+            return false;
+        }
+        if (str_starts_with($host, '127.') || str_ends_with($host, '.localhost') || str_ends_with($host, '.local')) {
+            return false;
+        }
+        if (filter_var($host, FILTER_VALIDATE_IP)) {
+            return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+        }
+
+        return true;
     }
 
     /**
@@ -211,35 +265,55 @@ class TgBot extends ProxyHttpRequest
     {
         $this->field = [];
 
-        foreach($data as $key => $value){
+        foreach ($data as $key => $value) {
             if (!is_array($value)) {
-                strpos($value,'://') !== false
-                    ? $this->field['inline_keyboard'][] = [
-                        [
-                            'text' => $key,
-                            'url'=>$value
-                        ]
-                ]
-                    : $this->field['inline_keyboard'][] = [
-                        ['text' => $key,'callback_data'=>$value]
-                ];
+                $value = (string) $value;
+                if (str_contains($value, '://')) {
+                    if ($this->isTelegramButtonUrl($value)) {
+                        $this->field['inline_keyboard'][] = [
+                            [
+                                'text' => (string) $key,
+                                'url' => $value,
+                            ],
+                        ];
+                    } else {
+                        \Illuminate\Support\Facades\Log::info('Telegram inline button skipped: non-public URL.', ['url' => $value]);
+                    }
+                } else {
+                    $this->field['inline_keyboard'][] = [
+                        ['text' => (string) $key, 'callback_data' => $value],
+                    ];
+                }
             } else {
                 $field = [];
 
-                foreach($value as $sec_key => $sec_value){
-                    str_contains($sec_value, '://')
-                        ? $field[] = [
-                            'text' => $sec_key,
-                            'url' => $sec_value
-                    ]
-                        : $field[] = [
-                            'text' => $sec_key,
-                            'callback_data' => $sec_value
-                    ];
+                foreach ($value as $sec_key => $sec_value) {
+                    $sec_value = (string) $sec_value;
+                    if (str_contains($sec_value, '://')) {
+                        if ($this->isTelegramButtonUrl($sec_value)) {
+                            $field[] = [
+                                'text' => (string) $sec_key,
+                                'url' => $sec_value,
+                            ];
+                        } else {
+                            \Illuminate\Support\Facades\Log::info('Telegram inline button skipped: non-public URL.', ['url' => $sec_value]);
+                        }
+                    } else {
+                        $field[] = [
+                            'text' => (string) $sec_key,
+                            'callback_data' => $sec_value,
+                        ];
+                    }
                 }
 
-                $this->field['inline_keyboard'][] = $field;
+                if ($field) {
+                    $this->field['inline_keyboard'][] = $field;
+                }
             }
+        }
+
+        if (empty($this->field['inline_keyboard'])) {
+            $this->field = [];
         }
     }
 

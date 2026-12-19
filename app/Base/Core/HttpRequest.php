@@ -80,7 +80,7 @@ class HttpRequest
      * @param bool $close_curl
      * @return string|null
      */
-    public function exec(bool $close_curl = true): ?string
+    public function exec(bool $close_curl = true): string|false|null
     {
         $response = curl_exec($this->getCurl());
         $this->error = new Error(curl_error($this->curl), curl_errno($this->curl));
