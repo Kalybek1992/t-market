@@ -9,7 +9,7 @@
         <picture>
             <source media="(max-width: 767px)" srcset="/image/banners/pickup-mobile.jpg">
             <img src="/image/banners/pickup-desktop.jpg"
-                 alt="Курьер T-MARKET передаёт заказ покупателю — забота о заказе и поддержка"
+                 alt="Покупатель получает заказ — забота о заказе и поддержка T-MARKET"
                  width="1150" height="873"
                  loading="eager" decoding="async">
         </picture>

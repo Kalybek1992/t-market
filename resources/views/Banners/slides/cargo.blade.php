@@ -9,7 +9,7 @@
         <picture>
             <source media="(max-width: 767px)" srcset="/image/banners/cargo-mobile.jpg">
             <img src="/image/banners/cargo-desktop.jpg"
-                 alt="Курьер T-MARKET с коробками у фургона — карго-доставка товаров из Китая в Кыргызстан"
+                 alt="Коробки с товарами у фургона — карго-доставка товаров из Китая в Кыргызстан до пункта выдачи"
                  width="1090" height="757"
                  loading="eager" decoding="async">
         </picture>

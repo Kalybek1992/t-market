@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'T-MARKET — интернет-магазин товаров в Кыргызстане')</title>
-    <meta name="description" content="@yield('meta_description', 'T-MARKET — интернет-магазин в Кыргызстане: электроника, одежда, товары для дома, красоты и детей. Доставка по всем регионам КР, оплата при получении.')">
+    <meta name="description" content="@yield('meta_description', 'T-MARKET — интернет-магазин в Кыргызстане: электроника, одежда, товары для дома, красоты и детей. Доставка до пункта выдачи по областям КР.')">
     <meta name="robots" content="@yield('robots', 'index, follow')">
     <link rel="canonical" href="@yield('canonical', url()->current())">
     <meta property="og:site_name" content="T-MARKET">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="@yield('title', 'T-MARKET — интернет-магазин товаров в Кыргызстане')">
-    <meta property="og:description" content="@yield('meta_description', 'T-MARKET — интернет-магазин в Кыргызстане: электроника, одежда, товары для дома, красоты и детей. Доставка по всем регионам КР, оплата при получении.')">
+    <meta property="og:description" content="@yield('meta_description', 'T-MARKET — интернет-магазин в Кыргызстане: электроника, одежда, товары для дома, красоты и детей. Доставка до пункта выдачи по областям КР.')">
     <meta property="og:url" content="@yield('canonical', url()->current())">
     <meta property="og:image" content="@yield('og_image', url('/icon/logo-test.png'))">
     <meta name="twitter:card" content="summary_large_image">
@@ -2524,7 +2524,7 @@
         <div class="information-about-site">
             <span class="information-text">
                 T-MARKET — интернет-магазин Кыргызстана. Электроника, одежда, товары для дома, красоты и детей.
-                Доставка по областям КР, оплата при получении заказа.
+                Доставка до пункта выдачи по областям КР.
             </span>
         </div>
 
