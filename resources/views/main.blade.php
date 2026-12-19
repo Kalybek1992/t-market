@@ -147,6 +147,29 @@
         header.navbar:not(.mob) .header-lang {
             margin-right: 0 !important;
         }
+        /* Десктопная шапка: центрируем все элементы по одной оси без JS-сдвигов */
+        header.navbar:not(.mob) {
+            align-items: center;
+        }
+        header.navbar:not(.mob) .header-left {
+            display: flex;
+            align-items: center;
+        }
+        header.navbar:not(.mob) .header-top,
+        header.navbar:not(.mob) .header-nav {
+            align-items: center;
+            transform: none !important;
+        }
+        header.navbar:not(.mob) .header-icons,
+        header.navbar:not(.mob) .header-lang {
+            align-items: center;
+        }
+        header.navbar:not(.mob) .logo {
+            display: flex;
+            align-items: center;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
         .btn-brand {
             background: var(--brand);
             border: 1px solid var(--brand);
@@ -2070,16 +2093,12 @@
         margin-left: 0;
     }
 
-    /* Десктопная шапка: нижние края поиска, кнопок и иконок выравниваются по нижнему краю слова MARKET */
+    /* Десктопная шапка: логотип, поиск, кнопки и иконки выровнены по центру */
     @media (min-width: 1025px) {
-        header.navbar:not(.mob) .header-top {
-            align-items: flex-end;
-            transform: translateY(var(--tm-header-top-shift, 0px));
-        }
-
+        header.navbar:not(.mob) .header-top,
         header.navbar:not(.mob) .header-nav {
             align-items: center;
-            transform: translateY(var(--tm-header-nav-shift, 0px));
+            transform: none;
         }
 
         header.navbar:not(.mob) .header-icons {
@@ -4084,83 +4103,6 @@
         });
     });
 
-</script>
-
-<script>
-    (function () {
-        function alignDesktopHeader() {
-            const header = document.querySelector('header.navbar:not(.mob)');
-            if (!header) return;
-
-            if (!window.matchMedia('(min-width: 1025px)').matches) {
-                header.style.removeProperty('--tm-header-top-shift');
-                header.style.removeProperty('--tm-header-nav-shift');
-                return;
-            }
-
-            const market = header.querySelector('.logo__market');
-            const topRow = header.querySelector('.header-top');
-            const nav = header.querySelector('.header-nav');
-            const search = header.querySelector('.header-search');
-            const catalog = header.querySelector('#catalog');
-            if (!market || !topRow || !nav || !search || !catalog) return;
-
-            header.style.setProperty('--tm-header-top-shift', '0px');
-            header.style.setProperty('--tm-header-nav-shift', '0px');
-
-            const marketStyle = window.getComputedStyle(market);
-            const marketRect = market.getBoundingClientRect();
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            if (!ctx) return;
-
-            ctx.font = marketStyle.fontStyle + ' ' + marketStyle.fontWeight + ' ' + marketStyle.fontSize + ' ' + marketStyle.fontFamily;
-            const metrics = ctx.measureText((market.textContent || 'MARKET').trim());
-            const ascent = metrics.fontBoundingBoxAscent || metrics.actualBoundingBoxAscent || parseFloat(marketStyle.fontSize) * 0.8;
-            const descent = metrics.fontBoundingBoxDescent || metrics.actualBoundingBoxDescent || 0;
-            const lineHeight = parseFloat(marketStyle.lineHeight) || (ascent + descent);
-            const halfLeading = (lineHeight - (ascent + descent)) / 2;
-            const inkBottom = marketRect.top + halfLeading + ascent + (metrics.actualBoundingBoxDescent || 0);
-
-            const topBottom = Math.max(
-                catalog.getBoundingClientRect().bottom,
-                search.getBoundingClientRect().bottom
-            );
-            header.style.setProperty('--tm-header-top-shift', (inkBottom - topBottom).toFixed(2) + 'px');
-
-            const navControls = nav.querySelectorAll('.header-icons .header-user, .header-lang .header-user');
-            if (navControls.length) {
-                let navBottom = 0;
-                navControls.forEach(el => {
-                    navBottom = Math.max(navBottom, el.getBoundingClientRect().bottom);
-                });
-                header.style.setProperty('--tm-header-nav-shift', (inkBottom - navBottom).toFixed(2) + 'px');
-            } else {
-                header.style.setProperty('--tm-header-nav-shift', (inkBottom - nav.getBoundingClientRect().bottom).toFixed(2) + 'px');
-            }
-        }
-
-        let headerAlignFrame = null;
-        function scheduleHeaderAlign() {
-            if (headerAlignFrame !== null) return;
-            headerAlignFrame = window.requestAnimationFrame(() => {
-                headerAlignFrame = null;
-                alignDesktopHeader();
-            });
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', alignDesktopHeader);
-        } else {
-            alignDesktopHeader();
-        }
-
-        window.addEventListener('load', scheduleHeaderAlign);
-        window.addEventListener('resize', scheduleHeaderAlign);
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(scheduleHeaderAlign);
-        }
-    })();
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
