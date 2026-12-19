@@ -1,7 +1,7 @@
 @extends('main')
 
 @section('title', ($categories_breadcrumbs ? end($categories_breadcrumbs)['name'] : 'Каталог') . ' — купить в Кыргызстане | T-MARKET')
-@section('meta_description', 'Купить ' . mb_strtolower($categories_breadcrumbs ? end($categories_breadcrumbs)['name'] : 'товары') . ' в интернет-магазине T-MARKET с доставкой по всем регионам Кыргызстана. Оплата при получении.')
+@section('meta_description', 'Купить ' . mb_strtolower($categories_breadcrumbs ? end($categories_breadcrumbs)['name'] : 'товары') . ' в интернет-магазине T-MARKET с доставкой по всем регионам Кыргызстана. Оплата после обработки заказа.')
 @section('canonical', $canonical_url ?? url()->current())
 
 @section('content')

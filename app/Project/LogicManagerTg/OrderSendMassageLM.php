@@ -81,7 +81,7 @@ class OrderSendMassageLM
         $message_txt .= "Цена: <b>" . self::esc(self::money($product->price)) . " KGS</b>\n";
         $message_txt .= "Количество: <b>" . self::esc($count) . " шт.</b>\n";
         $message_txt .= "Сумма товаров: <b>" . self::esc(self::money($sum_prise)) . " KGS</b>\n";
-        $message_txt .= "К оплате при получении: <b>" . self::esc(self::money($sum_prise_payment)) . " KGS</b>";
+        $message_txt .= "К оплате после обработки заказа: <b>" . self::esc(self::money($sum_prise_payment)) . " KGS</b>";
 
         if ($attributes_txt !== '') {
             $message_txt .= "\n\n⚙️ <b>Характеристики</b>\n" . $attributes_txt;
@@ -164,7 +164,7 @@ class OrderSendMassageLM
         }
         $message_txt .= "Количество товаров: <b>" . self::esc($count) . " шт.</b>\n";
         $message_txt .= "Сумма товаров: <b>" . self::esc(self::money($prise)) . " KGS</b>\n";
-        $message_txt .= "К оплате при получении: <b>" . self::esc(self::money($sum_prise_payment)) . " KGS</b>";
+        $message_txt .= "К оплате после обработки заказа: <b>" . self::esc(self::money($sum_prise_payment)) . " KGS</b>";
 
         if ($itemsTxt !== '') {
             $message_txt .= "\n\n📦 <b>Состав заказа</b>\n" . $itemsTxt;

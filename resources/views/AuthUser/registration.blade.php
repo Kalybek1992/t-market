@@ -6,7 +6,7 @@
 @section('robots', 'noindex, follow')
 
 @section('content')
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261221a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261222a">
 
     <div class="tm-redesign tm-page-auth tm-page-auth--register">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -29,7 +29,7 @@
                         </li>
                         <li>
                             <span class="tm-auth-points__icon" aria-hidden="true">@include('Partials.icon', ['name' => 'wallet'])</span>
-                            <span>Оплата при получении заказа</span>
+                            <span>Оплата после обработки заказа</span>
                         </li>
                         <li>
                             <span class="tm-auth-points__icon" aria-hidden="true">@include('Partials.icon', ['name' => 'truck'])</span>
@@ -80,7 +80,6 @@
                                     <p class="tm-field-error" id="phoneError" role="alert" hidden></p>
                                 </div>
 
-                                {{-- TODO: временно отключено — список областей/районов и расчёт доставки по городам. Вернуть, когда тарифы снова будут актуальны.
                                 <div class="tm-field" data-field="region">
                                     <label for="region">Область</label>
                                     <div class="tm-input-wrap">
@@ -103,10 +102,8 @@
                                             <option value="" selected>Сначала область</option>
                                         </select>
                                     </div>
-                                    <p class="tm-field-hint tm-auth-delivery-hint" data-delivery-hint hidden></p>
                                     <p class="tm-field-error" id="districtError" role="alert" hidden></p>
                                 </div>
-                                --}}
 
                                 <div class="tm-field tm-field--full" data-field="address">
                                     <label for="address">Адрес доставки</label>
@@ -205,6 +202,6 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261221b" defer></script>
-    <script src="{{ asset('js/tmarket-auth.js') }}?v=20261220a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261222a" defer></script>
+    <script src="{{ asset('js/tmarket-auth.js') }}?v=20261222a" defer></script>
 @endsection

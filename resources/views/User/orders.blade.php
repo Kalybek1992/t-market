@@ -31,18 +31,16 @@
         };
 
         $ordersList = is_array($orders ?? null) ? $orders : (array) ($orders ?? []);
-        $statusMap = [
-            0 => ['class' => 'processing', 'label' => 'В обработке'],
-            1 => ['class' => 'transit', 'label' => 'В пути'],
-            2 => ['class' => 'done', 'label' => 'Доставлен'],
-            -1 => ['class' => 'cancelled', 'label' => 'Отменён'],
-        ];
+        $statusMap = [];
+        foreach ([0, 1, 2, 3] as $statusValue) {
+            $statusMap[$statusValue] = order_status_meta($statusValue);
+        }
 
         $orderGroups = group_user_orders($ordersList);
-        $statusCounts = ['all' => count($orderGroups), 'processing' => 0, 'transit' => 0, 'done' => 0, 'cancelled' => 0];
+        $statusCounts = ['all' => count($orderGroups), 'processed' => 0, 'paid' => 0, 'transit' => 0, 'pickup' => 0];
         foreach ($orderGroups as $orderGroup) {
             $statusKey = (int) ($orderGroup['status'] ?? 0);
-            $statusClass = $statusMap[$statusKey]['class'] ?? 'processing';
+            $statusClass = $statusMap[$statusKey]['class'] ?? 'processed';
             if (isset($statusCounts[$statusClass])) {
                 $statusCounts[$statusClass]++;
             }
@@ -50,10 +48,10 @@
 
         $filterLabels = [
             'all' => 'Все',
-            'processing' => 'В обработке',
+            'processed' => 'Обработаны',
+            'paid' => 'Оплачены',
             'transit' => 'В пути',
-            'done' => 'Доставлены',
-            'cancelled' => 'Отменённые',
+            'pickup' => 'В пункте выдачи',
         ];
 
         $recipientPhone = $formatOrderPhone($user->phone ?? '');
@@ -84,7 +82,7 @@
         ],
     ])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261221a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261222a">
 
     <div class="tm-redesign tm-page-orders">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -144,7 +142,7 @@
                                         <div class="tm-order-detail__main">
                                             <p class="tm-order-detail__number">
                                                 <span>Заказ № {{ $groupAnchor }}</span>
-                                                <span class="tm-status tm-status--{{ $statusInfo['class'] }}">{{ $statusInfo['label'] }}</span>
+                                                @include('Partials.order_status', ['info' => $statusInfo])
                                                 @if($isCartGroup)
                                                     <span class="tm-tag tm-order-detail__source">Из корзины</span>
                                                 @endif
@@ -220,12 +218,12 @@
                                                 <span class="tm-order-detail__value">{{ $recipientAddress }}</span>
                                             </div>
                                             <div>
-                                                <span class="tm-order-detail__label">К оплате при получении</span>
+                                                <span class="tm-order-detail__label">К оплате после обработки заказа</span>
                                                 <span class="tm-order-detail__value">{{ number_format($groupTotal, 0, ',', ' ') }} KGS</span>
                                             </div>
                                             <div>
                                                 <span class="tm-order-detail__label">Способ оплаты</span>
-                                                <span class="tm-order-detail__value">Оплата при получении</span>
+                                                <span class="tm-order-detail__value">Оплата после обработки заказа</span>
                                             </div>
                                             <div>
                                                 <span class="tm-order-detail__label">Источник заказа</span>
@@ -270,5 +268,5 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261221b" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261222a" defer></script>
 @endsection

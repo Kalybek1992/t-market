@@ -9,36 +9,30 @@ use App\Project\Models\BuyerUsers;
 use App\Project\Models\Districts;
 use App\Project\Models\Regions;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class RegistrationUser extends Controller
 {
     public function registration(Request $request)
     {
-        // TODO: временно отключено — список областей/районов (regions) и расчёт доставки по городам.
-        // $build = Regions::newQueryBuilder()
-        //     ->select()
-        //     ->where([
-        //         'status =' . 1,
-        //     ]);
-        //
-        // $regions = PdoConnector::execute($build);
-        //
-        // return view('AuthUser.registration', ['regions' => $regions]);
+        $build = Regions::newQueryBuilder()
+            ->select()
+            ->where([
+                'status =' . 1,
+            ]);
 
-        return view('AuthUser.registration');
+        $regions = PdoConnector::execute($build) ?? [];
+
+        return view('AuthUser.registration', ['regions' => $regions]);
     }
 
     public function getDistricts(Request $request)
     {
-        // TODO: временно отключено — список районов и цен доставки (districts/prise_delivery).
-        return response()->json([]);
-
-        /*
         $request->validate([
             'region_id' => 'required|integer'
         ]);
 
-        $region_id = $request->query('region_id'); // Получаем region_id из запроса
+        $region_id = (int) $request->query('region_id');
 
         $build = Districts::newQueryBuilder()
             ->select()
@@ -47,7 +41,7 @@ class RegistrationUser extends Controller
                 'status =' . 1,
             ]);
 
-        $districts = PdoConnector::execute($build);
+        $districts = PdoConnector::execute($build) ?? [];
 
         $return_districts = [];
 
@@ -55,12 +49,12 @@ class RegistrationUser extends Controller
             $return_districts[] = [
                 'id' => $district->id,
                 'name' => $district->name,
+                // TODO: стоимость доставки по району (prise_delivery) в оформлении заказа пока не используется.
                 'prise_delivery' => $district->prise_delivery ?? null,
             ];
         }
 
         return response()->json($return_districts);
-        */
     }
 
     public function registerUser(Request $request)
@@ -71,9 +65,8 @@ class RegistrationUser extends Controller
 
         $request->validate([
             'name' => 'required|string|min:2|max:120',
-            // TODO: временно отключено — выбор области/района и расчёт доставки по городам.
-            // 'region' => 'required|integer|min:1',
-            // 'district' => 'required|integer|min:1',
+            'region' => 'required|integer|min:1',
+            'district' => 'required|integer|min:1',
             'address' => 'required|string|max:255',
             'phone' => 'required|string|max:32',
             'password' => 'required|string|min:6|max:100',
@@ -81,11 +74,10 @@ class RegistrationUser extends Controller
             'name.required' => 'Укажите имя.',
             'name.min' => 'Имя должно содержать минимум 2 символа.',
             'name.max' => 'Имя не должно превышать 120 символов.',
-            // TODO: временно отключено — ошибки области/района.
-            // 'region.required' => 'Выберите область.',
-            // 'region.min' => 'Выберите область.',
-            // 'district.required' => 'Выберите район.',
-            // 'district.min' => 'Выберите район.',
+            'region.required' => 'Выберите область.',
+            'region.min' => 'Выберите область.',
+            'district.required' => 'Выберите район.',
+            'district.min' => 'Выберите район.',
             'address.required' => 'Укажите адрес доставки.',
             'address.max' => 'Адрес не должен превышать 255 символов.',
             'phone.required' => 'Введите номер телефона.',
@@ -95,13 +87,25 @@ class RegistrationUser extends Controller
         ]);
 
         $name = trim((string) $request->input('name'));
-        // TODO: временно отключено — область/район не сохраняем, пока список городов и тарифы неактуальны.
-        // $region_id = $request->input('region');
-        // $district_id = $request->input('district');
+        $region_id = (int) $request->input('region');
+        $district_id = (int) $request->input('district');
         $address = trim((string) $request->input('address'));
         $phone = BuyerUsersLM::normalizePhone($request->input('phone'));
         $password = $request->input('password');
         $token = bin2hex(random_bytes(16));
+
+        $validRegion = DB::table('regions')->where('id', $region_id)->where('status', 1)->exists();
+        $validDistrict = DB::table('districts')
+            ->where('id', $district_id)
+            ->where('region_id', $region_id)
+            ->where('status', 1)
+            ->exists();
+        if (!$validRegion || !$validDistrict) {
+            return response()->json([
+                'message' => 'Выберите область и район из списка.',
+                'errors' => ['district' => ['Выберите район из списка.']],
+            ], 422);
+        }
 
         if (strlen($phone) < 9) {
             return response()->json([
@@ -126,9 +130,8 @@ class RegistrationUser extends Controller
             'name' => $name,
             'token' => $token,
             'password' => $password,
-            // TODO: временно отключено — region_id/district_id и расчёт доставки по городам.
-            // 'region_id' => $region_id,
-            // 'district_id' => $district_id,
+            'region_id' => $region_id,
+            'district_id' => $district_id,
             'address' => $address,
             'phone' => $phone,
             'created_at' => time(),

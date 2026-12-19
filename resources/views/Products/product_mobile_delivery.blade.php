@@ -22,7 +22,7 @@
             <span class="pm-info-item__icon" aria-hidden="true">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
             </span>
-            <span><b>Оплата при получении, без предоплаты</b><small>После оформления менеджер позвонит и уточнит детали заказа.</small></span>
+            <span><b>Оплата после обработки заказа</b><small>После оформления менеджер позвонит и уточнит детали заказа.</small></span>
         </div>
     </div>
     <a class="pm-shop-card" href="{{ url('/shops/' . $pmSeller['id']) }}">

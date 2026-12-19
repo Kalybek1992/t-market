@@ -144,6 +144,7 @@
         }
 
         const profileData = {
+            name: root.dataset.profileName ?? readProfileValue('name'),
             phone: readProfileValue('phone'),
             region: readProfileValue('region'),
             district: readProfileValue('district'),
@@ -189,12 +190,13 @@
                     el.textContent = profileData[key];
                 }
             });
-        }
 
-        function setDeliveryFeeDisplay(priceValue) {
-            const el = root.querySelector('[data-profile-value="delivery_fee"]');
-            if (!el || priceValue === undefined || priceValue === null || priceValue === '') return;
-            el.textContent = money(priceValue);
+            if (profileData.name) {
+                const avatar = root.querySelector('.tm-avatar');
+                if (avatar) {
+                    avatar.textContent = profileData.name.trim().charAt(0).toUpperCase() || 'T';
+                }
+            }
         }
 
         function setEditLoading(loading) {
@@ -307,7 +309,6 @@
             resetEditDialog();
             activeEditField = field;
 
-            // TODO: временно отключено — выбор области/района скрыт, поля #tmEditRegion может не быть в DOM.
             if (field === 'region' || field === 'district') {
                 editTitle.textContent = 'Область и район доставки';
                 editStandard.hidden = true;
@@ -321,10 +322,20 @@
                     }
                 }
                 loadDistricts(regionSelect?.value || '', districtSelect?.dataset.currentDistrict || '');
+            } else if (field === 'name') {
+                editTitle.textContent = 'Имя';
+                editLabel.textContent = 'Как к вам обращаться';
+                editHint.textContent = 'Имя отображается в личном кабинете и используется при обращении.';
+                editInput.type = 'text';
+                editInput.inputMode = 'text';
+                editInput.placeholder = 'Например, Азамат';
+                editInput.value = profileData.name;
+                editStandard.hidden = false;
+                if (editRegionWrap) editRegionWrap.hidden = true;
             } else if (field === 'phone') {
                 editTitle.textContent = 'Номер телефона';
                 editLabel.textContent = 'Контактный номер';
-                editHint.textContent = 'На этот номер менеджер позвонит для подтверждения заказа.';
+                editHint.textContent = 'На этот номер менеджер свяжется с вами по заказу.';
                 editInput.type = 'tel';
                 editInput.inputMode = 'tel';
                 editInput.placeholder = '+996 (777) 12-34-56';
@@ -334,7 +345,7 @@
             } else {
                 editTitle.textContent = 'Адрес доставки';
                 editLabel.textContent = 'Улица, дом, квартира';
-                editHint.textContent = 'Укажите улицу, номер дома и квартиры — курьер найдёт адрес без уточнений.';
+                editHint.textContent = 'Укажите улицу, дом и квартиру — адрес попадёт в оформление заказа.';
                 editInput.type = 'text';
                 editInput.inputMode = 'text';
                 editInput.placeholder = 'ул. Чуй 100, кв. 12';
@@ -345,7 +356,7 @@
 
             editDialog.showModal();
             window.requestAnimationFrame(() => {
-                if (field === 'address' || field === 'phone') {
+                if (field === 'address' || field === 'phone' || field === 'name') {
                     editInput.focus();
                     const end = editInput.value.length;
                     editInput.setSelectionRange(end, end);
@@ -383,7 +394,14 @@
             let errorMessage = '';
             let nextValue = '';
 
-            if (field === 'phone') {
+            if (field === 'name') {
+                nextValue = editInput.value.trim();
+                if (nextValue.length < 2) {
+                    errorMessage = 'Укажите имя (минимум 2 символа).';
+                } else if (nextValue.length > 120) {
+                    errorMessage = 'Имя не должно превышать 120 символов.';
+                }
+            } else if (field === 'phone') {
                 const digits = editInput.value.replace(/\D/g, '').replace(/^996/, '');
                 if (digits.length < 9) {
                     errorMessage = 'Введите номер полностью: +996 и 9 цифр.';
@@ -419,7 +437,6 @@
                 const districtId = districtSelect.value;
                 const regionName = regionSelect.selectedOptions[0]?.textContent.trim() || '';
                 const districtName = districtSelect.selectedOptions[0]?.textContent.trim() || '';
-                const districtPrice = districtSelect.selectedOptions[0]?.dataset.price;
 
                 fetch('/user/updateUserRegions', {
                     method: 'POST',
@@ -446,7 +463,6 @@
                         profileData.district = districtName;
                         if (regionSelect) regionSelect.dataset.currentRegion = regionId;
                         if (districtSelect) districtSelect.dataset.currentDistrict = districtId;
-                        setDeliveryFeeDisplay(districtPrice);
                         updateProfileDom();
                         editDialog.close();
                         showToast('Область и район доставки обновлены');
@@ -483,7 +499,12 @@
                     profileData[field] = nextValue;
                     updateProfileDom();
                     editDialog.close();
-                    showToast(field === 'phone' ? 'Номер телефона обновлён' : 'Адрес доставки обновлён');
+                    const toastMessages = {
+                        name: 'Имя обновлено',
+                        phone: 'Номер телефона обновлён',
+                        address: 'Адрес доставки обновлён',
+                    };
+                    showToast(toastMessages[field] || 'Изменения сохранены');
                 })
                 .catch((error) => {
                     if (requestId !== editRequestId) return;

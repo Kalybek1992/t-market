@@ -1,7 +1,7 @@
 @extends('main')
 
 @section('title', 'Корзина — T-MARKET Кыргызстан')
-@section('meta_description', 'Корзина покупателя T-MARKET. Проверьте состав заказа, количество товаров и оформите доставку по Кыргызстану с оплатой при получении.')
+@section('meta_description', 'Корзина покупателя T-MARKET. Проверьте состав заказа, количество товаров и оформите доставку по Кыргызстану с оплатой после обработки заказа.')
 @section('canonical', url('/cart'))
 @section('robots', 'noindex, follow')
 
@@ -17,7 +17,7 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Корзина']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261221a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261222a">
 
     <div class="tm-redesign tm-page-cart"
          data-cart-root
@@ -29,7 +29,7 @@
             <header class="tm-page-head tm-reveal">
                 <div>
                     <h1 class="tm-display">Корзина</h1>
-                    <p class="tm-lead">Проверьте товары и оформите заказ — оплата при получении, без предоплаты.</p>
+                    <p class="tm-lead">Проверьте товары и оформите заказ — оплата после обработки заказа.</p>
                 </div>
                 <div class="tm-page-head__actions">
                     <a href="{{ url('/catalog') }}" class="tm-btn tm-btn--secondary">
@@ -217,7 +217,7 @@
                                     </button>
                                     <p class="tm-cart-payment-note">
                                         @include('Partials.icon', ['name' => 'shield-check', 'size' => 15])
-                                        Оплата при получении. После оформления менеджер позвонит и уточнит детали заказа.
+                                        Оплата после обработки заказа. После оформления менеджер позвонит и уточнит детали заказа.
                                     </p>
                                 @else
                                     <div class="tm-cart-auth-actions">
@@ -236,7 +236,7 @@
                                 <ul class="tm-cart-perks">
                                     <li>
                                         <span class="tm-cart-perks__icon">@include('Partials.icon', ['name' => 'wallet', 'size' => 16])</span>
-                                        <span><b>Без предоплаты</b><small>Оплата при получении</small></span>
+                                        <span><b>Оплата после обработки заказа</b><small>Мы свяжемся с вами для подтверждения деталей</small></span>
                                     </li>
                                     <li>
                                         <span class="tm-cart-perks__icon">@include('Partials.icon', ['name' => 'truck', 'size' => 16])</span>
@@ -310,7 +310,7 @@
                     <p class="tm-dialog__lead">Ваш заказ успешно оформлен! Мы свяжемся с вами по указанному телефону, чтобы уточнить детали доставки.</p>
                     <div class="tm-dialog__summary">
                         <span>Статус заказа</span>
-                        <strong>В обработке</strong>
+                        <strong>Заказ обработан</strong>
                     </div>
                     <p class="tm-dialog__lead">Статус и детали появятся в разделе «Мои заказы».</p>
                 </div>
@@ -325,6 +325,6 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261221b" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261222a" defer></script>
     <script src="{{ asset('js/tmarket-cart.js') }}?v=20261220a" defer></script>
 @endsection

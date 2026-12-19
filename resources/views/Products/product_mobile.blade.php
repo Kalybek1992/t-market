@@ -65,7 +65,7 @@
         <div class="pm-price-row">
             <div>
                 <div class="pm-price">{{ number_format((float) $product->price, 0, ',', ' ') }} KGS</div>
-                <div class="pm-price-note">Оплата при получении · доставка по Кыргызстану</div>
+                <div class="pm-price-note">Оплата после обработки заказа · доставка по Кыргызстану</div>
             </div>
             @if($mobileInStock)
                 <span class="pm-stock"><i class="pm-dot" aria-hidden="true"></i>В наличии: {{ (int) $product->quantity }} шт.</span>

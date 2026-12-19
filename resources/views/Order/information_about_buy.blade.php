@@ -59,7 +59,7 @@
                 <!-- Оплата -->
                 <div class="d-flex justify-content-between mt-2 mb-3">
                     <div class="property-name">Оплата:</div>
-                    <div class="property-value">При получении товара</div>
+                    <div class="property-value">После обработки заказа</div>
                 </div>
                 <hr class="divider">
                 <!-- Кнопка подтверждения -->
@@ -94,7 +94,7 @@
                 <!-- Оплата -->
                 <div class="d-flex justify-content-between mt-2 mb-3">
                     <div class="property-name">Оплата:</div>
-                    <div class="property-value">При получении товара</div>
+                    <div class="property-value">После обработки заказа</div>
                 </div>
                 <hr class="divider">
                 <!-- Кнопка подтверждения -->

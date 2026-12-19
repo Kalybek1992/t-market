@@ -483,9 +483,31 @@
     background: currentColor;
 }
 
+.tm-status--with-icon::before {
+    display: none;
+}
+
+.tm-status__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+}
+
+.tm-status__icon .tm-icon {
+    width: 13px;
+    height: 13px;
+}
+
+.tm-status--processed,
 .tm-status--processing {
     background: var(--tm-amber-bg);
     color: var(--tm-amber);
+}
+
+.tm-status--paid {
+    background: var(--tm-accent-soft);
+    color: var(--tm-accent-dark);
 }
 
 .tm-status--transit {
@@ -493,9 +515,10 @@
     color: var(--tm-blue);
 }
 
+.tm-status--pickup,
 .tm-status--done {
-    background: var(--tm-accent-soft);
-    color: var(--tm-accent-dark);
+    background: var(--tm-accent-dark);
+    color: #fff;
 }
 
 .tm-status--cancelled {
@@ -4444,6 +4467,8 @@
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 5px 8px;
         width: 100%;
         text-align: left;
     }

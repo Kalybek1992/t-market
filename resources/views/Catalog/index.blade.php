@@ -1,7 +1,7 @@
 @extends('main')
 
 @section('title', 'Каталог товаров — T-MARKET Кыргызстан')
-@section('meta_description', 'Каталог T-MARKET: электроника, одежда, обувь, товары для дома, красоты, детей и авто. Доставка по всем регионам Кыргызстана, оплата при получении.')
+@section('meta_description', 'Каталог T-MARKET: электроника, одежда, обувь, товары для дома, красоты, детей и авто. Доставка по всем регионам Кыргызстана, оплата после обработки заказа.')
 
 @section('content')
     <div class="container py-4 page-shell">
@@ -10,7 +10,7 @@
         <div class="page-hero mb-4">
             <div>
                 <h1 class="page-title">Каталог товаров</h1>
-                <p class="page-subtitle">Более 100 товаров для дома, электроники, одежды и детей. Доставка по всем областям, оплата при получении.</p>
+                <p class="page-subtitle">Более 100 товаров для дома, электроники, одежды и детей. Доставка по всем областям, оплата после обработки заказа.</p>
             </div>
             <a href="#popular-products" class="btn btn-brand-outline d-none d-lg-inline-flex">
                 <i class="bi bi-grid"></i> Популярные товары

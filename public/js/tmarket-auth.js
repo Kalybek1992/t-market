@@ -238,21 +238,16 @@
             const submitButton = registerForm.querySelector('[data-submit-button]');
             const nameInput = registerForm.querySelector('[name="name"]');
             const phoneInput = registerForm.querySelector('[name="phone"]');
-            // TODO: временно отключено — поля области/района скрыты, список городов и стоимость доставки не используем.
-            // const regionSelect = registerForm.querySelector('[name="region"]');
-            // const districtSelect = registerForm.querySelector('[name="district"]');
+            const regionSelect = registerForm.querySelector('[name="region"]');
+            const districtSelect = registerForm.querySelector('[name="district"]');
             const addressInput = registerForm.querySelector('[name="address"]');
             const passwordInput = registerForm.querySelector('[name="password"]');
-            // const deliveryHint = registerForm.querySelector('[data-delivery-hint]');
             const successDialog = root.querySelector('#successDialog');
             const successMessage = root.querySelector('#successMessage');
             const confirmRedirect = root.querySelector('#confirmRedirect');
 
             let redirectUrl = '';
             let redirectStarted = false;
-
-            // TODO: временно отключено — загрузка районов и подсказка со стоимостью доставки по городу/району.
-            /*
             let districtLoadSeq = 0;
 
             function setDistrictPlaceholder(text) {
@@ -265,16 +260,9 @@
                 districtSelect.appendChild(option);
             }
 
-            function hideDeliveryHint() {
-                if (!deliveryHint) return;
-                deliveryHint.hidden = true;
-                deliveryHint.textContent = '';
-            }
-
             function loadDistricts(regionId) {
                 if (!districtSelect) return;
                 const seq = ++districtLoadSeq;
-                hideDeliveryHint();
                 clearFieldError(registerForm, 'district');
 
                 if (!regionId) {
@@ -311,9 +299,6 @@
                             const option = document.createElement('option');
                             option.value = district.id;
                             option.textContent = district.name || '';
-                            if (district.prise_delivery !== undefined && district.prise_delivery !== null) {
-                                option.dataset.price = district.prise_delivery;
-                            }
                             districtSelect.appendChild(option);
                         });
 
@@ -339,31 +324,18 @@
 
             districtSelect?.addEventListener('change', () => {
                 clearFieldError(registerForm, 'district');
-                const selected = districtSelect.options[districtSelect.selectedIndex];
-                const price = selected?.dataset?.price;
-                if (selected?.value && price !== undefined && price !== '') {
-                    const formatted = formatPrice(price);
-                    if (formatted && deliveryHint) {
-                        deliveryHint.textContent = `Стоимость доставки по району: ${formatted} KGS`;
-                        deliveryHint.hidden = false;
-                    }
-                } else {
-                    hideDeliveryHint();
-                }
             });
-            */
 
             registerForm.addEventListener('submit', (event) => {
                 event.preventDefault();
                 setFormError(registerForm, '');
-                ['name', 'phone', 'address', 'password'].forEach((name) => clearFieldError(registerForm, name));
+                ['name', 'phone', 'region', 'district', 'address', 'password'].forEach((name) => clearFieldError(registerForm, name));
 
                 let valid = true;
                 const name = (nameInput?.value || '').trim();
                 const phoneDigits = getPhoneDigits(phoneInput?.value || '');
-                // TODO: временно отключено — область/район не проверяем и не отправляем.
-                // const region = regionSelect?.value || '';
-                // const district = districtSelect?.value || '';
+                const region = regionSelect?.value || '';
+                const district = districtSelect?.value || '';
                 const address = (addressInput?.value || '').trim();
                 const password = passwordInput?.value || '';
 
@@ -386,16 +358,15 @@
                     valid = false;
                 }
 
-                // TODO: временно отключено — выбор области/района не требуется.
-                // if (!region) {
-                //     setFieldError(registerForm, 'region', 'Выберите область.');
-                //     valid = false;
-                // }
-                //
-                // if (!district) {
-                //     setFieldError(registerForm, 'district', region ? 'Выберите район.' : 'Сначала выберите область.');
-                //     valid = false;
-                // }
+                if (!region) {
+                    setFieldError(registerForm, 'region', 'Выберите область.');
+                    valid = false;
+                }
+
+                if (!district) {
+                    setFieldError(registerForm, 'district', region ? 'Выберите район.' : 'Сначала выберите область.');
+                    valid = false;
+                }
 
                 if (!address) {
                     setFieldError(registerForm, 'address', 'Укажите адрес доставки.');

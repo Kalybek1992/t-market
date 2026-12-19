@@ -1,7 +1,7 @@
 @extends('main')
 
 @section('title', $shop->shop_name . ' — магазин на T-MARKET Кыргызстан')
-@section('meta_description', 'Товары магазина ' . $shop->shop_name . ' на T-MARKET. Доставка по всем регионам Кыргызстана, оплата при получении.')
+@section('meta_description', 'Товары магазина ' . $shop->shop_name . ' на T-MARKET. Доставка по всем регионам Кыргызстана, оплата после обработки заказа.')
 @section('canonical', url('/shops/' . $shop->id))
 
 @section('content')

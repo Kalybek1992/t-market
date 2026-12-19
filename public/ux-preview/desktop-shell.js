@@ -43,7 +43,7 @@
                 '<div class="container site-footer__grid">' +
                     '<div class="footer-brand">' +
                         '<a class="logo" href="/" aria-label="T-MARKET — на главную"><b>T</b> MARKET</a>' +
-                        '<p>T-MARKET — интернет-магазин Кыргызстана. Электроника, одежда, товары для дома, красоты и детей. Доставка по областям, оплата при получении.</p>' +
+                        '<p>T-MARKET — интернет-магазин Кыргызстана. Электроника, одежда, товары для дома, красоты и детей. Доставка по областям, оплата после обработки заказа.</p>' +
                         '<div class="footer-socials">' +
                             '<a href="https://www.instagram.com/kalybek538" target="_blank" rel="noopener" aria-label="T-MARKET в Instagram">' + icon('instagram') + '</a>' +
                             '<a href="https://t.me/Kali6789" target="_blank" rel="noopener" aria-label="T-MARKET в Telegram">' + icon('telegram') + '</a>' +

@@ -37,36 +37,29 @@
         $orderGroups = group_user_orders($ordersList);
         $recentOrders = array_slice($orderGroups, 0, 3);
         $ordersCount = count($orderGroups);
-        // TODO: временно отключено — область, район и стоимость доставки по городам не показываем.
-        // $deliveryFee = (float) ($user->prise_delivery ?? 0);
-        // $userRegionId = $user->regions_id ?? $user->region_id ?? '';
-        // $userDistrictId = $user->districts_id ?? $user->district_id ?? '';
-        $deliveryFee = 0.0;
-        $userRegionId = '';
-        $userDistrictId = '';
+        $userRegionId = $user->regions_id ?? $user->region_id ?? '';
+        $userDistrictId = $user->districts_id ?? $user->district_id ?? '';
         $shop = (!empty($user_shop) && is_object($user_shop)) ? $user_shop : null;
         $profileUnreadNotifications = function_exists('notifications_unread_count') ? notifications_unread_count() : 0;
 
-        $profileStatusMap = [
-            0 => ['class' => 'processing', 'label' => 'В обработке'],
-            1 => ['class' => 'transit', 'label' => 'В пути'],
-            2 => ['class' => 'done', 'label' => 'Доставлен'],
-            -1 => ['class' => 'cancelled', 'label' => 'Отменён'],
-        ];
+        $profileStatusMap = [];
+        foreach ([0, 1, 2, 3] as $statusValue) {
+            $profileStatusMap[$statusValue] = order_status_meta($statusValue);
+        }
     @endphp
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Личный кабинет']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261221a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261222a">
 
-    <div class="tm-redesign tm-page-profile">
+    <div class="tm-redesign tm-page-profile" data-profile-name="{{ $userDisplayName }}">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
 
         <div class="tm-wrap" id="tm-main-content">
             <header class="tm-page-head tm-reveal">
                 <div>
                     <h1 class="tm-display">Личный кабинет</h1>
-                    <p class="tm-lead">Заказы, доставка и контактные данные в одном месте. Здесь же можно быстро изменить адрес или номер телефона.</p>
+                    <p class="tm-lead">Заказы, статусы и настройки профиля в одном месте. Здесь можно изменить имя, телефон, область, район и адрес доставки.</p>
                 </div>
                 <div class="tm-page-head__actions">
                     <button type="button" class="tm-btn tm-btn--ghost" data-dialog-open="tmLogoutDialog">
@@ -85,7 +78,7 @@
                         <p class="tm-identity__meta">
                             <span>@include('Partials.icon', ['name' => 'user']) {{ $userDisplayName !== '' ? 'Покупатель T-MARKET' : 'Личный кабинет' }}</span>
                             <span>@include('Partials.icon', ['name' => 'truck']) Доставка по Кыргызстану</span>
-                            <span>@include('Partials.icon', ['name' => 'wallet']) Оплата при получении</span>
+                            <span>@include('Partials.icon', ['name' => 'wallet']) Оплата после обработки заказа</span>
                         </p>
                     </div>
                     <button type="button" class="tm-btn tm-btn--secondary tm-btn--sm" data-edit-field="phone">
@@ -154,7 +147,7 @@
                                                     </p>
                                                 </div>
                                                 <div class="tm-order-row__side">
-                                                    <span class="tm-status tm-status--{{ $orderStatusInfo['class'] }}">{{ $orderStatusInfo['label'] }}</span>
+                                                    @include('Partials.order_status', ['info' => $orderStatusInfo])
                                                     <span class="tm-order-row__total">{{ number_format($orderTotal, 0, ',', ' ') }} KGS</span>
                                                 </div>
                                             </a>
@@ -197,33 +190,57 @@
                     @endif
                 </div>
 
-                <aside class="tm-profile-side" aria-label="Данные доставки и действия">
+                <aside class="tm-profile-side" aria-label="Настройки профиля и действия">
                     <article class="tm-bezel tm-reveal">
                         <div class="tm-bezel__inner">
                             <div class="tm-panel-head">
                                 <div>
-                                    <h2>Доставка</h2>
-                                    <p>Куда привезти заказ</p>
+                                    <h2>Настройки профиля</h2>
+                                    <p>Личные данные и адрес доставки</p>
                                 </div>
                             </div>
 
                             <dl class="tm-info-list">
-                                {{-- TODO: временно отключено — область/район и стоимость доставки по городам не показываем.
                                 <div>
-                                    <dt>Область</dt>
-                                    <dd><span data-profile-value="region">{{ $user->regions_name ?? 'Не указана' }}</span></dd>
+                                    <dt>Имя</dt>
+                                    <dd>
+                                        <span data-profile-value="name">{{ $userDisplayName !== '' ? $userDisplayName : 'Не указано' }}</span>
+                                        <button type="button" class="tm-inline-action" data-edit-field="name">
+                                            @include('Partials.icon', ['name' => 'edit'])
+                                            Изменить
+                                        </button>
+                                    </dd>
                                 </div>
                                 <div>
-                                    <dt>Район</dt>
+                                    <dt>Телефон</dt>
                                     <dd>
-                                        <span data-profile-value="district">{{ $user->districts_name ?? 'Не указан' }}</span>
+                                        <span data-profile-value="phone">{{ $userPhoneFormatted }}</span>
+                                        <button type="button" class="tm-inline-action" data-edit-field="phone">
+                                            @include('Partials.icon', ['name' => 'edit'])
+                                            Изменить
+                                        </button>
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>Область</dt>
+                                    <dd>
+                                        <span data-profile-value="region">{{ $user->regions_name ?? 'Не указана' }}</span>
                                         <button type="button" class="tm-inline-action" data-edit-field="region">
                                             @include('Partials.icon', ['name' => 'edit'])
                                             Изменить
                                         </button>
                                     </dd>
                                 </div>
-                                --}}
+                                <div>
+                                    <dt>Район</dt>
+                                    <dd>
+                                        <span data-profile-value="district">{{ $user->districts_name ?? 'Не указан' }}</span>
+                                        <button type="button" class="tm-inline-action" data-edit-field="district">
+                                            @include('Partials.icon', ['name' => 'edit'])
+                                            Изменить
+                                        </button>
+                                    </dd>
+                                </div>
                                 <div>
                                     <dt>Адрес</dt>
                                     <dd>
@@ -234,12 +251,6 @@
                                         </button>
                                     </dd>
                                 </div>
-                                {{-- TODO: временно отключено — стоимость доставки по районам/городам скрыта.
-                                <div>
-                                    <dt>Стоимость</dt>
-                                    <dd><span class="tm-info-value--accent" data-profile-value="delivery_fee">{{ number_format($deliveryFee, 0, ',', ' ') }} KGS</span></dd>
-                                </div>
-                                --}}
                             </dl>
                         </div>
                     </article>
@@ -329,7 +340,6 @@
                         <p class="tm-field-hint" id="tmEditHint"></p>
                     </div>
 
-                    {{-- TODO: временно отключено — выбор области/района и расчёт доставки по городам.
                     <div class="tm-region-fields" id="tmEditRegion" hidden>
                         <div class="tm-field">
                             <label for="tmEditRegionSelect">Область</label>
@@ -352,9 +362,8 @@
                                 <option value="{{ $userDistrictId }}" selected>{{ $user->districts_name ?? 'Выберите район' }}</option>
                             </select>
                         </div>
-                        <p class="tm-field-hint">Район доставки помогает рассчитать сроки и стоимость доставки.</p>
+                        <p class="tm-field-hint">Область и район используются при оформлении доставки.</p>
                     </div>
-                    --}}
 
                     <p class="tm-field-error" id="tmEditError" role="alert" hidden></p>
                 </div>
@@ -389,5 +398,5 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261221b" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261222a" defer></script>
 @endsection

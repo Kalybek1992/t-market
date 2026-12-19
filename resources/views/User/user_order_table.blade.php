@@ -28,21 +28,16 @@
                 <td class="fw-bold fst-italic">{{date('m.d', (int) $order->order_date)}}</td>
                 <td class="fw-bold fst-italic">{{$order->quantity}}</td>
                 @php
-                    $order_status = [
-                        0 => 'Обработке',
-                        1 => 'В пути',
-                        2 => 'Доставлено',
-                        -1 => 'Отменено',
-                    ][$order->order_status];
+                    $statusInfo = order_status_meta((int) ($order->order_status ?? 0));
                     $order_status_color = [
-                        0 => 'warning',  // Желтый (ожидание обработки)
-                        1 => 'primary',  // Синий (в пути)
-                        2 => 'success',  // Зеленый (доставлено)
-                        -1 => 'danger',  // Красный (отменено)
-                    ][$order->order_status];
+                        'processed' => 'warning',
+                        'paid' => 'info',
+                        'transit' => 'primary',
+                        'pickup' => 'success',
+                    ][$statusInfo['class']] ?? 'secondary';
                 @endphp
                 <td>
-                    <span class="badge bg-{{ $order_status_color }} text-dark">{{ $order_status }}</span>
+                    <span class="badge bg-{{ $order_status_color }} text-dark">{{ $statusInfo['label'] }}</span>
                 </td>
                 <td class="fw-bold fst-italic">{{ $order->product_price }}</td>
             </tr>

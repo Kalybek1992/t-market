@@ -42,6 +42,9 @@
     @case('map-pin')
         <svg class="{{ $iconClass }}" width="{{ $iconSize }}" height="{{ $iconSize }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
         @break
+    @case('plane')
+        <svg class="{{ $iconClass }}" width="{{ $iconSize }}" height="{{ $iconSize }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.8 0 1.4.9 1.4 2v4.4l7.1 4.1v2.1l-7.1-2.1v4.1l2.2 1.6V20l-3.6-1-3.6 1v-1.8l2.2-1.6v-4.1L3.5 14.6v-2.1l7.1-4.1V4c0-1.1.6-2 1.4-2Z"/></svg>
+        @break
     @case('phone')
         <svg class="{{ $iconClass }}" width="{{ $iconSize }}" height="{{ $iconSize }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z"/></svg>
         @break

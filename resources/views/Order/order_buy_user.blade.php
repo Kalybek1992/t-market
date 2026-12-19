@@ -1,7 +1,7 @@
 @extends('main')
 
 @section('title', 'Оформление заказа — T-MARKET Кыргызстан')
-@section('meta_description', 'Оформление заказа в T-MARKET: проверьте состав, адрес доставки и подтвердите заказ. Оплата при получении, доставка по Кыргызстану.')
+@section('meta_description', 'Оформление заказа в T-MARKET: проверьте состав, адрес доставки и подтвердите заказ. Оплата после обработки заказа, доставка по Кыргызстану.')
 @section('canonical', url('/checkout/product'))
 @section('robots', 'noindex, nofollow')
 
@@ -89,7 +89,7 @@
         ],
     ])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261221a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261222a">
 
     <div class="tm-redesign tm-page-order">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -98,7 +98,7 @@
             <header class="tm-page-head tm-reveal">
                 <div>
                     <h1 class="tm-display">Оформление заказа</h1>
-                    <p class="tm-lead">Проверьте состав и адрес доставки. Заказ уйдёт менеджеру в Telegram — оплата при получении.</p>
+                    <p class="tm-lead">Проверьте состав и адрес доставки. Заказ уйдёт менеджеру в Telegram — оплата после обработки заказа.</p>
                 </div>
                 <div class="tm-page-head__actions">
                     <a href="{{ url('/cart') }}" class="tm-btn tm-btn--secondary">
@@ -190,7 +190,7 @@
                             <div class="tm-panel-head">
                                 <div>
                                     <h2>Оплата</h2>
-                                    <p>Без предоплаты</p>
+                                    <p>После обработки заказа</p>
                                 </div>
                             </div>
 
@@ -199,10 +199,10 @@
                                     @include('Partials.icon', ['name' => 'wallet', 'size' => 21])
                                 </span>
                                 <div class="tm-payment-card__body">
-                                    <span class="tm-payment-card__title">Оплата при получении</span>
-                                    <p class="tm-payment-card__text">Оплатите заказ наличными или картой курьеру после осмотра товара. Предоплата не требуется.</p>
+                                    <span class="tm-payment-card__title">Оплата после обработки заказа</span>
+                                    <p class="tm-payment-card__text">После обработки заказа мы свяжемся с вами для подтверждения деталей и оплаты.</p>
                                 </div>
-                                <span class="tm-tag">Без предоплаты</span>
+                                <span class="tm-tag">После обработки</span>
                             </div>
                         </div>
                     </article>
@@ -278,9 +278,9 @@
                     </button>
                 </div>
                 <div class="tm-dialog__body">
-                    <p class="tm-dialog__lead">Менеджер получил заказ и свяжется с вами в Telegram, чтобы подтвердить доставку. Оплата — при получении.</p>
+                    <p class="tm-dialog__lead">Менеджер получил заказ и свяжется с вами в Telegram, чтобы подтвердить детали. Оплата — после обработки заказа.</p>
                     <div class="tm-dialog__summary">
-                        <span>К оплате при получении</span>
+                        <span>К оплате после обработки заказа</span>
                         <strong data-success-total>{{ number_format($grandTotal, 0, ',', ' ') }} KGS</strong>
                     </div>
                     <p class="tm-dialog__lead">Состав: <span data-success-qty>{{ $quantity }} шт.</span>. Статус и детали появятся в разделе «Мои заказы».</p>
@@ -296,5 +296,5 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261221b" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261222a" defer></script>
 @endsection

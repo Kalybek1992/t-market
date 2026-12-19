@@ -1,7 +1,7 @@
 @extends('main')
 
 @section('title', ($collection['title'] ?? 'Подборка') . ' — купить в Кыргызстане | T-MARKET')
-@section('meta_description', ($collection['subtitle'] ?? 'Подборка товаров') . ' Доставка по всем регионам Кыргызстана, оплата при получении.')
+@section('meta_description', ($collection['subtitle'] ?? 'Подборка товаров') . ' Доставка по всем регионам Кыргызстана, оплата после обработки заказа.')
 @section('canonical', url('/collections/' . $slug))
 
 @section('content')
