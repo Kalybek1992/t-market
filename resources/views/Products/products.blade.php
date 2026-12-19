@@ -966,7 +966,12 @@
                 const units = getFeedUnits(row);
                 const isBannerUnit = unit => unit.length === 1 && unit[0].classList.contains('tm-inline-banner');
                 const bannerUnits = units.filter(isBannerUnit);
-                const targetBanners = Math.min(getInlineBannersPerPage(cols), bannerUnits.length);
+                // На телефоне (2 колонки) первая порция идёт без баннера: 5 товаров + заполнитель
+                // вместо 3 товаров + баннер + заполнитель. Баннеры начинаются со второй порции.
+                const showBannersInFirstPortion = !(cols <= 2 && row.dataset.showInlineBanners === '1');
+                const targetBanners = showBannersInFirstPortion
+                    ? Math.min(getInlineBannersPerPage(cols), bannerUnits.length)
+                    : 0;
                 const bannerSlots = bannerUnits
                     .slice(0, targetBanners)
                     .reduce((sum, unit) => sum + getInlineBannerSpan(unit[0], cols), 0);
