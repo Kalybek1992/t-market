@@ -53,21 +53,25 @@
         $productPrice = (float) ($product->price ?? 0);
         $quantity = max(1, (int) ($products_count ?? 1));
         $goodsTotal = $productPrice * $quantity;
-        $deliveryCost = (float) ($user->prise_delivery ?? 0);
+        // TODO: временно отключено — стоимость доставки по районам/городам (prise_delivery) не сохраняем.
+        // $deliveryCost = (float) ($user->prise_delivery ?? 0);
+        // $grandTotal = $goodsTotal + $deliveryCost;
+        $deliveryCost = 0.0;
         $grandTotal = $goodsTotal + $deliveryCost;
 
         $checkoutPhone = $formatCheckoutPhone($user->phone ?? '');
         $buildCheckoutAddress = static function ($user) {
-            $region = trim((string) ($user->regions_name ?? ''));
-            $district = trim((string) ($user->districts_name ?? ''));
+            // TODO: временно отключено — область/район в адресе не показываем, пока список городов и тарифы неактуальны.
+            // $region = trim((string) ($user->regions_name ?? ''));
+            // $district = trim((string) ($user->districts_name ?? ''));
             $address = trim((string) ($user->address ?? ''));
             $parts = [];
-            if ($region !== '' && ($address === '' || mb_stripos($address, $region) === false)) {
-                $parts[] = $region;
-            }
-            if ($district !== '' && ($address === '' || mb_stripos($address, $district) === false)) {
-                $parts[] = $district;
-            }
+            // if ($region !== '' && ($address === '' || mb_stripos($address, $region) === false)) {
+            //     $parts[] = $region;
+            // }
+            // if ($district !== '' && ($address === '' || mb_stripos($address, $district) === false)) {
+            //     $parts[] = $district;
+            // }
             if ($address !== '') {
                 $parts[] = $address;
             }
@@ -219,10 +223,12 @@
                                     <dt>Товары <span data-summary-qty>{{ $quantity }} шт.</span></dt>
                                     <dd data-summary-goods>{{ number_format($goodsTotal, 0, ',', ' ') }} KGS</dd>
                                 </div>
+                                {{-- TODO: временно отключено — строка стоимости доставки по районам/городам скрыта.
                                 <div>
                                     <dt>Доставка</dt>
                                     <dd>{{ number_format($deliveryCost, 0, ',', ' ') }} KGS</dd>
                                 </div>
+                                --}}
                                 <div class="tm-summary-total">
                                     <dt>Итого</dt>
                                     <dd data-summary-total aria-live="polite">{{ number_format($grandTotal, 0, ',', ' ') }} KGS</dd>
@@ -290,5 +296,5 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261220a" defer></script>
 @endsection

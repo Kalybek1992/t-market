@@ -57,16 +57,17 @@
 
         $recipientPhone = $formatOrderPhone($user->phone ?? '');
         $buildOrderAddress = static function ($user) {
-            $region = trim((string) ($user->regions_name ?? ''));
-            $district = trim((string) ($user->districts_name ?? ''));
+            // TODO: временно отключено — область/район в адресе не показываем, пока список городов и тарифы неактуальны.
+            // $region = trim((string) ($user->regions_name ?? ''));
+            // $district = trim((string) ($user->districts_name ?? ''));
             $address = trim((string) ($user->address ?? ''));
             $parts = [];
-            if ($region !== '' && ($address === '' || mb_stripos($address, $region) === false)) {
-                $parts[] = $region;
-            }
-            if ($district !== '' && ($address === '' || mb_stripos($address, $district) === false)) {
-                $parts[] = $district;
-            }
+            // if ($region !== '' && ($address === '' || mb_stripos($address, $region) === false)) {
+            //     $parts[] = $region;
+            // }
+            // if ($district !== '' && ($address === '' || mb_stripos($address, $district) === false)) {
+            //     $parts[] = $district;
+            // }
             if ($address !== '') {
                 $parts[] = $address;
             }
@@ -125,7 +126,9 @@
                                     $orderDateTs = (int) ($order->order_date ?? 0);
                                     $orderDate = $orderDateTs ? date('d.m.Y', $orderDateTs) : '—';
                                     $orderTotal = $order->total_amount ?? (($order->product_price ?? 0) * ($order->quantity ?? 1));
-                                    $orderDelivery = (float) ($order->delivery_fee ?? 0);
+                                    // TODO: временно отключено — стоимость доставки по районам/городам (delivery_fee) не показываем.
+                                    // $orderDelivery = (float) ($order->delivery_fee ?? 0);
+                                    $orderDelivery = 0.0;
                                     $orderImage = $decodeOrderImage($order->product_image ?? null);
                                     $productUrl = url(product_path(['id' => $order->product_id ?? 0, 'slug' => $order->product_slug ?? '']));
                                     $rawAttributes = $order->product_attributes ?? null;
@@ -159,10 +162,12 @@
                                                     @include('Partials.icon', ['name' => 'package'])
                                                     {{ $order->quantity ?? 1 }} шт.
                                                 </span>
+                                                {{-- TODO: временно отключено — строка «Доставка ... сом» по районам/городам скрыта.
                                                 <span class="tm-order-detail__delivery">
                                                     @include('Partials.icon', ['name' => 'truck'])
                                                     Доставка {{ number_format($orderDelivery, 0, ',', ' ') }} сом
                                                 </span>
+                                                --}}
                                             </p>
                                         </div>
                                         <div class="tm-order-detail__sum">
@@ -189,7 +194,7 @@
                                             </div>
                                             <div>
                                                 <span class="tm-order-detail__label">К оплате при получении</span>
-                                                <span class="tm-order-detail__value">{{ number_format((float) $orderTotal + $orderDelivery, 0, ',', ' ') }} KGS</span>
+                                                <span class="tm-order-detail__value">{{-- TODO: временно без доставки по районам/городам — только сумма товаров --}}{{ number_format((float) $orderTotal, 0, ',', ' ') }} KGS</span>
                                             </div>
                                             @if($orderAttributes)
                                                 <div>
@@ -244,5 +249,5 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261220a" defer></script>
 @endsection

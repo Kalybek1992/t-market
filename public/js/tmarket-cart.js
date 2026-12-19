@@ -6,7 +6,9 @@
 
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     const isAuthenticated = root.dataset.authenticated === '1';
-    const deliveryCost = parseFloat(root.dataset.deliveryCost || '0') || 0;
+    // TODO: временно отключено — стоимость доставки по районам/городам (prise_delivery) не используем.
+    // const deliveryCost = parseFloat(root.dataset.deliveryCost || '0') || 0;
+    const deliveryCost = 0;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const orderButton = root.querySelector('#orderButton');

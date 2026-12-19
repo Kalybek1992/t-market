@@ -64,7 +64,9 @@ class ProductsOrderController extends Controller
             'product_id' => $product->id,
             'quantity' => $quantity,
             'status' => 0,
-            'delivery_fee' => $check_user->prise_delivery,
+            // TODO: временно отключено — стоимость доставки по районам/городам (prise_delivery) не сохраняем.
+            // 'delivery_fee' => $check_user->prise_delivery,
+            'delivery_fee' => 0,
             'total_amount' => $product->price * $quantity,
             'product_attributes' => json_encode($attributes, JSON_UNESCAPED_UNICODE),
             'created_at' => time()
@@ -114,7 +116,9 @@ class ProductsOrderController extends Controller
                 'product_id' => $order->product_id,
                 'quantity' => $order->quantity,
                 'status'  => 0,
-                'delivery_fee' => $check_user->prise_delivery,
+                // TODO: временно отключено — стоимость доставки по районам/городам (prise_delivery) не сохраняем.
+                // 'delivery_fee' => $check_user->prise_delivery,
+                'delivery_fee' => 0,
                 'product_attributes' => $order->product_attributes,
                 'total_amount' => $order->quantity * $order->price,
                 'created_at' => time(),

@@ -8,8 +8,11 @@
 @section('content')
     @php
         $isAuthed = !empty($user);
-        $deliveryCost = $isAuthed ? (int) ($user->prise_delivery ?? 0) : 0;
-        $deliveryDistrict = $isAuthed ? trim((string) ($user->districts_name ?? '')) : '';
+        // TODO: временно отключено — стоимость и район доставки по списку городов (prise_delivery) не используем.
+        // $deliveryCost = $isAuthed ? (int) ($user->prise_delivery ?? 0) : 0;
+        // $deliveryDistrict = $isAuthed ? trim((string) ($user->districts_name ?? '')) : '';
+        $deliveryCost = 0;
+        $deliveryDistrict = '';
     @endphp
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Корзина']]])
@@ -173,6 +176,7 @@
                                         <dt>Товары <span data-cart-count-label>{{ $products_count }} шт.</span></dt>
                                         <dd id="cart-subtotal">{{ number_format($total_amount, 0, ',', ' ') }} KGS</dd>
                                     </div>
+                                    {{-- TODO: временно отключено — строка доставки с районом и ценой по городу скрыта.
                                     <div>
                                         <dt>
                                             Доставка
@@ -188,6 +192,7 @@
                                             @endif
                                         </dd>
                                     </div>
+                                    --}}
                                     <div class="tm-summary-total">
                                         <dt>{{ $isAuthed ? 'К оплате' : 'Итого' }}</dt>
                                         <dd id="cart-total">{{ number_format($total_amount + $deliveryCost, 0, ',', ' ') }} KGS</dd>
@@ -230,7 +235,7 @@
                                     </li>
                                     <li>
                                         <span class="tm-cart-perks__icon">@include('Partials.icon', ['name' => 'truck', 'size' => 16])</span>
-                                        <span><b>Доставка по Кыргызстану</b><small>Тариф по вашему району</small></span>
+                                        <span><b>Доставка по Кыргызстану</b><small>{{-- TODO: временно скрыто «Тариф по вашему району» — тарифы по городам отключены --}}Условия уточнит менеджер</small></span>
                                     </li>
                                     <li>
                                         <span class="tm-cart-perks__icon">@include('Partials.icon', ['name' => 'support', 'size' => 16])</span>
@@ -315,6 +320,6 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}" defer></script>
-    <script src="{{ asset('js/tmarket-cart.js') }}" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261220a" defer></script>
+    <script src="{{ asset('js/tmarket-cart.js') }}?v=20261220a" defer></script>
 @endsection

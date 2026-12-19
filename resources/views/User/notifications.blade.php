@@ -200,6 +200,6 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261220a" defer></script>
     <script src="{{ asset('js/tmarket-notifications.js') }}" defer></script>
 @endsection

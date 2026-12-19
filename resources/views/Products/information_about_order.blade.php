@@ -29,9 +29,11 @@
             <!-- Адрес доставки -->
             <div class="d-flex justify-content-between mt-2 mb-2">
                 <div class="property-name">Адрес доставки:</div>
-                <div class="property-value">{{"рн/сл: $user->districts_name ул: $user->address"}}</div>
+                {{-- TODO: временно отключено — район/область в адресе не показываем, пока список городов и тарифы неактуальны. --}}
+                <div class="property-value">{{ $user->address ?? '' }}</div>
             </div>
             <hr class="divider">
+            {{-- TODO: временно отключено — сумма доставки по районам/городам (prise_delivery) скрыта.
             <!-- Сумма доставки -->
             <div class="d-flex justify-content-between mt-2 mb-2">
                 <div class="property-name">Сумма доставки:</div>
@@ -42,13 +44,14 @@
                 </div>
             </div>
             <hr class="divider">
+            --}}
             <!-- Общая сумма  -->
             <div class="d-flex justify-content-between mt-2 mb-2">
                 <div class="property-name">К оплате:</div>
                 <div class="property-value"
                      id="ToPay"
                      data-ToPay="{{$user->prise_delivery}}">
-                    {{number_format($total_amount + $user->prise_delivery, 0, ',', ' ')}} сом
+                    {{-- TODO: временно без стоимости доставки по городам --}}{{ number_format($total_amount, 0, ',', ' ') }} сом
                 </div>
             </div>
         </div>

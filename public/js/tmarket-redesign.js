@@ -307,10 +307,11 @@
             resetEditDialog();
             activeEditField = field;
 
+            // TODO: временно отключено — выбор области/района скрыт, поля #tmEditRegion может не быть в DOM.
             if (field === 'region' || field === 'district') {
                 editTitle.textContent = 'Область и район доставки';
                 editStandard.hidden = true;
-                editRegionWrap.hidden = false;
+                if (editRegionWrap) editRegionWrap.hidden = false;
 
                 const currentRegion = regionSelect?.dataset.currentRegion || '';
                 if (regionSelect) {
@@ -329,7 +330,7 @@
                 editInput.placeholder = '+996 (777) 12-34-56';
                 editInput.value = profileData.phone;
                 editStandard.hidden = false;
-                editRegionWrap.hidden = true;
+                if (editRegionWrap) editRegionWrap.hidden = true;
             } else {
                 editTitle.textContent = 'Адрес доставки';
                 editLabel.textContent = 'Улица, дом, квартира';
@@ -339,7 +340,7 @@
                 editInput.placeholder = 'ул. Чуй 100, кв. 12';
                 editInput.value = profileData.address;
                 editStandard.hidden = false;
-                editRegionWrap.hidden = true;
+                if (editRegionWrap) editRegionWrap.hidden = true;
             }
 
             editDialog.showModal();

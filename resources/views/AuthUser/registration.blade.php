@@ -42,7 +42,7 @@
                     <div class="tm-bezel__inner">
                         <div class="tm-auth-card__head">
                             <h2>Регистрация</h2>
-                            <p>Заполните данные покупателя. Область и район нужны для расчёта доставки.</p>
+                            <p>Заполните данные покупателя, чтобы создать аккаунт T-MARKET.</p>
                         </div>
 
                         <form id="registrationForm" class="tm-auth-form" data-register-form novalidate>
@@ -80,6 +80,7 @@
                                     <p class="tm-field-error" id="phoneError" role="alert" hidden></p>
                                 </div>
 
+                                {{-- TODO: временно отключено — список областей/районов и расчёт доставки по городам. Вернуть, когда тарифы снова будут актуальны.
                                 <div class="tm-field" data-field="region">
                                     <label for="region">Область</label>
                                     <div class="tm-input-wrap">
@@ -105,6 +106,7 @@
                                     <p class="tm-field-hint tm-auth-delivery-hint" data-delivery-hint hidden></p>
                                     <p class="tm-field-error" id="districtError" role="alert" hidden></p>
                                 </div>
+                                --}}
 
                                 <div class="tm-field tm-field--full" data-field="address">
                                     <label for="address">Адрес доставки</label>
@@ -203,6 +205,6 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}" defer></script>
-    <script src="{{ asset('js/tmarket-auth.js') }}" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261220a" defer></script>
+    <script src="{{ asset('js/tmarket-auth.js') }}?v=20261220a" defer></script>
 @endsection

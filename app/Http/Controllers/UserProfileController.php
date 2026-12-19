@@ -16,20 +16,19 @@ class UserProfileController extends Controller
 {
     public function userProfile(Request $request)
     {
-        $build = Regions::newQueryBuilder()
-            ->select()
-            ->where([
-                'status =' . 1,
-            ]);
-
-        $regions = PdoConnector::execute($build);
-
-
+        // TODO: временно отключено — список областей/районов и расчёт доставки по городам.
+        // $build = Regions::newQueryBuilder()
+        //     ->select()
+        //     ->where([
+        //         'status =' . 1,
+        //     ]);
+        //
+        // $regions = PdoConnector::execute($build);
+        $regions = [];
 
         $user_orders = OrdersLM::getProductsOrder(BuyerUsers::$user->id);
 
         //dd($user_orders);
-
 
         return view('User.user_profile', [
             'regions' => $regions,
@@ -82,6 +81,10 @@ class UserProfileController extends Controller
 
     public function updateUserRegions(Request $request)
     {
+        // TODO: временно отключено — смена области/района и расчёт доставки по городам.
+        return response()->json(['error' => 'regions_temporarily_disabled'], 403);
+
+        /*
         $request->validate([
             'region_id' => 'required|integer|min:1',
             'district_id' => 'required|integer|min:1',
@@ -99,6 +102,7 @@ class UserProfileController extends Controller
         ]);
 
         return response()->json(['success' => 'ок']);
+        */
     }
 
 }

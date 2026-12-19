@@ -36,9 +36,13 @@
         $ordersList = is_array($orders ?? null) ? $orders : (array) ($orders ?? []);
         $recentOrders = array_slice($ordersList, 0, 3);
         $ordersCount = count($ordersList);
-        $deliveryFee = (float) ($user->prise_delivery ?? 0);
-        $userRegionId = $user->regions_id ?? $user->region_id ?? '';
-        $userDistrictId = $user->districts_id ?? $user->district_id ?? '';
+        // TODO: временно отключено — область, район и стоимость доставки по городам не показываем.
+        // $deliveryFee = (float) ($user->prise_delivery ?? 0);
+        // $userRegionId = $user->regions_id ?? $user->region_id ?? '';
+        // $userDistrictId = $user->districts_id ?? $user->district_id ?? '';
+        $deliveryFee = 0.0;
+        $userRegionId = '';
+        $userDistrictId = '';
         $shop = (!empty($user_shop) && is_object($user_shop)) ? $user_shop : null;
         $profileUnreadNotifications = function_exists('notifications_unread_count') ? notifications_unread_count() : 0;
 
@@ -181,6 +185,7 @@
                             </div>
 
                             <dl class="tm-info-list">
+                                {{-- TODO: временно отключено — область/район и стоимость доставки по городам не показываем.
                                 <div>
                                     <dt>Область</dt>
                                     <dd><span data-profile-value="region">{{ $user->regions_name ?? 'Не указана' }}</span></dd>
@@ -195,6 +200,7 @@
                                         </button>
                                     </dd>
                                 </div>
+                                --}}
                                 <div>
                                     <dt>Адрес</dt>
                                     <dd>
@@ -205,10 +211,12 @@
                                         </button>
                                     </dd>
                                 </div>
+                                {{-- TODO: временно отключено — стоимость доставки по районам/городам скрыта.
                                 <div>
                                     <dt>Стоимость</dt>
                                     <dd><span class="tm-info-value--accent" data-profile-value="delivery_fee">{{ number_format($deliveryFee, 0, ',', ' ') }} KGS</span></dd>
                                 </div>
+                                --}}
                             </dl>
                         </div>
                     </article>
@@ -298,6 +306,7 @@
                         <p class="tm-field-hint" id="tmEditHint"></p>
                     </div>
 
+                    {{-- TODO: временно отключено — выбор области/района и расчёт доставки по городам.
                     <div class="tm-region-fields" id="tmEditRegion" hidden>
                         <div class="tm-field">
                             <label for="tmEditRegionSelect">Область</label>
@@ -322,6 +331,7 @@
                         </div>
                         <p class="tm-field-hint">Район доставки помогает рассчитать сроки и стоимость доставки.</p>
                     </div>
+                    --}}
 
                     <p class="tm-field-error" id="tmEditError" role="alert" hidden></p>
                 </div>
@@ -356,5 +366,5 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261220a" defer></script>
 @endsection
