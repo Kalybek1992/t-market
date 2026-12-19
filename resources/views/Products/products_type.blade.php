@@ -1,5 +1,5 @@
 <div class="container py-3">
-    @include('Products.products', ['products' => $products, 'productsTitle' => 'Похожие товары'])
+    @include('Products.products', ['products' => $products, 'productsTitle' => 'Похожие товары', 'showCatalogFiller' => true])
 
     <div class="catalog-load-more-wrap" data-similar-more-wrap @if(empty($hasMore)) hidden @endif>
         <button type="button" class="catalog-load-more-btn" data-similar-more>

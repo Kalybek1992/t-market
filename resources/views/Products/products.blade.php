@@ -2,11 +2,15 @@
     <h2 class="similar-products-title">{{ $productsTitle ?? 'Наши товары' }}</h2>
 @endif
 
+@php
+    $showCatalogFiller = !empty($showCatalogFiller);
+@endphp
+
 @once
     <link rel="stylesheet" href="{{ asset('css/tmarket-inline-banners.css') }}?v=1">
 @endonce
 
-<div class="products-row" data-initial-has-more="{{ !empty($hasMore) ? '1' : '0' }}" data-inline-banner-pool="{{ count((array) config('inline_banners', [])) }}">
+<div class="products-row" data-initial-has-more="{{ !empty($hasMore) ? '1' : '0' }}" data-inline-banner-pool="{{ count((array) config('inline_banners', [])) }}" data-show-catalog-filler="{{ $showCatalogFiller ? '1' : '0' }}">
     @include('Products._grid_items', ['products' => $products, 'offset' => $offset ?? 0])
 </div>
 <style>
@@ -779,6 +783,7 @@
 
                 const cards = getVisibleProductCards(row);
                 if (!cards.length) return;
+                if (row.dataset.showCatalogFiller !== '1') return;
 
                 const hasMore = row.dataset.hasMore === '1';
                 const { cols, slots } = getGridOccupiedSlots(row);
@@ -942,6 +947,8 @@
         }
 
         function prepareProductGridRows() {
+            const hasPager = !!document.querySelector('[data-home-more], [data-catalog-more], [data-catalog-index-more], [data-search-more], [data-similar-more]');
+
             document.querySelectorAll('.products-row').forEach(row => {
                 const cols = getProductGridColumns(row);
                 const units = getFeedUnits(row);
@@ -951,7 +958,8 @@
                 const bannerSlots = bannerUnits
                     .slice(0, targetBanners)
                     .reduce((sum, unit) => sum + getInlineBannerSpan(unit[0], cols), 0);
-                const targetProducts = Math.max(1, cols * GRID_ROWS_PER_PAGE - bannerSlots - 1);
+                const reserveFiller = row.dataset.showCatalogFiller === '1' ? 1 : 0;
+                const targetProducts = Math.max(1, cols * GRID_ROWS_PER_PAGE - bannerSlots - reserveFiller);
                 let keptProducts = 0;
                 let keptBanners = 0;
                 let removedSomething = false;
@@ -968,7 +976,7 @@
                         return;
                     }
 
-                    if (keptProducts < targetProducts) {
+                    if (!hasPager || keptProducts < targetProducts) {
                         keptProducts += 1;
                     } else {
                         unit.forEach(el => el.remove());
@@ -976,7 +984,7 @@
                     }
                 });
 
-                if (removedSomething) hasMore = true;
+                if (removedSomething && hasPager) hasMore = true;
                 row.dataset.hasMore = hasMore ? '1' : '0';
             });
         }
