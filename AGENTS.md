@@ -18,3 +18,4 @@
 
 - Проверять реальный рендер в браузере на нескольких ширинах (например, 1920, 1440, 1200, 1024, 768, 390), а не только код.
 - После правок шаблонов копировать изменённые файлы в контейнер `app` и очищать view cache, при необходимости пересобирать контейнер.
+- Artisan-команды, пишущие кэш (`view:clear`, `view:cache`, `config:cache`), запускать от `www-data`: `docker compose exec -T -u www-data app php artisan view:cache`. Если файлы уже созданы от root — выполнить `docker compose exec -T app chown -R www-data:www-data storage bootstrap/cache`. Иначе скомпилированные Blade-шаблоны принадлежат root, и страницы падают с `file_put_contents(...storage/framework/views/...): Failed to open stream: Permission denied`.
