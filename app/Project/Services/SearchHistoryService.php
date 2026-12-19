@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Redis;
  */
 class SearchHistoryService
 {
-    public const MAX_ITEMS = 8;
+    public const MAX_ITEMS = 12;
     private const TTL_SECONDS = 2592000; // 30 дней
     private const KEY_PREFIX = 'tm:search:recent:';
 
