@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Base\Core\Logger;
 use App\Project\LogicPdoModel\ProductCategoriesLM;
 use App\Project\LogicPdoModel\ProductsLM;
+use App\Project\Services\SearchHistoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -222,6 +223,10 @@ class ProductsController extends Controller
     public function searchResult(Request $request)
     {
         $query = trim((string) $request->input('query', ''));
+        $query = SearchHistoryService::normalizeQuery($query);
+        if ($query !== '') {
+            SearchHistoryService::remember($request, $query);
+        }
         $category = 'all';
         $products = $query !== '' ? ProductsLM::getSearchProductsOffset($query, 0, 24) : [];
         $hasMore = count($products) > 23;
@@ -236,6 +241,86 @@ class ProductsController extends Controller
             'hasMore' => $hasMore,
             'product_categories' => ProductCategoriesLM::getAllCategories(),
         ]);
+    }
+
+    /**
+     * Подсказки для поиска в шапке.
+     *
+     * Пустой query: недавние запросы пользователя + популярные товары.
+     * Непустой query: совпадающие недавние запросы + найденные товары.
+     */
+    public function searchSuggestions(Request $request)
+    {
+        $query = SearchHistoryService::normalizeQuery((string) $request->input('query', ''));
+        $recent = SearchHistoryService::recent($request);
+        $popular = [];
+        $products = [];
+
+        if ($query === '') {
+            $popular = $this->mapSuggestionsProducts(ProductsLM::getPopularProducts(6));
+        } else {
+            $lower = mb_strtolower($query);
+            $recent = array_values(array_filter($recent, static function ($item) use ($lower) {
+                return mb_stripos((string) $item, $lower) !== false;
+            }));
+            $recent = array_slice($recent, 0, 3);
+
+            $found = ProductsLM::getSearchProducts($query, 0, 6);
+            $products = $this->mapSuggestionsProducts($found);
+        }
+
+        return response()->json([
+            'query' => $query,
+            'recent' => array_values($recent),
+            'popular' => $popular,
+            'products' => $products,
+        ]);
+    }
+
+    /**
+     * Удаление запроса или всей истории недавних поисков пользователя.
+     */
+    public function forgetSearchHistory(Request $request)
+    {
+        $request->validate([
+            'query' => 'nullable|string|max:120',
+            'all' => 'nullable|boolean',
+        ]);
+
+        if ($request->boolean('all')) {
+            SearchHistoryService::forget($request, null);
+        } else {
+            $query = SearchHistoryService::normalizeQuery((string) $request->input('query', ''));
+            if ($query !== '') {
+                SearchHistoryService::forget($request, $query);
+            }
+        }
+
+        return response()->json([
+            'ok' => true,
+            'recent' => SearchHistoryService::recent($request),
+        ]);
+    }
+
+    /**
+     * @param iterable<int, mixed> $products
+     * @return array<int, array{name: string, url: string, image_url: string}>
+     */
+    private function mapSuggestionsProducts(iterable $products): array
+    {
+        $result = [];
+        foreach ($products as $product) {
+            $images = json_decode($product->image_urls ?? '[]', true);
+            $result[] = [
+                'name' => (string) ($product->name ?? ''),
+                'url' => product_path($product),
+                'image_url' => (is_array($images) && count($images) > 0)
+                    ? (string) $images[0]
+                    : '/image/TestProductImg/product-test.png',
+            ];
+        }
+
+        return $result;
     }
 
     public function scrollSearch(Request $request)

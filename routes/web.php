@@ -25,6 +25,8 @@ Route::get('/collections/{slug}', [ProductsController::class, 'showCollection'])
 Route::get('/shops/{id}', [ProductsController::class, 'shopShow'])->whereNumber('id')->name('shop.show');
 Route::get('/products/catalog', [ProductsController::class, 'catalog'])->name('products.catalog.legacy');
 
+Route::get('/products/searchSuggestions', [ProductsController::class, 'searchSuggestions']);
+Route::post('/products/searchHistory/forget', [ProductsController::class, 'forgetSearchHistory']);
 Route::get('/search', [ProductsController::class, 'searchResult'])->name('search');
 Route::post('/products/productsSearch', [ProductsController::class, 'productsSearch']);
 Route::post('/products/productsSearchScroll', [ProductsController::class, 'productsSearchScroll']);

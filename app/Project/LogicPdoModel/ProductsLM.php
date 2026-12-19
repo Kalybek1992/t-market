@@ -31,6 +31,19 @@ class ProductsLM
         return PdoConnector::execute($build);
     }
 
+    public static function getPopularProducts(int $limit = 6): array
+    {
+        return DB::table('products')
+            ->leftJoin('product_images as pi', 'pi.product_id', '=', 'products.id')
+            ->leftJoin('product_ratings as pr', 'pr.product_id', '=', 'products.id')
+            ->select(['products.*', 'pi.image_urls as image_urls', 'pr.rating as rating'])
+            ->orderByDesc('pr.rating')
+            ->orderBy('products.sort_order')
+            ->limit($limit)
+            ->get()
+            ->all();
+    }
+
     public static function getOffsetProducts($offset = 0, $limit = 30)
     {
         $build = Products::newQueryBuilder()

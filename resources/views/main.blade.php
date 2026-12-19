@@ -1188,11 +1188,91 @@
 
     .search-item__text {
         min-width: 0;
+        flex: 1;
     }
 
     .search-item__match {
         font-weight: 700;
         color: rgba(0, 129, 72, 1);
+    }
+
+    .search-item .search-item__icon--thumb {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: rgba(245, 247, 248, 1);
+    }
+
+    .search-section + .search-section {
+        margin-top: 4px;
+        padding-top: 4px;
+        border-top: 1px solid #eef1f2;
+    }
+
+    .search-section__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 12px 4px;
+    }
+
+    .search-section__title {
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 600;
+        color: rgba(104, 104, 107, 1);
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+    }
+
+    .search-section__clear {
+        border: none;
+        background: transparent;
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 12px;
+        line-height: 16px;
+        color: rgba(0, 129, 72, 1);
+        cursor: pointer;
+    }
+
+    .search-section__clear:hover {
+        background: rgba(0, 129, 72, 0.08);
+    }
+
+    .search-recent-remove {
+        flex-shrink: 0;
+        width: 26px;
+        height: 26px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background: transparent;
+        color: #9aa0a6;
+        cursor: pointer;
+    }
+
+    .search-recent-remove:hover {
+        background: rgba(0, 0, 0, 0.06);
+        color: #333334;
+    }
+
+    .search-recent-remove svg {
+        width: 14px;
+        height: 14px;
+        display: block;
+    }
+
+    .search-empty-hint {
+        padding: 10px 12px;
+        font-size: 14px;
+        line-height: 20px;
+        color: rgba(104, 104, 107, 1);
     }
 
     .user__icon-img {
@@ -1920,6 +2000,21 @@
         .search-window-mob .search-item__icon {
             width: 18px;
             height: 18px;
+        }
+
+        .search-window-mob .search-item__icon--thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+        }
+
+        .search-window-mob .search-section__head {
+            padding: 8px 4px 4px;
+        }
+
+        .search-window-mob .search-section + .search-section {
+            margin-top: 6px;
+            padding-top: 6px;
         }
 
         .mobile-search-open .navbar.mob,
@@ -2983,38 +3078,111 @@
             window.location.href = '/search?query=' + encodeURIComponent(query);
         }
 
-        function createSearchItem(item, search) {
+        function appendSearchHighlight(container, value, search) {
+            const name = String(value || '');
+            const searchLower = (search || '').toLowerCase();
+            const nameLower = name.toLowerCase();
+            const index = searchLower ? nameLower.indexOf(searchLower) : -1;
+
+            if (index === -1) {
+                container.textContent = name;
+                return;
+            }
+
+            container.appendChild(document.createTextNode(name.slice(0, index)));
+            const match = document.createElement('span');
+            match.className = 'search-item__match';
+            match.textContent = name.slice(index, index + search.length);
+            container.appendChild(match);
+            container.appendChild(document.createTextNode(name.slice(index + search.length)));
+        }
+
+        function createSearchItem(item, search, options = {}) {
             const div = document.createElement('div');
             div.className = 'search-item';
-            div.dataset.url = item.url;
+            div.dataset.url = item.url || '';
 
             const icon = document.createElement('img');
-            icon.src = '/icon/header-search-res.svg';
+            icon.alt = '';
+            icon.className = 'search-item__icon';
+            const thumbnail = options.thumbnail && item.image_url ? String(item.image_url) : '';
+            if (thumbnail) {
+                icon.classList.add('search-item__icon--thumb');
+                icon.loading = 'lazy';
+                icon.src = thumbnail;
+                icon.addEventListener('error', () => {
+                    icon.classList.remove('search-item__icon--thumb');
+                    icon.src = '/icon/header-search-res.svg';
+                }, { once: true });
+            } else {
+                icon.src = '/icon/header-search-res.svg';
+            }
+
+            const text = document.createElement('span');
+            text.className = 'search-item__text';
+            appendSearchHighlight(text, item.name || '', search);
+
+            div.appendChild(icon);
+            div.appendChild(text);
+            return div;
+        }
+
+        function createRecentSearchItem(query, search) {
+            const div = document.createElement('div');
+            div.className = 'search-item search-item--recent';
+            div.dataset.query = query;
+
+            const icon = document.createElement('img');
+            icon.src = '/icon/header-search-history.svg';
             icon.alt = '';
             icon.className = 'search-item__icon';
 
             const text = document.createElement('span');
             text.className = 'search-item__text';
+            appendSearchHighlight(text, query, search);
 
-            const name = String(item.name || '');
-            const searchLower = (search || '').toLowerCase();
-            const nameLower = name.toLowerCase();
-            const index = searchLower ? nameLower.indexOf(searchLower) : -1;
-
-            if (index !== -1) {
-                text.appendChild(document.createTextNode(name.slice(0, index)));
-                const match = document.createElement('span');
-                match.className = 'search-item__match';
-                match.textContent = name.slice(index, index + search.length);
-                text.appendChild(match);
-                text.appendChild(document.createTextNode(name.slice(index + search.length)));
-            } else {
-                text.textContent = name;
-            }
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'search-recent-remove';
+            remove.setAttribute('aria-label', 'Удалить запрос «' + query + '»');
+            remove.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
             div.appendChild(icon);
             div.appendChild(text);
+            div.appendChild(remove);
             return div;
+        }
+
+        function createSearchSection(title, options = {}) {
+            const section = document.createElement('div');
+            section.className = 'search-section';
+
+            const head = document.createElement('div');
+            head.className = 'search-section__head';
+
+            const titleEl = document.createElement('span');
+            titleEl.className = 'search-section__title';
+            titleEl.textContent = title;
+            head.appendChild(titleEl);
+
+            if (options.clearButton) {
+                const clearBtn = document.createElement('button');
+                clearBtn.type = 'button';
+                clearBtn.className = 'search-section__clear';
+                clearBtn.dataset.action = 'clear-search-history';
+                clearBtn.textContent = 'Очистить';
+                head.appendChild(clearBtn);
+            }
+
+            const list = document.createElement('div');
+            list.className = 'search-section__items';
+            if (options.productsList) {
+                list.dataset.searchProducts = '1';
+            }
+
+            section.appendChild(head);
+            section.appendChild(list);
+            return { section, list };
         }
 
         searchInputs.forEach(input => {
@@ -3026,6 +3194,9 @@
             const clearIcon = headerSearch.querySelector('.icon-x');
             const isMobileOverlay = !!headerSearch.closest('.search-window-mob');
             let requestSeq = 0;
+            let zeroStateLoading = false;
+            let currentMode = '';
+            let currentData = { query: '', recent: [], popular: [], products: [] };
 
             const closeDropdown = () => {
                 dropdown.style.display = 'none';
@@ -3037,30 +3208,148 @@
                 headerSearch.classList.add('dropdown-open');
             };
 
-            const doSearch = (rawSearch) => {
-                const search = (rawSearch || '').trim();
-                const seq = ++requestSeq;
-                setSearchClearVisible(headerSearch, search.length > 0);
-                dropdown.dispatchEvent(new Event('reset-search'));
-
-                if (!search) {
-                    dropdown.innerHTML = '';
-                    closeDropdown();
-                    if (!isMobileOverlay) {
-                        closeOverlay();
-                    }
-                    return;
-                }
-
+            const openOverlayForSearch = () => {
                 if (!isMobileOverlay) {
                     openOverlay();
                     viewCatalog(false);
                 }
+            };
 
+            const renderSuggestions = (data, mode) => {
+                const source = data || {};
+                const query = mode === 'query' ? String(source.query || input.value.trim()) : '';
+                currentMode = mode;
+                currentData = {
+                    query: query,
+                    recent: Array.isArray(source.recent) ? source.recent.filter(Boolean) : [],
+                    popular: Array.isArray(source.popular) ? source.popular : [],
+                    products: Array.isArray(source.products) ? source.products : []
+                };
+
+                dropdown.innerHTML = '';
+                let hasContent = false;
+
+                if (currentData.recent.length > 0) {
+                    const recentSection = createSearchSection('Недавние запросы', { clearButton: true });
+                    currentData.recent.forEach(value => {
+                        recentSection.list.appendChild(createRecentSearchItem(String(value), query));
+                    });
+                    dropdown.appendChild(recentSection.section);
+                    hasContent = true;
+                }
+
+                const productItems = mode === 'zero' ? currentData.popular : currentData.products;
+                if (productItems.length > 0) {
+                    const productsSection = createSearchSection(
+                        mode === 'zero' ? 'Популярные товары' : 'Товары',
+                        { productsList: true }
+                    );
+                    productItems.forEach(item => {
+                        if (!item || !item.name || !item.url) return;
+                        productsSection.list.appendChild(createSearchItem(item, query, { thumbnail: true }));
+                    });
+                    if (productsSection.list.children.length > 0) {
+                        dropdown.appendChild(productsSection.section);
+                        hasContent = true;
+                    }
+                }
+
+                if (!hasContent) {
+                    closeDropdown();
+                    return;
+                }
+
+                showDropdown();
+            };
+
+            const openZeroState = () => {
+                if (input.value.trim() !== '') return;
+                if (zeroStateLoading) {
+                    openOverlayForSearch();
+                    return;
+                }
+
+                zeroStateLoading = true;
+                openOverlayForSearch();
+                setSearchClearVisible(headerSearch, false);
+                const seq = ++requestSeq;
+                dropdown.dispatchEvent(new Event('reset-search'));
+
+                fetch('/products/searchSuggestions', {
+                    headers: { 'Accept': 'application/json' }
+                })
+                    .then(res => res.ok ? res.json() : null)
+                    .then(data => {
+                        if (seq !== requestSeq) return;
+                        if (!data) {
+                            closeDropdown();
+                            return;
+                        }
+                        renderSuggestions(data, 'zero');
+                    })
+                    .catch(err => {
+                        if (seq === requestSeq) closeDropdown();
+                        console.error('SEARCH ERROR:', err);
+                    })
+                    .finally(() => {
+                        if (seq === requestSeq) {
+                            zeroStateLoading = false;
+                        }
+                    });
+            };
+
+            const doSearch = (rawSearch) => {
+                const search = (rawSearch || '').trim();
+                setSearchClearVisible(headerSearch, search.length > 0);
+
+                if (!search) {
+                    openZeroState();
+                    return;
+                }
+
+                zeroStateLoading = false;
+                const seq = ++requestSeq;
+                dropdown.dispatchEvent(new Event('reset-search'));
+                openOverlayForSearch();
+
+                fetch('/products/searchSuggestions?query=' + encodeURIComponent(search), {
+                    headers: { 'Accept': 'application/json' }
+                })
+                    .then(res => res.ok ? res.json() : null)
+                    .then(data => {
+                        if (seq !== requestSeq) return;
+                        if (!data) {
+                            closeDropdown();
+                            return;
+                        }
+                        renderSuggestions(Object.assign({}, data, { query: search }), 'query');
+                    })
+                    .catch(err => {
+                        if (seq === requestSeq) closeDropdown();
+                        console.error('SEARCH ERROR:', err);
+                    });
+            };
+
+            const updateHistoryView = (recentList) => {
+                const recent = Array.isArray(recentList) ? recentList : [];
+                if (currentMode === 'zero') {
+                    renderSuggestions({ recent: recent, popular: currentData.popular }, 'zero');
+                } else if (currentMode === 'query') {
+                    const lower = String(currentData.query || '').toLowerCase();
+                    const matched = recent.filter(item => String(item).toLowerCase().includes(lower)).slice(0, 3);
+                    renderSuggestions({ query: currentData.query, recent: matched, products: currentData.products }, 'query');
+                }
+            };
+
+            const forgetHistory = (payload) => {
                 const form = new FormData();
-                form.append('query', search);
+                if (payload && payload.all) {
+                    form.append('all', '1');
+                } else {
+                    form.append('query', payload && payload.query ? payload.query : '');
+                }
 
-                fetch('/products/productsSearch', {
+                fetch('/products/searchHistory/forget', {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': '{{ csrf_token() }}',
@@ -3070,53 +3359,84 @@
                 })
                     .then(res => res.json())
                     .then(data => {
-                        if (seq !== requestSeq) return;
-
-                        dropdown.innerHTML = '';
-                        if (!Array.isArray(data) || data.length === 0) {
-                            closeDropdown();
-                            return;
-                        }
-
-                        data.forEach(item => {
-                            if (!item.name || !item.url) return;
-                            dropdown.appendChild(createSearchItem(item, search));
-                        });
-
-                        if (dropdown.children.length === 0) {
-                            closeDropdown();
-                            return;
-                        }
-
-                        showDropdown();
+                        if (!data || !Array.isArray(data.recent)) return;
+                        updateHistoryView(data.recent);
                     })
-                    .catch(err => console.error('SEARCH ERROR:', err));
+                    .catch(err => console.error('SEARCH HISTORY ERROR:', err));
             };
 
-            // поиск при вводе
+            // поиск при вводе / очистке
             input.addEventListener('input', (e) => {
+                if (!e.target.value.trim()) {
+                    openZeroState();
+                    return;
+                }
                 doSearch(e.target.value);
+            });
+
+            // фокус на пустом поле: недавние запросы и популярные товары
+            input.addEventListener('focus', () => {
+                if (!input.value.trim()) {
+                    openZeroState();
+                    return;
+                }
+                if (dropdown.children.length > 0) {
+                    openOverlayForSearch();
+                    showDropdown();
+                }
             });
 
             // клик по input
             input.addEventListener('click', () => {
-                if (isMobileOverlay) return;
-                viewCatalog(false);
+                if (!isMobileOverlay) {
+                    viewCatalog(false);
+                }
                 const hasQuery = input.value.trim().length > 0;
                 setSearchClearVisible(headerSearch, hasQuery);
-                if (hasQuery && dropdown.children.length > 0) {
-                    openOverlay();
+
+                if (!hasQuery) {
+                    openZeroState();
+                    return;
+                }
+                if (dropdown.children.length > 0) {
+                    openOverlayForSearch();
                     showDropdown();
-                } else if (!hasQuery) {
-                    closeOverlay();
-                    closeDropdown();
+                } else {
+                    doSearch(input.value);
                 }
             });
 
-            // клик по элементу dropdown
+            // клик по элементу dropdown / удаление истории
             dropdown.addEventListener('click', (e) => {
+                const removeButton = e.target.closest('.search-recent-remove');
+                if (removeButton) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const historyItem = removeButton.closest('.search-item--recent');
+                    if (historyItem && historyItem.dataset.query) {
+                        forgetHistory({ query: historyItem.dataset.query });
+                    }
+                    return;
+                }
+
+                const clearButton = e.target.closest('[data-action="clear-search-history"]');
+                if (clearButton) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    forgetHistory({ all: true });
+                    return;
+                }
+
                 const target = e.target.closest('.search-item');
                 if (!target) return;
+
+                if (target.dataset.query) {
+                    const query = target.dataset.query;
+                    input.value = query;
+                    setSearchClearVisible(headerSearch, true);
+                    window.location.href = '/search?query=' + encodeURIComponent(query);
+                    return;
+                }
 
                 const url = target.dataset.url;
                 if (url) window.location.href = url;
@@ -3129,15 +3449,20 @@
                     e.stopPropagation();
                     input.value = '';
                     requestSeq++;
+                    zeroStateLoading = false;
                     dropdown.innerHTML = '';
                     closeDropdown();
                     setSearchClearVisible(headerSearch, false);
-                    if (!isMobileOverlay) {
-                        closeOverlay();
-                    }
                     input.focus();
+                    openZeroState();
                 });
             }
+
+            input.addEventListener('search-close', () => {
+                requestSeq++;
+                zeroStateLoading = false;
+                closeDropdown();
+            });
         });
 
         searchInputs.forEach(input => {
@@ -3190,6 +3515,7 @@
             searchInputs.forEach(input => {
                 if (input.closest('.search-window-mob')) {
                     input.value = '';
+                    input.dispatchEvent(new Event('search-close'));
                     input.blur();
                 } else if (input === searchInputMob) {
                     input.blur();
@@ -3248,6 +3574,9 @@
                 const query = normalizeSearchQuery(rawQuery).trim();
                 if (!query) return;
 
+                const productList = dropdown.querySelector('[data-search-products]');
+                if (!productList) return;
+
                 isLoading = true;
                 loadedPages.add(page);
                 const requestPage = page;
@@ -3269,7 +3598,7 @@
                         if (!Array.isArray(data)) return;
                         data.forEach(item => {
                             if (!item.name || !item.url) return;
-                            dropdown.appendChild(createSearchItem(item, query));
+                            productList.appendChild(createSearchItem(item, query, { thumbnail: true }));
                         });
                         page = requestPage + 1;
                     })
@@ -3634,7 +3963,11 @@
             viewCatalog(false);
             document.querySelectorAll('.search-dropdown').forEach(dropdown => {
                 dropdown.style.display = 'none';
+                dropdown.innerHTML = '';
                 dropdown.closest('.header-search')?.classList.remove('dropdown-open');
+            });
+            document.querySelectorAll('.search-input').forEach(input => {
+                input.dispatchEvent(new Event('search-close'));
             });
             closeOverlay();
         });
