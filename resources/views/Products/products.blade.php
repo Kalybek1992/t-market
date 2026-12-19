@@ -171,6 +171,10 @@
         display: block; /* гарантируем блочный контейнер */
         width: 100%;
         height: 100%;
+        touch-action: pan-y;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
     }
 
     /* --- КАРУСЕЛЬ ИНДИКАТОРЫ НАД НАЗВАНИЕМ --- */
@@ -418,7 +422,8 @@
         }
 
         .product-card-mob .product-img {
-            position: relative;
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover; /* растягиваем на всю область */
@@ -633,59 +638,150 @@
                 if (slider.dataset.tmSliderReady === '1') return;
                 slider.dataset.tmSliderReady = '1';
                 const images = Array.from(slider.querySelectorAll('.product-img'));
-            const maxImages = images.length;
-            if (!maxImages) return;
-            let currentIndex = 0;
+                const maxImages = images.length;
+                if (!maxImages) return;
+                let currentIndex = 0;
+                let zIndexTimer = null;
+                let suppressMouseUntil = 0;
+                let suppressNextClick = false;
+                let suppressClickTimer = null;
+                let pointerStart = null;
 
-            // Устанавливаем начальные z-index и класс head (на всякий случай)
-            images.forEach((img, i) => {
-                img.style.zIndex = i === 0 ? '2' : '1';
-                img.classList.toggle('head', i !== 0); // первое без head (видимо уже так в blade)
-            });
+                // Индикаторы лежат и в десктопной, и в мобильной карточке.
+                const card = slider.closest('.product-card, .product-card-mob');
+                const indicatorsContainer = card?.querySelector('.carousel-indicators');
+                const indicators = indicatorsContainer ? Array.from(indicatorsContainer.querySelectorAll('.indicator')) : [];
 
-            // Находим контейнер с индикаторами для этой карточки
-            const indicatorsContainer = slider.closest('.product-card')?.querySelector('.carousel-indicators');
-            const indicators = indicatorsContainer ? Array.from(indicatorsContainer.querySelectorAll('.indicator')) : [];
-
-            slider.addEventListener('mousemove', (e) => {
-                const rect = slider.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const segmentWidth = rect.width / maxImages;
-                let index = Math.floor(x / segmentWidth);
-
-                if (index < 0) index = 0;
-                if (index >= maxImages) index = maxImages - 1;
-
-                if (index !== currentIndex) {
-                    // Поднимаем новую картинку выше на время, чтобы не было «мигания»
-                    images[index].style.zIndex = '3';
-                    images[index].classList.remove('head'); // CSS плавно покажет её (opacity -> 1)
-
-                    // Скрываем старую (плавно)
-                    images[currentIndex].classList.add('head');
-                    images[currentIndex].style.zIndex = '1';
-
-                    // После окончания анимации, нормализуем z-index
-                    setTimeout(() => {
-                        images[index].style.zIndex = '2';
-                    }, 240); // чуть больше чем transition (220ms)
-
-                    // Переключаем активную точку
+                const updateIndicators = (index) => {
                     indicators.forEach((ind, i) => ind.classList.toggle('active', i === index));
+                };
 
-                    currentIndex = index;
-                }
-            });
-
-            slider.addEventListener('mouseleave', () => {
-                // Возвращаем всё к первому изображению
+                // Начальные z-index и класс head (на всякий случай).
                 images.forEach((img, i) => {
-                    img.classList.toggle('head', i !== 0);
                     img.style.zIndex = i === 0 ? '2' : '1';
+                    img.classList.toggle('head', i !== 0);
                 });
-                indicators.forEach((ind, i) => ind.classList.toggle('active', i === 0));
-                currentIndex = 0;
-            });
+
+                const showImage = (index) => {
+                    if (maxImages < 2) return;
+                    const nextIndex = ((index % maxImages) + maxImages) % maxImages;
+                    if (nextIndex === currentIndex) return;
+
+                    const previousImg = images[currentIndex];
+                    const nextImg = images[nextIndex];
+                    if (zIndexTimer) window.clearTimeout(zIndexTimer);
+
+                    // Поднимаем новую картинку выше на время, чтобы не было «мигания».
+                    nextImg.style.zIndex = '3';
+                    nextImg.classList.remove('head');
+
+                    // Плавно скрываем старую.
+                    previousImg.classList.add('head');
+                    previousImg.style.zIndex = '1';
+
+                    currentIndex = nextIndex;
+                    updateIndicators(currentIndex);
+
+                    zIndexTimer = window.setTimeout(() => {
+                        nextImg.style.zIndex = '2';
+                        zIndexTimer = null;
+                    }, 240);
+                };
+
+                const resetToFirst = () => {
+                    if (zIndexTimer) {
+                        window.clearTimeout(zIndexTimer);
+                        zIndexTimer = null;
+                    }
+                    images.forEach((img, i) => {
+                        img.classList.toggle('head', i !== 0);
+                        img.style.zIndex = i === 0 ? '2' : '1';
+                    });
+                    updateIndicators(0);
+                    currentIndex = 0;
+                };
+
+                const suppressClick = () => {
+                    suppressNextClick = true;
+                    if (suppressClickTimer) window.clearTimeout(suppressClickTimer);
+                    suppressClickTimer = window.setTimeout(() => {
+                        suppressNextClick = false;
+                        suppressClickTimer = null;
+                    }, 600);
+                };
+
+                slider.addEventListener('mousemove', (e) => {
+                    if (Date.now() < suppressMouseUntil) return;
+                    const rect = slider.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const segmentWidth = rect.width / maxImages;
+                    let index = Math.floor(x / segmentWidth);
+
+                    if (index < 0) index = 0;
+                    if (index >= maxImages) index = maxImages - 1;
+
+                    if (index !== currentIndex) showImage(index);
+                });
+
+                slider.addEventListener('mouseleave', () => {
+                    if (Date.now() < suppressMouseUntil) return;
+                    resetToFirst();
+                });
+
+                // Свайп по картинке в мобильном/планшетном режиме (touch/pen).
+                slider.addEventListener('pointerdown', (event) => {
+                    if (event.pointerType === 'mouse') return;
+                    suppressMouseUntil = Date.now() + 800;
+                    if (maxImages < 2) return;
+                    pointerStart = {
+                        id: event.pointerId,
+                        x: event.clientX,
+                        y: event.clientY,
+                        time: Date.now(),
+                    };
+                    try {
+                        slider.setPointerCapture(event.pointerId);
+                    } catch (error) {
+                        // старые браузеры без pointer capture
+                    }
+                });
+
+                slider.addEventListener('pointerup', (event) => {
+                    if (event.pointerType === 'mouse' || !pointerStart || event.pointerId !== pointerStart.id) return;
+                    const dx = event.clientX - pointerStart.x;
+                    const dy = event.clientY - pointerStart.y;
+                    const elapsed = Date.now() - pointerStart.time;
+                    pointerStart = null;
+                    suppressMouseUntil = Date.now() + 800;
+
+                    const isHorizontalSwipe = Math.abs(dx) >= 35
+                        && Math.abs(dx) > Math.abs(dy) * 1.2
+                        && elapsed < 1000;
+
+                    if (isHorizontalSwipe) {
+                        suppressClick();
+                        showImage(currentIndex + (dx < 0 ? 1 : -1));
+                    } else if (Math.abs(dx) > 12 || Math.abs(dy) > 12 || elapsed > 700) {
+                        suppressClick();
+                    }
+                    // Короткий тап без движения не перехватываем: ссылка откроет страницу товара.
+                });
+
+                slider.addEventListener('pointercancel', () => {
+                    pointerStart = null;
+                });
+
+                // После свайпа гасим клик по ссылке, чтобы не открывать товар.
+                slider.addEventListener('click', (event) => {
+                    if (!suppressNextClick) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    suppressNextClick = false;
+                    if (suppressClickTimer) {
+                        window.clearTimeout(suppressClickTimer);
+                        suppressClickTimer = null;
+                    }
+                }, true);
             });
         }
 

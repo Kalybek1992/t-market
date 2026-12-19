@@ -38,7 +38,7 @@ class ProductsLM
             ->leftJoin('product_ratings as pr', 'pr.product_id', '=', 'products.id')
             ->select(['products.*', 'pi.image_urls as image_urls', 'pr.rating as rating'])
             ->orderByDesc('pr.rating')
-            ->orderBy('products.sort_order')
+            ->orderBy('products.id')
             ->limit($limit)
             ->get()
             ->all();

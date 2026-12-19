@@ -257,7 +257,12 @@ class ProductsController extends Controller
         $products = [];
 
         if ($query === '') {
-            $popular = $this->mapSuggestionsProducts(ProductsLM::getPopularProducts(6));
+            try {
+                $popular = $this->mapSuggestionsProducts(ProductsLM::getPopularProducts(6));
+            } catch (\Throwable $e) {
+                // Нет популярных товаров/ошибка выборки — секцию не показываем.
+                $popular = [];
+            }
         } else {
             $lower = mb_strtolower($query);
             $recent = array_values(array_filter($recent, static function ($item) use ($lower) {
