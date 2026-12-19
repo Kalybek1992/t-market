@@ -735,6 +735,8 @@
         }
 
         const GRID_ROWS_PER_PAGE = 3;
+        const MIN_PRODUCTS_PER_PAGE = 20;
+        const MAX_PRODUCTS_PER_PAGE = 40;
 
         function getInlineBannersPerPage(cols) {
             return cols >= 4 ? 2 : 1;
@@ -761,13 +763,32 @@
             return (ordinal % 2 === 0) ? Math.min(3, cols) : Math.min(2, cols);
         }
 
+        function getPageProductCountBySlots(cols, bannerSlots, reserveFiller = false, rowsPerPage = GRID_ROWS_PER_PAGE) {
+            const fillerSlots = reserveFiller ? 1 : 0;
+            const countForRows = (rows) => Math.max(1, cols * rows - bannerSlots - fillerSlots);
+            let rows = Math.max(1, rowsPerPage);
+            let count = countForRows(rows);
+
+            // Добираем полные ряды, пока в порции меньше 20 товаров, но не больше 40.
+            while (count < MIN_PRODUCTS_PER_PAGE && rows < 100) {
+                rows += 1;
+                count = countForRows(rows);
+            }
+            while (count > MAX_PRODUCTS_PER_PAGE && rows > 1) {
+                rows -= 1;
+                count = countForRows(rows);
+            }
+
+            return Math.max(1, Math.min(MAX_PRODUCTS_PER_PAGE, count));
+        }
+
         function getPageProductCount(cols, bannerStartOrdinal, reserveFiller = false, rowsPerPage = GRID_ROWS_PER_PAGE, bannersCount = null) {
             const bannerCount = bannersCount === null ? getInlineBannersPerPage(cols) : Math.max(0, bannersCount);
             let bannerSlots = 0;
             for (let i = 0; i < bannerCount; i++) {
                 bannerSlots += getBannerSpanForOrdinal(bannerStartOrdinal + i, cols);
             }
-            return Math.max(1, cols * rowsPerPage - bannerSlots - (reserveFiller ? 1 : 0));
+            return getPageProductCountBySlots(cols, bannerSlots, reserveFiller, rowsPerPage);
         }
 
         function getGridOccupiedSlots(row) {
@@ -966,17 +987,12 @@
                 const units = getFeedUnits(row);
                 const isBannerUnit = unit => unit.length === 1 && unit[0].classList.contains('tm-inline-banner');
                 const bannerUnits = units.filter(isBannerUnit);
-                // На телефоне (2 колонки) первая порция идёт без баннера: 5 товаров + заполнитель
-                // вместо 3 товаров + баннер + заполнитель. Баннеры начинаются со второй порции.
-                const showBannersInFirstPortion = !(cols <= 2 && row.dataset.showInlineBanners === '1');
-                const targetBanners = showBannersInFirstPortion
-                    ? Math.min(getInlineBannersPerPage(cols), bannerUnits.length)
-                    : 0;
+                const targetBanners = Math.min(getInlineBannersPerPage(cols), bannerUnits.length);
                 const bannerSlots = bannerUnits
                     .slice(0, targetBanners)
                     .reduce((sum, unit) => sum + getInlineBannerSpan(unit[0], cols), 0);
                 const reserveFiller = row.dataset.showCatalogFiller === '1' ? 1 : 0;
-                const targetProducts = Math.max(1, cols * GRID_ROWS_PER_PAGE - bannerSlots - reserveFiller);
+                const targetProducts = getPageProductCountBySlots(cols, bannerSlots, reserveFiller === 1, GRID_ROWS_PER_PAGE);
                 let keptProducts = 0;
                 let keptBanners = 0;
                 const seenBannerIds = new Set();

@@ -15,7 +15,7 @@ class ProductsController extends Controller
     {
         if ($request->ajax()) {
             if ($request->has('offset')) {
-                $limit = max(1, min(48, (int) $request->input('limit', 24)));
+                $limit = max(1, min(40, (int) $request->input('limit', 24)));
                 $offset = max(0, (int) $request->input('offset', 0));
             } else {
                 $limit = 36;
@@ -40,10 +40,10 @@ class ProductsController extends Controller
         }
 
         ProductsLM::updateRandSortProducts();
-        $products = ProductsLM::getOffsetProducts(0, 24);
-        $hasMore = count($products) > 23;
+        $products = ProductsLM::getOffsetProducts(0, 41);
+        $hasMore = count($products) > 40;
         if ($hasMore) {
-            $products = array_slice($products, 0, 23);
+            $products = array_slice($products, 0, 40);
         }
         $shops = DB::table('user_shop')->orderBy('id')->get();
 
@@ -124,11 +124,11 @@ class ProductsController extends Controller
             $product->id,
             $product->type_id,
             0,
-            24,
+            41,
         );
-        $hasMore = count($products) > 23;
+        $hasMore = count($products) > 40;
         if ($hasMore) {
-            $products = array_slice($products, 0, 23);
+            $products = array_slice($products, 0, 40);
         }
 
         $category = $product->type_id;
@@ -154,7 +154,7 @@ class ProductsController extends Controller
         $request->validate([
             'page' => 'nullable|integer',
             'offset' => 'nullable|integer|min:0',
-            'limit' => 'nullable|integer|min:1|max:48',
+            'limit' => 'nullable|integer|min:1|max:40',
             'product_id' => 'required|integer',
             'type_id' => 'required|integer',
         ]);
@@ -162,7 +162,7 @@ class ProductsController extends Controller
         $product_id = $request->input('product_id');
         $type_id = $request->input('type_id');
         if ($request->has('offset')) {
-            $limit = max(1, min(48, (int) $request->input('limit', 24)));
+            $limit = max(1, min(40, (int) $request->input('limit', 24)));
             $offset = max(0, (int) $request->input('offset', 0));
         } else {
             $page = max(1, (int) $request->input('page', 1));
@@ -228,10 +228,10 @@ class ProductsController extends Controller
             SearchHistoryService::remember($request, $query);
         }
         $category = 'all';
-        $products = $query !== '' ? ProductsLM::getSearchProductsOffset($query, 0, 24) : [];
-        $hasMore = count($products) > 23;
+        $products = $query !== '' ? ProductsLM::getSearchProductsOffset($query, 0, 41) : [];
+        $hasMore = count($products) > 40;
         if ($hasMore) {
-            $products = array_slice($products, 0, 23);
+            $products = array_slice($products, 0, 40);
         }
 
         return view('Search.result_search', [
@@ -329,12 +329,12 @@ class ProductsController extends Controller
             'query' => 'required|string',
             'page' => 'nullable|integer',
             'offset' => 'nullable|integer|min:0',
-            'limit' => 'nullable|integer|min:1|max:48',
+            'limit' => 'nullable|integer|min:1|max:40',
         ]);
 
         $query = $request->input('query');
         if ($request->has('offset')) {
-            $limit = max(1, min(48, (int) $request->input('limit', 24)));
+            $limit = max(1, min(40, (int) $request->input('limit', 24)));
             $offset = max(0, (int) $request->input('offset', 0));
         } else {
             $page = max(1, (int) $request->input('page', 1));
@@ -368,10 +368,10 @@ class ProductsController extends Controller
 
     public function catalogIndex(Request $request)
     {
-        $products = ProductsLM::getOffsetProducts(0, 24);
-        $hasMore = count($products) > 23;
+        $products = ProductsLM::getOffsetProducts(0, 41);
+        $hasMore = count($products) > 40;
         if ($hasMore) {
-            $products = array_slice($products, 0, 23);
+            $products = array_slice($products, 0, 40);
         }
 
         return view('Catalog.index', [
@@ -387,11 +387,11 @@ class ProductsController extends Controller
         $request->validate([
             'page' => 'nullable|integer',
             'offset' => 'nullable|integer|min:0',
-            'limit' => 'nullable|integer|min:1|max:48',
+            'limit' => 'nullable|integer|min:1|max:40',
         ]);
 
         if ($request->has('offset')) {
-            $limit = max(1, min(48, (int) $request->input('limit', 24)));
+            $limit = max(1, min(40, (int) $request->input('limit', 24)));
             $offset = max(0, (int) $request->input('offset', 0));
         } else {
             $page = max(1, (int) $request->input('page', 1));
@@ -592,10 +592,10 @@ class ProductsController extends Controller
     private function renderCatalog(Request $request, int $category, int $subcategory = 0, int $type = 0)
     {
         $categories_name = ProductCategoriesLM::getCategoriesName($category, $subcategory, $type);
-        $products = ProductsLM::getProductsTypeCatalog($category, $subcategory, $type, 0, 24);
-        $hasMore = count($products) > 23;
+        $products = ProductsLM::getProductsTypeCatalog($category, $subcategory, $type, 0, 41);
+        $hasMore = count($products) > 40;
         if ($hasMore) {
-            $products = array_slice($products, 0, 23);
+            $products = array_slice($products, 0, 40);
         }
         $allCategories = ProductCategoriesLM::getAllCategoriesJoin();
         $categoryTree = null;
@@ -627,14 +627,14 @@ class ProductsController extends Controller
             'type' => 'nullable|integer',
             'page' => 'nullable|integer',
             'offset' => 'nullable|integer|min:0',
-            'limit' => 'nullable|integer|min:1|max:48',
+            'limit' => 'nullable|integer|min:1|max:40',
         ]);
 
         $category = (int) $request->input('category');
         $subcategory = (int) ($request->input('subcategory') ?? 0);
         $type = (int) ($request->input('type') ?? 0);
         if ($request->has('offset')) {
-            $limit = max(1, min(48, (int) $request->input('limit', 24)));
+            $limit = max(1, min(40, (int) $request->input('limit', 24)));
             $offset = max(0, (int) $request->input('offset', 0));
         } else {
             $page = max(1, (int) $request->input('page', 1));
