@@ -2148,6 +2148,102 @@
         }
     }
 
+    /* Планшетная шапка (601–1024px): одна строка — логотип, поиск, уведомления, язык */
+    @media (min-width: 601px) and (max-width: 1024px) {
+        .navbar.mob,
+        .navbar.mob.navbar-fixed-mob {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            height: 78px;
+            padding: 0 20px;
+            box-sizing: border-box;
+            overflow: visible;
+        }
+
+        .navbar.mob .navbar-top,
+        .navbar.mob.navbar-fixed-mob .navbar-top {
+            display: contents;
+            height: auto;
+            opacity: 1;
+            pointer-events: auto;
+            transform: none;
+        }
+
+        .navbar.mob .logo {
+            order: 1;
+            flex: 0 0 auto;
+            margin: 0 !important;
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+
+        .navbar.mob .logo a {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .navbar.mob .logo__t {
+            width: 34px;
+            height: 34px;
+            font-size: 26px;
+        }
+
+        .navbar.mob .logo__market {
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .navbar.mob .header-search,
+        .navbar.mob.navbar-fixed-mob .header-search {
+            order: 2;
+            flex: 1 1 280px;
+            min-width: 0;
+            max-width: none;
+            width: auto;
+            height: 48px;
+            margin: 0;
+            padding: 0 12px 0 16px;
+            box-sizing: border-box;
+        }
+
+        .navbar.mob .header-search input {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            height: 36px;
+            font-size: 15px;
+        }
+
+        .navbar.mob .mob-notification-link {
+            order: 3;
+            flex: 0 0 auto;
+            margin-left: auto;
+            margin-right: 0;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+        }
+
+        .navbar.mob .mob-notification-icon {
+            width: 32px;
+            height: 32px;
+        }
+
+        .navbar.mob .header-lang {
+            order: 4;
+            flex: 0 0 auto;
+            margin: 0 !important;
+        }
+
+        .navbar.mob .header-lang .header-user {
+            margin: 0;
+            padding: 0;
+        }
+    }
+
 </style>
 
 <div class="page-overlay"></div>
