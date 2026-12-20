@@ -72,6 +72,8 @@
             }
             return $parts ? implode(', ', $parts) : '';
         };
+        $recipientRegion = trim((string) ($user->regions_name ?? '')) ?: 'Не указана';
+        $recipientDistrict = trim((string) ($user->districts_name ?? '')) ?: 'Не указан';
         $recipientAddress = $buildOrderAddress($user ?? new stdClass()) ?: 'Адрес не указан';
     @endphp
 
@@ -212,6 +214,14 @@
                                             <div>
                                                 <span class="tm-order-detail__label">Получатель</span>
                                                 <span class="tm-order-detail__value">{{ $recipientPhone }}</span>
+                                            </div>
+                                            <div>
+                                                <span class="tm-order-detail__label">Область</span>
+                                                <span class="tm-order-detail__value">{{ $recipientRegion }}</span>
+                                            </div>
+                                            <div>
+                                                <span class="tm-order-detail__label">Район / город</span>
+                                                <span class="tm-order-detail__value">{{ $recipientDistrict }}</span>
                                             </div>
                                             <div>
                                                 <span class="tm-order-detail__label">Адрес доставки</span>

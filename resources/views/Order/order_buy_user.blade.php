@@ -77,6 +77,8 @@
             }
             return $parts ? implode(', ', $parts) : '';
         };
+        $checkoutRegion = trim((string) ($user->regions_name ?? '')) ?: 'Не указана';
+        $checkoutDistrict = trim((string) ($user->districts_name ?? '')) ?: 'Не указан';
         $checkoutAddress = $buildCheckoutAddress($user ?? new stdClass()) ?: 'Укажите адрес доставки в профиле';
         $sellerName = shop_data((int) $product->shop_id)['name'] ?? 'T-MARKET Официальный';
         $productUrl = url(product_path($product));
@@ -172,6 +174,20 @@
                                 <div>
                                     <div class="tm-delivery-item__label">
                                         @include('Partials.icon', ['name' => 'map-pin'])
+                                        Область
+                                    </div>
+                                    <div class="tm-delivery-item__value">{{ $checkoutRegion }}</div>
+                                </div>
+                                <div>
+                                    <div class="tm-delivery-item__label">
+                                        @include('Partials.icon', ['name' => 'map-pin'])
+                                        Район / город
+                                    </div>
+                                    <div class="tm-delivery-item__value">{{ $checkoutDistrict }}</div>
+                                </div>
+                                <div>
+                                    <div class="tm-delivery-item__label">
+                                        @include('Partials.icon', ['name' => 'map-pin'])
                                         Адрес доставки
                                     </div>
                                     <div class="tm-delivery-item__value">{{ $checkoutAddress }}</div>
@@ -180,7 +196,7 @@
 
                             <p class="tm-note">
                                 @include('Partials.icon', ['name' => 'info'])
-                                Если адрес или номер изменились, обновите их в профиле — заказ доставим по актуальным данным.
+                                Если адрес, область, район или номер изменились, обновите их в профиле — заказ доставим по актуальным данным.
                             </p>
                         </div>
                     </article>
