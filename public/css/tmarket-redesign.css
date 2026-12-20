@@ -4175,6 +4175,18 @@
 }
 
 @media (max-width: 480px) {
+    .tm-page-cart .tm-page-head__actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .tm-page-cart .tm-page-head__actions .tm-btn {
+        flex: 0 0 auto;
+        width: 100%;
+        justify-content: center;
+    }
+
     .tm-cart-item {
         grid-template-columns: 72px minmax(0, 1fr);
         gap: 11px;
