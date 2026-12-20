@@ -2390,6 +2390,14 @@
         </div>
 
         <div id="mobileCatalogContent" class="mobile-catalog-content"></div>
+
+        <nav class="mobile-catalog-legal" aria-label="Информация и документы">
+            <a href="{{ url('/about') }}">О нас</a>
+            <a href="{{ url('/delivery') }}">Доставка и оплата</a>
+            <a href="{{ url('/support') }}">Поддержка</a>
+            <a href="{{ url('/privacy') }}">Политика конфиденциальности</a>
+            <a href="{{ url('/terms') }}">Пользовательское соглашение</a>
+        </nav>
     </div>
 </div>
 
@@ -2673,6 +2681,32 @@
             font-size: 14px;
             line-height: 20px;
             text-align: center;
+        }
+
+        .mobile-catalog-legal {
+            flex-shrink: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            padding: 12px 15px 14px;
+            border-top: 1px solid rgba(207, 216, 220, 0.8);
+            background: #fff;
+            box-sizing: border-box;
+        }
+
+        .mobile-catalog-legal a {
+            color: rgba(104, 104, 104, 1);
+            font-size: 12.5px;
+            line-height: 18px;
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .mobile-catalog-legal a:hover,
+        .mobile-catalog-legal a:focus-visible {
+            color: rgba(0, 129, 72, 1);
+            text-decoration: underline;
+            text-underline-offset: 2px;
         }
     }
 
