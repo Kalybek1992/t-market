@@ -335,53 +335,76 @@ class ProductsLM
         return PdoConnector::execute($build)[0] ?? [];
     }
 
-    public static function getProductsTypeCatalog($type_id, $subcategory, $type, $offset = 0, $limit = 8)
+    public static function getProductsTypeCatalog($type_id, $subcategory, $type, $offset = 0, $limit = 8, array $options = [])
     {
-        $build = Products::newQueryBuilder()
+        $categoryId = (int) $type_id;
+        $subcategoryId = (int) $subcategory;
+        $typeId = (int) $type;
+
+        $query = DB::table('products as p')
+            ->leftJoin('product_ratings as pr', 'pr.product_id', '=', 'p.id')
+            ->leftJoin('product_images as pi', 'pi.product_id', '=', 'p.id')
             ->select([
-                '*',
+                'p.*',
                 'pi.image_urls as image_urls',
                 'pr.rating as rating',
-            ])
-            ->leftJoin('product_ratings pr')
-            ->on([
-                'pr.product_id = id'
-            ])
-            ->leftJoin('product_images pi')
-            ->on([
-                'pi.product_id = id'
             ]);
 
-        if ($type && $subcategory) {
-            $build->where([
-                'type_id = ?' => $type_id,
-                'subcategories = ?' => $subcategory,
-                'types = ?' => $type,
-            ]);
-        }elseif ($subcategory) {
-            $build->where([
-                'type_id = ?' => $type_id,
-                'subcategories = ?' => $subcategory,
-            ]);
-        }elseif ($type){
-            $build->where([
-                'type_id = ?' => $type_id,
-                'types = ?' => $type,
-            ]);
-        }
-        else {
-            $build->where([
-                'type_id = ?' => $type_id
-            ]);
+        if ($typeId && $subcategoryId) {
+            $query->where('p.type_id', $categoryId)
+                ->where('p.subcategories', $subcategoryId)
+                ->where('p.types', $typeId);
+        } elseif ($subcategoryId) {
+            $query->where('p.type_id', $categoryId)
+                ->where('p.subcategories', $subcategoryId);
+        } elseif ($typeId) {
+            $query->where('p.type_id', $categoryId)
+                ->where('p.types', $typeId);
+        } else {
+            $query->where('p.type_id', $categoryId);
         }
 
-        $build
-            ->groupBy('products.sort_order')
-            ->orderBy('products.sort_order')
-            ->limit($limit)
-            ->offset($offset);
+        $minPrice = $options['min_price'] ?? null;
+        $maxPrice = $options['max_price'] ?? null;
+        if ($minPrice !== null && $minPrice !== '' && is_numeric($minPrice)) {
+            $query->where('p.price', '>=', (float) $minPrice);
+        }
+        if ($maxPrice !== null && $maxPrice !== '' && is_numeric($maxPrice)) {
+            $query->where('p.price', '<=', (float) $maxPrice);
+        }
 
-        return PdoConnector::execute($build);
+        $sort = (string) ($options['sort'] ?? 'default');
+        $seed = (string) ($options['seed'] ?? 'tm-catalog');
+
+        if ($sort === 'price_asc') {
+            $query->orderBy('p.price', 'asc')->orderBy('p.id', 'asc');
+        } elseif ($sort === 'price_desc') {
+            $query->orderByDesc('p.price')->orderBy('p.id', 'asc');
+        } elseif ($sort === 'new') {
+            $query->orderByDesc('p.created_at')->orderByDesc('p.id');
+        } elseif ($sort === 'popular') {
+            $sales = DB::table('orders')
+                ->selectRaw('product_id, SUM(quantity) as sold_qty')
+                ->groupBy('product_id');
+
+            $query->leftJoinSub($sales, 'sales', function ($join) {
+                $join->on('sales.product_id', '=', 'p.id');
+            })
+                ->orderByRaw('COALESCE(sales.sold_qty, 0) DESC')
+                ->orderByDesc('p.created_at')
+                ->orderByDesc('p.id');
+        } elseif ($sort === 'random') {
+            $query->orderByRaw('MD5(CONCAT(?, p.id))', [$seed]);
+        } else {
+            $query->orderBy('p.sort_order', 'asc')->orderBy('p.id', 'asc');
+        }
+
+        $query->limit($limit);
+        if ($offset > 0) {
+            $query->offset($offset);
+        }
+
+        return $query->get()->all();
     }
 
     public static function getProductId($product_id)

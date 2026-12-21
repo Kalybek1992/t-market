@@ -594,10 +594,53 @@ class ProductsController extends Controller
         return redirect($path, 301);
     }
 
+    private const CATALOG_SORTS = ['default', 'new', 'price_asc', 'price_desc', 'popular', 'random'];
+
+    private function catalogFiltersFromRequest(Request $request): array
+    {
+        $sort = (string) $request->input('sort', 'default');
+        if (!in_array($sort, self::CATALOG_SORTS, true)) {
+            $sort = 'default';
+        }
+
+        $parsePrice = static function ($value): ?float {
+            if ($value === null || $value === '' || !is_numeric($value)) {
+                return null;
+            }
+            $number = (float) $value;
+            if (!is_finite($number)) {
+                return null;
+            }
+            return $number < 0 ? 0.0 : $number;
+        };
+
+        $minPrice = $parsePrice($request->input('min_price'));
+        $maxPrice = $parsePrice($request->input('max_price'));
+        if ($minPrice !== null && $maxPrice !== null && $minPrice > $maxPrice) {
+            [$minPrice, $maxPrice] = [$maxPrice, $minPrice];
+        }
+
+        $seed = null;
+        if ($sort === 'random') {
+            $seedInput = $request->input('seed');
+            $seed = (is_numeric($seedInput) && (int) $seedInput > 0)
+                ? min(2147483647, (int) $seedInput)
+                : random_int(1000, 999999999);
+        }
+
+        return [
+            'sort' => $sort,
+            'min_price' => $minPrice,
+            'max_price' => $maxPrice,
+            'seed' => $seed,
+        ];
+    }
+
     private function renderCatalog(Request $request, int $category, int $subcategory = 0, int $type = 0)
     {
         $categories_name = ProductCategoriesLM::getCategoriesName($category, $subcategory, $type);
-        $products = ProductsLM::getProductsTypeCatalog($category, $subcategory, $type, 0, 41);
+        $filters = $this->catalogFiltersFromRequest($request);
+        $products = ProductsLM::getProductsTypeCatalog($category, $subcategory, $type, 0, 41, $filters);
         $hasMore = count($products) > 40;
         if ($hasMore) {
             $products = array_slice($products, 0, 40);
@@ -611,6 +654,15 @@ class ProductsController extends Controller
             }
         }
 
+        $sortOptions = [
+            'new' => 'Новинки',
+            'price_asc' => 'Цена ниже',
+            'price_desc' => 'Цена выше',
+            'popular' => 'Популярные (по покупкам)',
+            'random' => 'Случайно',
+            'default' => 'По умолчанию',
+        ];
+
         return view('Catalog.catalog_page', [
             'products' => $products,
             'category' => $category,
@@ -620,6 +672,9 @@ class ProductsController extends Controller
             'canonical_url' => url(end($categories_name)['url'] ?? '/catalog'),
             'product_categories' => ProductCategoriesLM::getAllCategories(),
             'categoryTree' => $categoryTree,
+            'allCategories' => $allCategories,
+            'filters' => $filters,
+            'sortOptions' => $sortOptions,
             'hasMore' => $hasMore,
         ]);
     }
@@ -633,6 +688,10 @@ class ProductsController extends Controller
             'page' => 'nullable|integer',
             'offset' => 'nullable|integer|min:0',
             'limit' => 'nullable|integer|min:1|max:40',
+            'sort' => 'nullable|string|in:default,new,price_asc,price_desc,popular,random',
+            'min_price' => 'nullable|numeric|min:0',
+            'max_price' => 'nullable|numeric|min:0',
+            'seed' => 'nullable|integer|min:1|max:2147483647',
         ]);
 
         $category = (int) $request->input('category');
@@ -647,7 +706,8 @@ class ProductsController extends Controller
             $offset = 7 + ($page - 1) * $limit;
         }
 
-        $products = ProductsLM::getProductsTypeCatalog($category, $subcategory, $type, $offset, $limit + 1);
+        $filters = $this->catalogFiltersFromRequest($request);
+        $products = ProductsLM::getProductsTypeCatalog($category, $subcategory, $type, $offset, $limit + 1, $filters);
         $hasMore = count($products) > $limit;
         if ($hasMore) {
             $products = array_slice($products, 0, $limit);
