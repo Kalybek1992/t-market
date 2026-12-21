@@ -59,7 +59,7 @@ class CartItemsOrdersLM
                 'pa.product_id = p.id'
             ])
             ->where([
-                'orders_id =' . "'" . $orders_id . "'",
+                'orders_id = ?' => $orders_id,
             ])
             ->limit($limit);
 

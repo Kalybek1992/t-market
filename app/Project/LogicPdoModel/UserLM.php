@@ -25,8 +25,8 @@ class UserLM
             $query_builder = Users::newQueryBuilder()
                 ->select(['token'])
                 ->where([
-                    'email = "' . $email . '"', //' . "\"" . $email . "\""
-                    'BINARY token = "' . $array['token'] . '"'
+                    'email = ?' => $email,
+                    'BINARY token = ?' => $array['token']
                 ], 'OR')
                 ->limit(1);
 

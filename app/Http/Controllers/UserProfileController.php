@@ -20,7 +20,7 @@ class UserProfileController extends Controller
         $build = Regions::newQueryBuilder()
             ->select()
             ->where([
-                'status =' . 1,
+                'status = ?' => 1,
             ]);
 
         $regions = PdoConnector::execute($build) ?? [];

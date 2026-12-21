@@ -33,8 +33,8 @@ class CartItemsLM
                 '*',
             ])
             ->where([
-                'basket_id =' . "'" . $basket_id . "'",
-                'product_id =' . "'" . $product_id . "'",
+                'basket_id = ?' => $basket_id,
+                'product_id = ?' => $product_id,
             ])
             ->limit(1);
 
@@ -46,8 +46,8 @@ class CartItemsLM
         $build = CartItems::newQueryBuilder()
             ->update($data)
             ->where([
-                'basket_id =' . "'" . $basket_id . "'",
-                'product_id =' . "'" . $product_id . "'",
+                'basket_id = ?' => $basket_id,
+                'product_id = ?' => $product_id,
             ])
             ->limit(1);
 
@@ -59,8 +59,8 @@ class CartItemsLM
         $build = CartItems::newQueryBuilder()
             ->delete()
             ->where([
-                'basket_id =' . $basket_id,
-                'product_id =' . $product_id,
+                'basket_id = ?' => $basket_id,
+                'product_id = ?' => $product_id,
             ])
             ->limit(1);
 
@@ -73,7 +73,7 @@ class CartItemsLM
         $build = CartItems::newQueryBuilder()
             ->delete()
             ->where([
-                'basket_id =' . (int) $basket_id,
+                'basket_id = ?' => (int) $basket_id,
             ]);
 
         return PdoConnector::execute($build);
@@ -92,7 +92,7 @@ class CartItemsLM
                 'p.id = product_id'
             ])
             ->where([
-                'basket_id =' . "'" . $basket_id . "'",
+                'basket_id = ?' => $basket_id,
             ]);
 
         return PdoConnector::execute($build)[0] ?? [];
@@ -111,7 +111,7 @@ class CartItemsLM
                 'p.id = product_id'
             ])
             ->where([
-                'basket_id =' . "'" . $basket_id . "'",
+                'basket_id = ?' => $basket_id,
             ]);
 
         return PdoConnector::execute($build) ?? [];

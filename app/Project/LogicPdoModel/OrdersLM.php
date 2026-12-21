@@ -43,9 +43,9 @@ class OrdersLM
                 'ct.basket_id = basket_id'
             ])
             ->where([
-                'basket_id =' . "'" . $basket_id . "'",
-                'user_id =' . "'" . $user_id . "'",
-                'created_at =' . "'" . $time . "'",
+                'basket_id = ?' => $basket_id,
+                'user_id = ?' => $user_id,
+                'created_at = ?' => $time,
             ]);
 
         return PdoConnector::execute($build);
@@ -77,7 +77,7 @@ class OrdersLM
                 'pi.product_id = p.id',
             ])
             ->where([
-                'user_id =' . $user_id,
+                'user_id = ?' => $user_id,
             ])
             ->orderBy('orders.created_at', 'desc')
             ->limit($limit);

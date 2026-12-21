@@ -242,8 +242,8 @@ class ProductsLM
                 'pi.product_id = id'
             ])
             ->where([
-                'id !=' . $product_id,
-                'type_id =' . $type_id,
+                'id != ?' => $product_id,
+                'type_id = ?' => $type_id,
             ])
             ->groupBy('products.sort_order')
             ->orderBy('products.sort_order')
@@ -264,7 +264,7 @@ class ProductsLM
                 '*'
             ])
             ->where([
-                'created_at = "' . $time . '"'
+                'created_at = ?' => $time
             ])
             ->limit(1);
 
@@ -315,7 +315,7 @@ class ProductsLM
                 'pi.product_id = id',
             ])
             ->where([
-                'products.shop_id =' . $shopId,
+                'products.shop_id = ?' => $shopId,
             ])
             ->orderBy('products.sort_order', 'DESC')
             ->limit($limit);
@@ -354,24 +354,24 @@ class ProductsLM
 
         if ($type && $subcategory) {
             $build->where([
-                'type_id =' . $type_id,
-                'subcategories =' . $subcategory,
-                'types =' . $type,
+                'type_id = ?' => $type_id,
+                'subcategories = ?' => $subcategory,
+                'types = ?' => $type,
             ]);
         }elseif ($subcategory) {
             $build->where([
-                'type_id =' . $type_id,
-                'subcategories =' . $subcategory,
+                'type_id = ?' => $type_id,
+                'subcategories = ?' => $subcategory,
             ]);
         }elseif ($type){
             $build->where([
-                'type_id =' . $type_id,
-                'types =' . $type,
+                'type_id = ?' => $type_id,
+                'types = ?' => $type,
             ]);
         }
         else {
             $build->where([
-                'type_id =' . $type_id
+                'type_id = ?' => $type_id
             ]);
         }
 
@@ -411,7 +411,7 @@ class ProductsLM
                 'pa.product_id = id'
             ])
             ->where([
-                'id =' . $product_id,
+                'id = ?' => $product_id,
             ])
             ->limit(1);
 
@@ -439,7 +439,7 @@ class ProductsLM
             ])
             ->leftJoin('baskets b')
             ->on([
-                'b.basket_id ="' . $basket_id . '"'
+                'b.basket_id = ?' => $basket_id
             ])
             ->leftJoin('product_attributes pa')
             ->on([
@@ -451,7 +451,7 @@ class ProductsLM
                 'ci.product_id = id'
             ])
             ->where([
-                'id =' . $product_id,
+                'id = ?' => $product_id,
             ])
             ->limit(1);
 

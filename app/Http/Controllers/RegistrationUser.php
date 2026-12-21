@@ -18,7 +18,7 @@ class RegistrationUser extends Controller
         $build = Regions::newQueryBuilder()
             ->select()
             ->where([
-                'status =' . 1,
+                'status = ?' => 1,
             ]);
 
         $regions = PdoConnector::execute($build) ?? [];
@@ -37,8 +37,8 @@ class RegistrationUser extends Controller
         $build = Districts::newQueryBuilder()
             ->select()
             ->where([
-                'region_id =' . $region_id,
-                'status =' . 1,
+                'region_id = ?' => $region_id,
+                'status = ?' => 1,
             ]);
 
         $districts = PdoConnector::execute($build) ?? [];

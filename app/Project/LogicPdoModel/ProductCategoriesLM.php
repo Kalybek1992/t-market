@@ -34,7 +34,7 @@ class ProductCategoriesLM
             ->on([
                 'pt.subcategory_id = s.id'
             ])->where([
-                'status =' . 1
+                'status = ?' => 1
             ]);
 
         $product_categories = PdoConnector::execute($build) ?? [];
@@ -165,7 +165,7 @@ class ProductCategoriesLM
             $build
                 ->leftJoin('product_types pt')
                 ->on([
-                    'pt.id =' . $type_id
+                    'pt.id = ?' => $type_id
                 ]);
         }
 
@@ -173,13 +173,13 @@ class ProductCategoriesLM
             $build
                 ->leftJoin('subcategories s')
                 ->on([
-                    's.id = ' . $subcategories_id
+                    's.id = ?' => $subcategories_id
                 ]);
         }
 
         $build
             ->where([
-                'id =' . $product_categories_id,
+                'id = ?' => $product_categories_id,
             ]);
 
         $categories = PdoConnector::execute($build)[0] ?? null;

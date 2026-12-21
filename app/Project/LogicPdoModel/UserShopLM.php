@@ -20,7 +20,7 @@ class UserShopLM
         $user_orders = UserShop::newQueryBuilder()
             ->select(['*'])
             ->where([
-                'user_id =' . $user_id,
+                'user_id = ?' => $user_id,
             ])
             ->limit(1);
 

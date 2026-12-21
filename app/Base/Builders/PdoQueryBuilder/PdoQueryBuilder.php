@@ -459,9 +459,9 @@ class PdoQueryBuilder extends Builder implements PdoQueryBuilderInterface
                     $result .= $value->getQuery($this->table_alias);
 
                     if (!empty($value->condition_values)) {
-                        $this->condition_values += $value->condition_values;
+                        $this->condition_values = array_merge($this->condition_values, $value->condition_values);
                     } elseif (!empty($value->on_object->condition_values)) {
-                        $this->condition_values += $value->on_object->condition_values;
+                        $this->condition_values = array_merge($this->condition_values, $value->on_object->condition_values);
                     }
                 }
             } else {

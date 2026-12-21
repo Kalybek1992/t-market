@@ -13,8 +13,8 @@ class FavoritesLM
         $build = Favorites::newQueryBuilder()
             ->select(['id'])
             ->where([
-                'fingerprint =' . "'" . $fingerprint . "'",
-                'product_id =' . $productId,
+                'fingerprint = ?' => $fingerprint,
+                'product_id = ?' => $productId,
             ])
             ->limit(1);
 
@@ -23,7 +23,7 @@ class FavoritesLM
         if ($existing) {
             $delete = Favorites::newQueryBuilder()
                 ->delete()
-                ->where(['id =' . $existing->id])
+                ->where(['id = ?' => $existing->id])
                 ->limit(1);
             PdoConnector::execute($delete);
             $favorited = false;
@@ -48,7 +48,7 @@ class FavoritesLM
         $build = Favorites::newQueryBuilder()
             ->select(['COUNT(favorites.id) as count'])
             ->where([
-                'fingerprint =' . "'" . $fingerprint . "'",
+                'fingerprint = ?' => $fingerprint,
             ]);
 
         $result = PdoConnector::execute($build)[0] ?? null;
@@ -61,7 +61,7 @@ class FavoritesLM
         $build = Favorites::newQueryBuilder()
             ->select(['product_id'])
             ->where([
-                'fingerprint =' . "'" . $fingerprint . "'",
+                'fingerprint = ?' => $fingerprint,
             ]);
 
         $rows = PdoConnector::execute($build) ?: [];
@@ -82,7 +82,7 @@ class FavoritesLM
             ->innerJoin('favorites f')
             ->on([
                 'f.product_id = id',
-                'f.fingerprint =' . "'" . $fingerprint . "'",
+                'f.fingerprint = ?' => $fingerprint,
             ])
             ->leftJoin('product_ratings pr')
             ->on([

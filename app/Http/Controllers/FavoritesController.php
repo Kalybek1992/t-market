@@ -31,7 +31,7 @@ class FavoritesController extends Controller
 
         $build = Products::newQueryBuilder()
             ->select(['id'])
-            ->where(['id =' . $productId])
+            ->where(['id = ?' => $productId])
             ->limit(1);
         $product = PdoConnector::execute($build)[0] ?? null;
 

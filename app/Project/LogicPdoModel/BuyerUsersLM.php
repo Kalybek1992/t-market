@@ -38,7 +38,7 @@ class BuyerUsersLM
                 'buyer_users.phone as phone',
             ])
             ->where([
-                'phone =' . "'" . $phone . "'"
+                'phone = ?' => $phone
             ])
             ->limit(1);
 
@@ -61,7 +61,7 @@ class BuyerUsersLM
                 'buyer_users.token as token',
             ])
             ->where([
-                'token =' . "'" . $token . "'",
+                'token = ?' => $token,
             ])
             ->limit(1);
 
@@ -89,7 +89,7 @@ class BuyerUsersLM
                 'd.id = district_id'
             ])
             ->where([
-                'token =' . "'" . $token . "'",
+                'token = ?' => $token,
             ])
             ->limit(1);
 
@@ -117,7 +117,7 @@ class BuyerUsersLM
                 'd.id = district_id'
             ])
             ->where([
-                'id =' . "'" . $users_id . "'",
+                'id = ?' => $users_id,
             ])
             ->limit(1);
 
@@ -171,7 +171,7 @@ class BuyerUsersLM
         $build = BuyerUsers::newQueryBuilder()
             ->update($data)
             ->where([
-                'id =' . "'" . $user_id . "'"
+                'id = ?' => $user_id
             ])
             ->limit(1);
 

@@ -33,7 +33,7 @@ class BasketsLM
                 'ci.basket_id = id'
             ])
             ->where([
-                'basket_id =' . "'" . $basket_id . "'",
+                'basket_id = ?' => $basket_id,
             ]);
 
         return PdoConnector::execute($build)[0] ?? [];
@@ -46,7 +46,7 @@ class BasketsLM
                 '*',
             ])
             ->where([
-                'basket_id =' . "'" . $basket_id . "'",
+                'basket_id = ?' => $basket_id,
             ])
             ->limit(1);
 
@@ -96,7 +96,7 @@ class BasketsLM
                 'pa.product_id = p.id'
             ])
             ->where([
-                'basket_id =' . "'" . $basket_id . "'",
+                'basket_id = ?' => $basket_id,
             ])
             ->orderBy('ci.created_at', 'DESC')
             ->limit($limit);
@@ -148,10 +148,10 @@ class BasketsLM
             ->leftJoin('cart_items ci')
             ->on([
                 'ci.basket_id = id',
-                'ci.product_id =' . $product_id,
+                'ci.product_id = ?' => $product_id,
             ])
             ->where([
-                'basket_id =' . "'" . $basket_id . "'",
+                'basket_id = ?' => $basket_id,
             ]);
 
 

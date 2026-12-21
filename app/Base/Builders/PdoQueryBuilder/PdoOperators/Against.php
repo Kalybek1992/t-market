@@ -5,12 +5,12 @@ namespace App\Base\Builders\PdoQueryBuilder\PdoOperators;
 use App\Base\Builders\PdoQueryBuilder\PdoOperators\Base\Operators;
 
 /**
- * Class Limit represents a LIMIT clause in a SQL query.
+ * Class Against builds a full-text MATCH ... AGAINST clause with bound parameters.
  */
 class Against extends Operators
 {
     /**
-     * @var string The limit value for the SQL query.
+     * @var string The text value.
      */
     protected string $text;
 
@@ -19,11 +19,16 @@ class Against extends Operators
     protected array $where;
 
     /**
-     * Limit constructor.
-     *
-     * @param string $text The text value.
+     * Values for bound placeholders in SQL order.
      */
-    public function __construct(array $parameters, string $text, array $where)
+    public array $condition_values = [];
+
+    /**
+     * @param array $parameters Columns for MATCH(...)
+     * @param string $text Search text
+     * @param array $where Extra conditions (column => value)
+     */
+    public function __construct(array $parameters, string $text, array $where = [])
     {
         $this->text = $text;
         $this->parameters = $parameters;
@@ -31,39 +36,48 @@ class Against extends Operators
     }
 
     /**
-     * Generates a query string for the LIMIT clause.
+     * Generates a WHERE clause with MATCH ... AGAINST using placeholders.
      *
      * @param string|null $alias_name The alias name for the table, not used in this method.
-     * @return string The generated query string for the LIMIT clause.
+     * @return string The generated query string.
      */
     public function getQuery(?string $alias_name = null): string
     {
         $parameter_str = '';
-        $where = '';
+        $lastParameterKey = array_key_last($this->parameters);
 
         foreach ($this->parameters as $key => $parameter) {
-            $parameter_str .= "$parameter";
+            $parameter_str .= (string) $parameter;
 
-            if ($this->parameters[$key + 1] ?? false) {
-                $parameter_str .= ", ";
+            if ($key !== $lastParameterKey) {
+                $parameter_str .= ', ';
             }
         }
 
-        if (!$this->where) {
-            return "WHERE MATCH($parameter_str) AGAINST('" . $this->text . "*' IN BOOLEAN MODE)";
-        }
+        $conditions = [];
 
-
-        $lastKey = array_key_last($this->where);
         foreach ($this->where as $key => $value) {
-            if (!$key === $lastKey) {
-                $where .= $key . ' = ' . $value;
-            } else {
-                $where .= $key . ' = ' . $value . ' AND ';
+            if (is_int($key)) {
+                $conditions[] = (string) $value;
+                continue;
             }
+
+            $conditions[] = $key . ' = ?';
+            $this->condition_values[] = $value;
         }
 
+        $safeText = trim(preg_replace('/[+\-<>()~*"@]+/u', ' ', $this->text));
+        $safeText = trim(preg_replace('/\s+/u', ' ', $safeText));
 
-        return "WHERE $where MATCH($parameter_str) AGAINST('" . $this->text . "*' IN BOOLEAN MODE)";
+        if ($safeText === '') {
+            $conditions[] = '1 = 0';
+
+            return 'WHERE ' . implode(' AND ', $conditions);
+        }
+
+        $conditions[] = "MATCH($parameter_str) AGAINST(? IN BOOLEAN MODE)";
+        $this->condition_values[] = $safeText . '*';
+
+        return 'WHERE ' . implode(' AND ', $conditions);
     }
 }
