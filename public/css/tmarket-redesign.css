@@ -4646,3 +4646,13 @@
         min-height: 260px;
     }
 }
+
+/* ==========================================================================
+   Profile: mobile layout without floating chat overlap (M10)
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+    body:has(.tm-page-profile) .chat-assistant {
+        display: none !important;
+    }
+}

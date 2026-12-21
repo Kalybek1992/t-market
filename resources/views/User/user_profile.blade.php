@@ -50,7 +50,7 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Личный кабинет']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261224a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261225a">
 
     <div class="tm-redesign tm-page-profile" data-profile-name="{{ $userDisplayName }}">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -260,7 +260,7 @@
                             <div class="tm-panel-head">
                                 <div>
                                     <h2>Быстрые действия</h2>
-                                    <p>Заказы, избранное и связь</p>
+                                    <p>Заказы, избранное, доставка и связь</p>
                                 </div>
                             </div>
 
@@ -302,6 +302,24 @@
                                     </span>
                                     <span class="tm-action-row__side">
                                         <b>{{ $profileUnreadNotifications }}</b>
+                                        @include('Partials.icon', ['name' => 'chevron-right'])
+                                    </span>
+                                </a>
+                                <a href="{{ url('/delivery') }}" class="tm-action-row">
+                                    <span class="tm-action-row__label">
+                                        <span class="tm-action-row__icon">@include('Partials.icon', ['name' => 'truck'])</span>
+                                        Доставка и оплата
+                                    </span>
+                                    <span class="tm-action-row__side">
+                                        @include('Partials.icon', ['name' => 'chevron-right'])
+                                    </span>
+                                </a>
+                                <a href="{{ url('/about') }}" class="tm-action-row">
+                                    <span class="tm-action-row__label">
+                                        <span class="tm-action-row__icon">@include('Partials.icon', ['name' => 'info'])</span>
+                                        О нас
+                                    </span>
+                                    <span class="tm-action-row__side">
                                         @include('Partials.icon', ['name' => 'chevron-right'])
                                     </span>
                                 </a>

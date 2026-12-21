@@ -29,7 +29,7 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Поддержка']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261224a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261225a">
 
     <div class="tm-redesign tm-page-support">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
