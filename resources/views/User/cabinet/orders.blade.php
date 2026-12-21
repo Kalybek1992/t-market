@@ -188,9 +188,6 @@
                                                                 <p class="tm-order-detail__number">
                                                                     <span>Заказ № {{ $groupAnchor }}</span>
                                                                     @include('Partials.order_status', ['statusInfo' => $statusInfo])
-                                                                    @if($isCartGroup)
-                                                                        <span class="tm-tag tm-order-detail__source">Из корзины</span>
-                                                                    @endif
                                                                 </p>
                                                                 @if($singleItemUrl)
                                                                     <a class="tm-order-detail__name tm-order-link" href="{{ $singleItemUrl }}">{{ $groupTitle }}</a>

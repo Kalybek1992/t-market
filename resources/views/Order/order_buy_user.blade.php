@@ -92,7 +92,7 @@
         ],
     ])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261253a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261254a">
 
     <div class="tm-redesign tm-page-order">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
