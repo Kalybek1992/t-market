@@ -25,11 +25,10 @@ class checkAuthMiddleware
             return $next($request);
         }
 
-        $key = "kali150315";  // Это ключ шифрования
-        $encrypted_data = openssl_decrypt($auth_token, 'AES-128-ECB', $key);
-        $check_user = $encrypted_data === false
+        $decrypted_token = auth_token_decrypt($auth_token);
+        $check_user = $decrypted_token === ''
             ? null
-            : BuyerUsersLM::getUsersTokenData($encrypted_data);
+            : BuyerUsersLM::getUsersTokenData($decrypted_token);
 
         if ($check_user) {
             $auth = true;

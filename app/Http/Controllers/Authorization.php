@@ -21,12 +21,12 @@ class Authorization extends Controller
             'token' => 'required|string',
         ]);
 
-        $key = "kali150315";  // Это ключ шифрования
         $token = $request->input('token');
-        $encrypted_data = openssl_decrypt($token, 'AES-128-ECB', $key);
-        $encrypted_data = $encrypted_data === false ? '' : $encrypted_data;
+        $decrypted_token = auth_token_decrypt($token);
 
-        $check_user = BuyerUsersLM::getUsersToken($encrypted_data);
+        $check_user = $decrypted_token === ''
+            ? null
+            : BuyerUsersLM::getUsersToken($decrypted_token);
 
         //Log:
         //info('token:', [$check_user]);
@@ -59,8 +59,7 @@ class Authorization extends Controller
             return response()->json(['authenticated' => false]);
         }
 
-        $key = "kali150315";  // Это ключ шифрования
-        $encrypted_data = openssl_encrypt($check_user->token, 'AES-128-ECB', $key);
+        $encrypted_data = auth_token_encrypt((string) $check_user->token);
 
         return response()->json([
             'authenticated' => true,

@@ -129,7 +129,7 @@ class RegistrationUser extends Controller
             //'email' => $email,
             'name' => $name,
             'token' => $token,
-            'password' => $password,
+            'password' => password_hash($password, PASSWORD_DEFAULT),
             'region_id' => $region_id,
             'district_id' => $district_id,
             'address' => $address,
@@ -146,8 +146,7 @@ class RegistrationUser extends Controller
             // Уведомления не должны мешать регистрации.
         }
 
-        $key = "kali150315";  // Это ключ шифрования
-        $encrypted_data = openssl_encrypt($token, 'AES-128-ECB', $key);
+        $encrypted_data = auth_token_encrypt($token);
 
         return response()->json([
             'message' => 'Регистрация прошла успешно.',

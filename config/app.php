@@ -103,6 +103,8 @@ return [
 
     'key' => env('APP_KEY'),
 
+    'auth_token_key' => env('AUTH_TOKEN_KEY'),
+
     'previous_keys' => [
         ...array_filter(
             explode(',', env('APP_PREVIOUS_KEYS', ''))

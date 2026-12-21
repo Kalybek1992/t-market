@@ -11,6 +11,7 @@ services:
       APP_NAME: "T-MARKET"
       APP_ENV: local
       APP_KEY: "${APP_KEY}"
+      AUTH_TOKEN_KEY: "${AUTH_TOKEN_KEY:-}"
       APP_DEBUG: "true"
       APP_TIMEZONE: UTC
       APP_URL: "http://localhost:${APP_PORT:-8080}"

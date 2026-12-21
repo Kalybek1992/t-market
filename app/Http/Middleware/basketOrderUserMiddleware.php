@@ -24,9 +24,10 @@ class basketOrderUserMiddleware
             return $next($request);
         }
 
-        $key = "kali150315";  // Это ключ шифрования
-        $encrypted_data = openssl_decrypt($auth_token, 'AES-128-ECB', $key);
-        $check_user = BuyerUsersLM::getUsersTokenData($encrypted_data);
+        $decrypted_token = auth_token_decrypt($auth_token);
+        $check_user = $decrypted_token === ''
+            ? []
+            : BuyerUsersLM::getUsersTokenData($decrypted_token);
 
 
         BuyerUsers::$user = $check_user;

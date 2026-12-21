@@ -127,16 +127,42 @@ class BuyerUsersLM
 
     public static function getUsersLogin($phone, $password)
     {
-        $build = BuyerUsers::newQueryBuilder()
-            ->select(['*'])
-            ->where([
-                'phone =' . "'" . $phone . "'",
-                'password =' . "'" . $password . "'",
-            ])
-            ->limit(1);
+        $user = \Illuminate\Support\Facades\DB::table('buyer_users')
+            ->where('phone', (string) $phone)
+            ->first();
 
+        if (!$user || !is_string($user->password ?? null) || $user->password === '') {
+            return null;
+        }
 
-        return PdoConnector::execute($build)[0] ?? [];
+        $stored = (string) $user->password;
+        $info = password_get_info($stored);
+        $isHashed = ($info['algoName'] ?? 'unknown') !== 'unknown';
+
+        if ($isHashed) {
+            if (!password_verify((string) $password, $stored)) {
+                return null;
+            }
+
+            if (password_needs_rehash($stored, PASSWORD_DEFAULT)) {
+                \Illuminate\Support\Facades\DB::table('buyer_users')
+                    ->where('id', $user->id)
+                    ->update(['password' => password_hash((string) $password, PASSWORD_DEFAULT)]);
+            }
+        } else {
+            // Старый открытый пароль: проверяем и сразу перехешируем.
+            if (!hash_equals($stored, (string) $password)) {
+                return null;
+            }
+
+            \Illuminate\Support\Facades\DB::table('buyer_users')
+                ->where('id', $user->id)
+                ->update(['password' => password_hash((string) $password, PASSWORD_DEFAULT)]);
+        }
+
+        unset($user->password);
+
+        return $user;
     }
 
 

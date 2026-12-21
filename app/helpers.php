@@ -407,6 +407,53 @@ if (!function_exists('format_display_phone')) {
     }
 }
 
+if (!function_exists('auth_token_key')) {
+    /**
+     * 16-байтовый ключ для AES-128-ECB шифрования cookie auth_token.
+     * Берётся из AUTH_TOKEN_KEY (.env); если переменная не задана —
+     * детерминированно выводится из APP_KEY.
+     */
+    function auth_token_key(): string
+    {
+        $configured = (string) config('app.auth_token_key', '');
+        if ($configured !== '') {
+            return substr($configured, 0, 16);
+        }
+
+        $appKey = (string) config('app.key', '');
+        if (str_starts_with($appKey, 'base64:')) {
+            $decoded = base64_decode(substr($appKey, 7), true);
+            if ($decoded !== false) {
+                $appKey = $decoded;
+            }
+        }
+
+        return substr(hash('sha256', $appKey, true), 0, 16);
+    }
+}
+
+if (!function_exists('auth_token_encrypt')) {
+    function auth_token_encrypt(string $token): string
+    {
+        $encrypted = openssl_encrypt($token, 'AES-128-ECB', auth_token_key());
+
+        return is_string($encrypted) ? $encrypted : '';
+    }
+}
+
+if (!function_exists('auth_token_decrypt')) {
+    function auth_token_decrypt(?string $payload): string
+    {
+        if ($payload === null || $payload === '') {
+            return '';
+        }
+
+        $decrypted = openssl_decrypt($payload, 'AES-128-ECB', auth_token_key());
+
+        return is_string($decrypted) ? $decrypted : '';
+    }
+}
+
 if (!function_exists('order_status_meta')) {
     /**
      * Четыре статуса заказа: в обработке → оплачен → в пути → в пункте выдачи.
