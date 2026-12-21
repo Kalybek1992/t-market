@@ -53,22 +53,26 @@
                 </div>
 
                 <div class="tmcat-sidebar__scroll">
-                    <nav class="tmcat-cats" aria-label="Категории товаров">
-                        <div class="tmcat-filter-title">Категории</div>
-                        <a class="tmcat-cat" href="{{ url('/catalog') }}">Все категории</a>
-                        @foreach(($allCategories ?? []) as $sideCategory)
-                            @php
-                                $sideCategoryId = (int) ($sideCategory['id'] ?? 0);
-                                $isActiveCategory = $sideCategoryId === (int) $category;
-                            @endphp
-                            <a class="tmcat-cat{{ $isActiveCategory ? ' is-active' : '' }}"
-                               href="{{ url($sideCategory['url'] ?? '/catalog') }}"
-                               @if($isActiveCategory) aria-current="page" @endif>
-                                {{ $sideCategory['name'] ?? 'Категория' }}
+                    @php
+                        $currentSidebarCategory = null;
+                        foreach (($allCategories ?? []) as $sideCategory) {
+                            if ((int) ($sideCategory['id'] ?? 0) === (int) $category) {
+                                $currentSidebarCategory = $sideCategory;
+                                break;
+                            }
+                        }
+                    @endphp
+                    <nav class="tmcat-cats" aria-label="Текущая категория">
+                        <div class="tmcat-filter-title">Категория</div>
+                        @if($currentSidebarCategory)
+                            <a class="tmcat-cat is-active"
+                               href="{{ url($currentSidebarCategory['url'] ?? '/catalog') }}"
+                               aria-current="page">
+                                {{ $currentSidebarCategory['name'] ?? $span }}
                             </a>
-                            @if($isActiveCategory && !empty($sideCategory['subcategories']))
+                            @if(!empty($currentSidebarCategory['subcategories']))
                                 <div class="tmcat-subcats">
-                                    @foreach($sideCategory['subcategories'] as $sideSubcategory)
+                                    @foreach($currentSidebarCategory['subcategories'] as $sideSubcategory)
                                         @php
                                             $sideSubcategoryId = (int) ($sideSubcategory['id'] ?? 0);
                                             $isActiveSubcategory = $sideSubcategoryId === (int) $subcategory;
@@ -93,7 +97,9 @@
                                     @endforeach
                                 </div>
                             @endif
-                        @endforeach
+                        @else
+                            <a class="tmcat-cat is-active" href="{{ url()->current() }}" aria-current="page">{{ $span }}</a>
+                        @endif
                     </nav>
 
                     <form class="tmcat-filter-form" method="GET" action="{{ url()->current() }}" data-catalog-filter-form>
