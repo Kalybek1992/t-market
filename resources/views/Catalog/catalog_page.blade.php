@@ -27,7 +27,7 @@
         $span = $categories_breadcrumbs ? end($categories_breadcrumbs)['name'] : 'Каталог';
     @endphp
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-catalog.css') }}?v=20261244a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-catalog.css') }}?v=20261245a">
 
     <div class="container py-3 tmcat-page" id="col1"
          data-category="{{ $category }}"
