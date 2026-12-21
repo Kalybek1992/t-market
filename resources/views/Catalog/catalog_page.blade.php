@@ -27,7 +27,7 @@
         $span = $categories_breadcrumbs ? end($categories_breadcrumbs)['name'] : 'Каталог';
     @endphp
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-catalog.css') }}?v=20261247a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-catalog.css') }}?v=20261248a">
 
     <div class="container py-3 tmcat-page" id="col1"
          data-category="{{ $category }}"
@@ -142,7 +142,17 @@
             <div class="tmcat-main">
                 <div class="tmcat-main-head">
                     <h2 class="similar-products-title tmcat-title">
-                        <i class="bi bi-tags"></i> {{ $span }}
+                        @if(!empty($categoryTree['svg']))
+                            <img class="tmcat-title__icon"
+                                 src="/icon/catalog/{{ $categoryTree['svg'] }}"
+                                 alt=""
+                                 width="30"
+                                 height="30"
+                                 loading="eager">
+                        @else
+                            <i class="bi bi-tags" aria-hidden="true"></i>
+                        @endif
+                        <span>{{ $span }}</span>
                     </h2>
                     <button type="button" class="tmcat-mobile-toggle" data-catalog-sidebar-open aria-controls="tmCatalogSidebar" aria-expanded="false">
                         <span class="tmcat-mobile-toggle__icon" aria-hidden="true">

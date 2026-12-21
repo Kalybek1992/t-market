@@ -362,10 +362,25 @@
 .tmcat-title {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     margin: 0 !important;
     font-size: 30px;
     line-height: 1.15;
+}
+
+.tmcat-title__icon {
+    display: block;
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+    .tmcat-title__icon {
+        width: 26px;
+        height: 26px;
+    }
 }
 
 .tmcat-mobile-toggle {
