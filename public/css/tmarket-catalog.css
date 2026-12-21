@@ -359,6 +359,10 @@
     margin-bottom: 18px;
 }
 
+.tmcat-main-head .tmcat-title {
+    color: #B3B3B3;
+}
+
 .tmcat-title {
     display: flex;
     align-items: center;
