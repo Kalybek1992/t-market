@@ -30,6 +30,19 @@
             return (is_array($images) && count($images) > 0) ? $images[0] : '/image/TestProductImg/product-test.png';
         };
 
+        $decodeOrderAttributes = static function ($json) {
+            if (is_string($json)) {
+                $json = json_decode($json, true);
+            }
+            if (is_string($json)) {
+                $json = json_decode($json, true);
+            }
+            return is_array($json) ? array_filter($json, static function ($value) {
+                if (is_array($value)) return count($value) > 0;
+                return $value !== null && $value !== '';
+            }) : [];
+        };
+
         $ordersList = is_array($orders ?? null) ? $orders : (array) ($orders ?? []);
         $statusMap = [];
         foreach ([0, 1, 2, 3] as $statusValue) {
@@ -84,7 +97,7 @@
         ],
     ])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261223a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261223b">
 
     <div class="tm-redesign tm-page-orders">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -133,6 +146,10 @@
                                     $groupItemsCount = count($groupItems);
                                     $groupTotal = (float) ($group['total'] ?? 0);
                                     $groupQuantity = (int) ($group['quantity'] ?? 0);
+                                    $isSingleProductOrder = !$isCartGroup && $groupItemsCount === 1;
+                                    $singleItemAttributes = $isSingleProductOrder
+                                        ? $decodeOrderAttributes($firstItem->product_attributes ?? null)
+                                        : [];
                                     $groupTitle = $isCartGroup
                                         ? $groupItemsCount . ' ' . plural_ru($groupItemsCount, 'товар', 'товара', 'товаров') . ' в заказе'
                                         : ($firstItem->product_name ?? 'Товар');
@@ -170,20 +187,14 @@
                                     </summary>
 
                                     <div class="tm-order-detail__body">
+                                        @if(!$isSingleProductOrder)
                                         <div class="tm-order-products">
                                             @foreach($groupItems as $item)
                                                 @php
                                                     $itemImage = $decodeOrderImage($item->product_image ?? null);
                                                     $itemUrl = url(product_path(['id' => $item->product_id ?? 0, 'slug' => $item->product_slug ?? '']));
                                                     $itemTotal = (float) ($item->total_amount ?? (($item->product_price ?? 0) * ($item->quantity ?? 1)));
-                                                    $rawItemAttributes = $item->product_attributes ?? null;
-                                                    if (is_string($rawItemAttributes)) {
-                                                        $rawItemAttributes = json_decode($rawItemAttributes, true);
-                                                    }
-                                                    $itemAttributes = is_array($rawItemAttributes) ? array_filter($rawItemAttributes, static function ($value) {
-                                                        if (is_array($value)) return count($value) > 0;
-                                                        return $value !== null && $value !== '';
-                                                    }) : [];
+                                                    $itemAttributes = $decodeOrderAttributes($item->product_attributes ?? null);
                                                 @endphp
                                                 <div class="tm-order-product">
                                                     <img class="tm-order-product__thumb" src="{{ asset($itemImage) }}" alt="{{ $item->product_name ?? 'Товар' }}" loading="lazy" width="56" height="56">
@@ -205,6 +216,7 @@
                                                 </div>
                                             @endforeach
                                         </div>
+                                        @endif
 
                                         <div class="tm-order-detail__grid">
                                             <div>
@@ -227,6 +239,16 @@
                                                 <span class="tm-order-detail__label">Адрес доставки</span>
                                                 <span class="tm-order-detail__value">{{ $recipientAddress }}</span>
                                             </div>
+                                            @if($isSingleProductOrder && $singleItemAttributes)
+                                                <div class="tm-order-detail__field--wide">
+                                                    <span class="tm-order-detail__label">Характеристики</span>
+                                                    <span class="tm-order-detail__value">
+                                                        @foreach($singleItemAttributes as $attrName => $attrValue)
+                                                            {{ $attrName }}: {{ is_array($attrValue) ? implode(', ', $attrValue) : $attrValue }}@if(!$loop->last) · @endif
+                                                        @endforeach
+                                                    </span>
+                                                </div>
+                                            @endif
                                             @if($groupStatus >= 1)
                                                 <div>
                                                     <span class="tm-order-detail__label">Оплачено</span>
@@ -256,10 +278,17 @@
                                                 @include('Partials.icon', ['name' => 'shield-check'])
                                                 {{ $statusInfo['note'] }}
                                             </span>
-                                            <a href="{{ url('/support') }}?order_id={{ $groupAnchor }}" class="tm-link">
-                                                Вопрос по заказу
-                                                @include('Partials.icon', ['name' => 'arrow-right'])
-                                            </a>
+                                            @if($isSingleProductOrder && $firstItem)
+                                                <a href="{{ support_question_url($firstItem, $groupAnchor) }}" class="tm-link tm-order-detail__ask">
+                                                    @include('Partials.icon', ['name' => 'support', 'size' => 15])
+                                                    Задать вопрос по товару
+                                                </a>
+                                            @else
+                                                <a href="{{ url('/support') }}?order_id={{ $groupAnchor }}" class="tm-link">
+                                                    Вопрос по заказу
+                                                    @include('Partials.icon', ['name' => 'arrow-right'])
+                                                </a>
+                                            @endif
                                         </div>
                                     </div>
                                 </details>

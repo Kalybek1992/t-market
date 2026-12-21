@@ -1082,6 +1082,10 @@
     gap: 14px 24px;
 }
 
+.tm-order-detail__field--wide {
+    grid-column: 1 / -1;
+}
+
 .tm-order-detail__label {
     display: block;
     margin-bottom: 3px;

@@ -17,7 +17,7 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Корзина']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261223a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261223b">
 
     <div class="tm-redesign tm-page-cart"
          data-cart-root
