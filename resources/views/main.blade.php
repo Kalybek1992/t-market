@@ -936,9 +936,9 @@
         </div>
 
         <div class="header-lang">
-            <a class="header-user" href="#">
+            <span class="header-user" role="img" aria-label="Язык сайта: русский" title="Русский язык">
                 <div class="user__icon-img lang">RU</div>
-            </a>
+            </span>
         </div>
     </nav>
 </header>
@@ -960,9 +960,9 @@
         </a>
 
         <div class="header-lang">
-            <a class="header-user" href="#">
+            <span class="header-user" role="img" aria-label="Язык сайта: русский" title="Русский язык">
                 <div class="user__icon-img">RU</div>
-            </a>
+            </span>
         </div>
     </div>
 
@@ -1859,7 +1859,7 @@
             background: none;
             padding: 0;
             margin: 0;
-            cursor: pointer;
+            cursor: default;
         }
 
         .header-lang .user__icon-img {
@@ -2772,20 +2772,6 @@
             </span>
         </div>
 
-        <div class="download-offer">
-            <a href="#">
-                <div class="app-store">
-                    <img src="/icon/app-store.svg">
-                </div>
-            </a>
-
-            <a href="#">
-                <div class="google-play">
-                    <img src="/icon/google-play.svg">
-                </div>
-            </a>
-        </div>
-
         <div class="protection-rights">
             <span class="protection-text">
                 © {{ date('Y') }} T-MARKET. Все права защищены.
@@ -2814,7 +2800,7 @@
             <span class="email-value">uzakbaevaanar60@gmail.com</span>
         </a>
 
-        <a href="tel:+1234567890" class="phone">+996 (558) 558-899</a>
+        <a href="tel:+996558558899" class="phone">+996 (558) 558-899</a>
 
         <!-- Кнопка Telegram -->
         <a class="telegram-btn" href="https://t.me/Kali6789">
@@ -2823,21 +2809,21 @@
         </a>
 
         <div class="social-media">
-            <a href="https://www.instagram.com/kalybek538?igsh=NG5xZnltMDF6cnRr&utm_source=ig_contact_invite">
+            <a href="https://www.instagram.com/kalybek538?igsh=NG5xZnltMDF6cnRr&utm_source=ig_contact_invite" target="_blank" rel="noopener" aria-label="T-MARKET в Instagram" title="Instagram">
                 <div class="Instagram">
-                    <img src="/icon/instagram.svg">
+                    <img src="/icon/instagram.svg" alt="Instagram">
                 </div>
             </a>
 
-            <a href="https://t.me/Kali6789">
+            <a href="https://t.me/Kali6789" target="_blank" rel="noopener" aria-label="T-MARKET в Telegram" title="Telegram">
                 <div class="telegram">
-                    <img src="/icon/telegram.svg">
+                    <img src="/icon/telegram.svg" alt="Telegram">
                 </div>
             </a>
 
-            <a href="https://youtube.com/@anaruzakbaeva-z7b?si=Pf8MK0FlHrmVzef0">
+            <a href="https://youtube.com/@anaruzakbaeva-z7b?si=Pf8MK0FlHrmVzef0" target="_blank" rel="noopener" aria-label="T-MARKET на YouTube" title="YouTube">
                 <div class="youtube">
-                    <img src="/icon/youtube.svg">
+                    <img src="/icon/youtube.svg" alt="YouTube">
                 </div>
             </a>
 

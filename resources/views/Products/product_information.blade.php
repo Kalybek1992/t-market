@@ -123,7 +123,7 @@
                                 </button>
                             </div>
 
-                            <div class="product-delivery">Доставка по Кыргызстану — 1–3 дня</div>
+                            <div class="product-delivery">Доставка до пункта выдачи — 2–7 рабочих дней</div>
                             <div class="product-seller mt-2">
                                 Продавец: <a href="{{ url('/shops/' . $seller['id']) }}">{{ $seller['name'] }}</a>
                             </div>
