@@ -2772,6 +2772,20 @@
             </span>
         </div>
 
+        <div class="download-offer">
+            <a href="#" aria-label="T-MARKET в App Store — скоро" title="Скоро в App Store">
+                <div class="app-store">
+                    <img src="/icon/app-store.svg" alt="App Store">
+                </div>
+            </a>
+
+            <a href="#" aria-label="T-MARKET в Google Play — скоро" title="Скоро в Google Play">
+                <div class="google-play">
+                    <img src="/icon/google-play.svg" alt="Google Play">
+                </div>
+            </a>
+        </div>
+
         <div class="protection-rights">
             <span class="protection-text">
                 © {{ date('Y') }} T-MARKET. Все права защищены.
