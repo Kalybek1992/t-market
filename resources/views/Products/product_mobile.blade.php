@@ -5,7 +5,7 @@
     $mobileInCart = !empty($isInCart ?? false);
 @endphp
 
-<div class="product-mobile">
+<div class="product-mobile" data-stock="{{ (int) ($product->quantity ?? 0) }}">
     <div class="gallery pm-gallery">
         <div class="gallery-main pm-gallery-main">
             <span class="pm-gallery-counter" id="pmGalleryCounter">1 / {{ max(1, $mobileImagesCount) }}</span>

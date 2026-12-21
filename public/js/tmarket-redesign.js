@@ -593,6 +593,7 @@
         const deliveryCost = Number(checkoutGrid?.dataset.deliveryCost || 0);
 
         let currentQuantity = 1;
+        let stockWarning = null;
 
         if (qtyRoot && unitPriceEl) {
             const unitPrice = Number(unitPriceEl.dataset.unitPrice || 0);
@@ -601,7 +602,16 @@
             const output = qtyRoot.querySelector('[data-qty-value]');
             const itemPrice = root.querySelector('[data-item-price]');
             let quantity = Math.max(1, Number(output?.textContent || 1));
-            const MAX_QTY = 99;
+            const maxStockAttr = parseInt(checkoutGrid?.dataset.maxStock ?? '', 10);
+            const stockLimit = Number.isFinite(maxStockAttr) ? Math.max(0, maxStockAttr) : 99;
+            const MAX_QTY = Math.max(1, Math.min(99, stockLimit > 0 ? stockLimit : 1));
+
+            if (stockLimit <= 0) {
+                stockWarning = 'Этого товара нет в наличии.';
+            } else if (quantity > MAX_QTY) {
+                stockWarning = `В наличии только ${MAX_QTY} шт. Количество уменьшено до ${MAX_QTY}.`;
+                quantity = MAX_QTY;
+            }
 
             const syncQty = () => {
                 quantity = Math.min(MAX_QTY, Math.max(1, quantity));
@@ -667,6 +677,8 @@
             orderError.hidden = false;
             orderError.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
         }
+
+        if (stockWarning) showOrderError(stockWarning);
 
         confirmButtons.forEach((button) => {
             button.addEventListener('click', () => {

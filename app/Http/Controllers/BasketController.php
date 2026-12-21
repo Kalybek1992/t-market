@@ -13,6 +13,7 @@ use App\Project\Models\BuyerUsers;
 use App\Project\Models\Users;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BasketController extends Controller
 {
@@ -95,11 +96,11 @@ class BasketController extends Controller
     {
         $request->validate([
             'product_id' => 'required|integer',
-            'quantity' => 'required|integer',
+            'quantity' => 'required|integer|min:1',
             'attributes' => 'sometimes|required|json',
         ]);
 
-        $basket_id = sha1($request->userAgent());;
+        $basket_id = sha1($request->userAgent());
         $product_id = $request->input('product_id');
         $quantity = $request->input('quantity');
         $attributes = $request->input('attributes') ?? NULL;
@@ -107,6 +108,14 @@ class BasketController extends Controller
 
         //Log:
         //info('token:', [$attributes]);
+
+        $productRow = DB::table('products')->where('id', $product_id)->first();
+        if (!$productRow) {
+            return response()->json([
+                'error' => 'product_not_found',
+                'message' => 'Товар не найден.',
+            ], 404);
+        }
 
         if (!$basket) {
             BasketsLM::setNowBasket([
@@ -119,6 +128,22 @@ class BasketController extends Controller
         }
 
         $product = CartItemsLM::getProductId($basket->id, $product_id);
+        $available = max(0, (int) ($productRow->quantity ?? 0));
+        $existingQty = $product ? (int) $product->quantity : 0;
+        $requestedTotal = $existingQty + (int) $quantity;
+
+        if ($requestedTotal > $available) {
+            $message = $available > 0
+                ? 'В наличии только ' . $available . ' шт.' . ($existingQty > 0 ? ' (в корзине уже ' . $existingQty . ' шт.)' : '')
+                : 'Этого товара нет в наличии.';
+
+            return response()->json([
+                'error' => 'stock_exceeded',
+                'message' => $message,
+                'available' => $available,
+                'in_cart' => $existingQty,
+            ], 422);
+        }
 
         if (!$product) {
             CartItemsLM::setProductCart([
@@ -181,10 +206,9 @@ class BasketController extends Controller
             'quantity' => 'required|integer|min:1',
         ]);
 
-        $basket_id = sha1($request->userAgent());;
+        $basket_id = sha1($request->userAgent());
         $product_id = $request->input('product_id');
         $quantity = $request->input('quantity');
-
         $basket = BasketsLM::getBasketId($basket_id);
 
         if (!$basket) {
@@ -194,6 +218,26 @@ class BasketController extends Controller
         //Log:
         //info('token:', [$product_id]);
 
+        $productRow = DB::table('products')->where('id', $product_id)->first();
+        if (!$productRow) {
+            return response()->json([
+                'error' => 'product_not_found',
+                'message' => 'Товар не найден.',
+            ], 404);
+        }
+
+        $available = max(0, (int) ($productRow->quantity ?? 0));
+        if ((int) $quantity > $available) {
+            $message = $available > 0
+                ? 'В наличии только ' . $available . ' шт.'
+                : 'Этого товара нет в наличии.';
+
+            return response()->json([
+                'error' => 'stock_exceeded',
+                'message' => $message,
+                'available' => $available,
+            ], 422);
+        }
 
         CartItemsLM::updateProductId(
             $basket->id,

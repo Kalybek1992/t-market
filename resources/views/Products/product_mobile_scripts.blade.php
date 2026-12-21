@@ -5,6 +5,7 @@
 
         const qtyInput = document.getElementById('productQuantityInput');
         const qtyValue = document.getElementById('mobileQuantityValue');
+        const maxStock = Math.max(1, parseInt(productMobile.dataset.stock || qtyInput?.dataset.maxStock || '', 10) || 99);
 
         function readQty() {
             const value = parseInt(qtyInput?.value, 10);
@@ -19,7 +20,7 @@
 
         document.querySelectorAll('[data-mobile-qty]').forEach(button => {
             button.addEventListener('click', function () {
-                const next = Math.max(1, Math.min(99, readQty() + (parseInt(this.dataset.mobileQty, 10) || 0)));
+                const next = Math.max(1, Math.min(maxStock, readQty() + (parseInt(this.dataset.mobileQty, 10) || 0)));
                 if (qtyInput) qtyInput.value = String(next);
                 syncQty();
             });

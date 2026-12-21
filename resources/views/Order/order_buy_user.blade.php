@@ -51,6 +51,7 @@
         $attributeSummary = $attributeSummaryParts ? implode(' · ', $attributeSummaryParts) : 'Характеристики уточнит менеджер';
 
         $productPrice = (float) ($product->price ?? 0);
+        $productStock = max(0, (int) ($product->quantity ?? 0));
         $quantity = max(1, (int) ($products_count ?? 1));
         $goodsTotal = $productPrice * $quantity;
         // TODO: временно отключено — стоимость доставки по районам/городам (prise_delivery) не сохраняем.
@@ -91,7 +92,7 @@
         ],
     ])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261227a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261228a">
 
     <div class="tm-redesign tm-page-order">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -113,6 +114,7 @@
             <div class="tm-checkout-grid"
                  data-product-id="{{ $product->id ?? '' }}"
                  data-unit-price="{{ $productPrice }}"
+                 data-max-stock="{{ $productStock }}"
                  data-delivery-cost="{{ $deliveryCost }}"
                  data-order-properties="{{ json_encode($orderProperties, JSON_UNESCAPED_UNICODE) }}">
                 <div class="tm-checkout-main">
@@ -133,6 +135,7 @@
                                     <a class="tm-order-item__name" href="{{ $productUrl }}">{{ $product->name ?? 'Товар' }}</a>
                                     <p class="tm-order-item__attrs">{{ $attributeSummary }}</p>
                                     <p class="tm-order-item__seller">Магазин: <strong>{{ $sellerName }}</strong></p>
+                                    <p class="tm-order-item__stock">{{ $productStock > 0 ? 'В наличии: ' . $productStock . ' шт.' : 'Нет в наличии' }}</p>
 
                                     <div class="tm-qty" data-qty role="group" aria-label="Количество товара">
                                         <button type="button" class="tm-qty__btn" data-qty-dec aria-label="Уменьшить количество">
@@ -319,5 +322,5 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261222a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261228a" defer></script>
 @endsection

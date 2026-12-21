@@ -14,6 +14,8 @@
     const orderButton = root.querySelector('#orderButton');
     const orderError = root.querySelector('#cartOrderError');
     const orderErrorText = root.querySelector('#cartOrderErrorText');
+    const stockError = root.querySelector('#cartStockError');
+    const stockErrorText = root.querySelector('#cartStockErrorText');
     const clearButton = root.querySelector('#clearCartBtn');
     const clearDialog = root.querySelector('#clearCartDialog');
     const confirmClearButton = root.querySelector('#confirmClearCartBtn');
@@ -88,6 +90,17 @@
         orderError.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
     }
 
+    function showStockError(message) {
+        if (!stockError) return;
+        if (stockErrorText) stockErrorText.textContent = message;
+        stockError.hidden = false;
+    }
+
+    function hideStockError() {
+        if (!stockError) return;
+        stockError.hidden = true;
+    }
+
     root.querySelectorAll('[data-qty-action]').forEach(button => {
         button.addEventListener('click', async function () {
             const item = this.closest('[data-cart-item]');
@@ -123,8 +136,21 @@
                     })
                 });
 
-                if (!response.ok) throw new Error('update_failed');
-                await response.json();
+                let data = null;
+                try {
+                    data = await response.json();
+                } catch (error) {
+                    data = null;
+                }
+
+                if (!response.ok) {
+                    input.value = currentQty;
+                    updateSummaryFromDom();
+                    showStockError((data && data.message) || 'Не удалось изменить количество. Попробуйте ещё раз.');
+                    return;
+                }
+
+                hideStockError();
             } catch (error) {
                 input.value = currentQty;
                 updateSummaryFromDom();
@@ -203,6 +229,7 @@
     orderButton?.addEventListener('click', async () => {
         if (orderPending) return;
         if (orderError) orderError.hidden = true;
+        hideStockError();
 
         orderPending = true;
         setOrderLoading(true);
@@ -226,7 +253,8 @@
             }
 
             if (!response.ok || !data || !data.success) {
-                throw new Error('order_failed');
+                showOrderError((data && data.message) || 'Не удалось оформить заказ. Проверьте соединение и попробуйте ещё раз.');
+                return;
             }
 
             updateHeaderBadge(0);

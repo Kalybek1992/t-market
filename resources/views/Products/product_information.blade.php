@@ -107,7 +107,7 @@
                             <div class="quantity-wrapper">
                                 <div class="quantity" role="group" aria-label="Количество товара">
                                     <button class="quantity-btn" type="button" data-delta="-1" aria-label="Уменьшить количество">&minus;</button>
-                                    <input class="quantity-input" id="productQuantityInput" type="text" value="1" readonly aria-label="Количество">
+                                    <input class="quantity-input" id="productQuantityInput" data-max-stock="{{ (int) ($product->quantity ?? 0) }}" type="text" value="1" readonly aria-label="Количество">
                                     <button class="quantity-btn" type="button" data-delta="1" aria-label="Увеличить количество">+</button>
                                 </div>
                                 <div class="product-delivery product-stock">В наличии: {{ $product->quantity }} шт.</div>
@@ -193,6 +193,7 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const productId = {{ (int) $product->id }};
+        const productStock = {{ (int) ($product->quantity ?? 0) }};
         const quantityInput = document.getElementById('productQuantityInput');
         const mainImage = document.getElementById('mainProductImage');
         const mobileImage = document.getElementById('mobileProductImage');
@@ -206,7 +207,8 @@
         document.querySelectorAll('.quantity-btn').forEach(button => {
             button.addEventListener('click', function () {
                 if (!quantityInput) return;
-                const next = Math.max(1, getQuantity() + parseInt(this.dataset.delta, 10));
+                const maxQty = productStock > 0 ? productStock : 1;
+                const next = Math.max(1, Math.min(maxQty, getQuantity() + parseInt(this.dataset.delta, 10)));
                 quantityInput.value = next;
             });
         });
@@ -553,10 +555,22 @@
                     attributes: JSON.stringify(attributes)
                 })
             })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.quantity !== undefined) {
-                        updateBasketBadge(data.quantity);
+                .then(async response => {
+                    let data = null;
+                    try {
+                        data = await response.json();
+                    } catch (error) {
+                        data = null;
+                    }
+                    return { ok: response.ok, data: data || {} };
+                })
+                .then(result => {
+                    if (!result.ok || result.data.error) {
+                        if (result.data.message) showCartToast(result.data.message);
+                        return;
+                    }
+                    if (result.data.quantity !== undefined) {
+                        updateBasketBadge(result.data.quantity);
                         setCartState(true);
                         showCartToast('Товар добавлен в корзину');
                     }

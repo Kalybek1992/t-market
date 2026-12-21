@@ -10,6 +10,8 @@ use App\Project\Models\Baskets;
 use App\Project\Models\BuyerUsers;
 use App\Project\Models\Products;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 
 class ProductsOrderController extends Controller
@@ -54,25 +56,80 @@ class ProductsOrderController extends Controller
         ]);
 
         $quantity = (int) $request->input('quantity');
+        $productId = (int) $request->input('product_id');
         $attributes = $request->input('properties') ?? null;
 
         $check_user = BuyerUsers::$user;
         $product = Products::$product;
 
-        OrdersLM::setProductOrder([
-            'user_id' => $check_user->id,
-            'product_id' => $product->id,
-            'quantity' => $quantity,
-            'status' => 0,
-            // TODO: временно отключено — стоимость доставки по районам/городам (prise_delivery) не сохраняем.
-            // 'delivery_fee' => $check_user->prise_delivery,
-            'delivery_fee' => 0,
-            'total_amount' => $product->price * $quantity,
-            'product_attributes' => json_encode($attributes, JSON_UNESCAPED_UNICODE),
-            'created_at' => time()
-        ]);
+        $outcome = null;
+        try {
+            $outcome = DB::transaction(function () use ($productId, $quantity, $attributes, $check_user) {
+                $productRow = DB::table('products')->where('id', $productId)->lockForUpdate()->first();
+                if (!$productRow) {
+                    return ['error' => response()->json([
+                        'error' => 'product_not_found',
+                        'message' => 'Товар не найден.',
+                    ], 404)];
+                }
 
-        OrderSendMassageLM::orderProduct($quantity, $attributes);
+                $available = max(0, (int) ($productRow->quantity ?? 0));
+                if ($quantity > $available) {
+                    $message = $available > 0
+                        ? 'В наличии только ' . $available . ' шт. Уменьшите количество.'
+                        : 'Этого товара нет в наличии.';
+
+                    return ['error' => response()->json([
+                        'error' => 'stock_exceeded',
+                        'message' => $message,
+                        'available' => $available,
+                    ], 422)];
+                }
+
+                $decremented = DB::table('products')
+                    ->where('id', $productId)
+                    ->where('quantity', '>=', $quantity)
+                    ->decrement('quantity', $quantity);
+
+                if ($decremented !== 1) {
+                    return ['error' => response()->json([
+                        'error' => 'stock_exceeded',
+                        'message' => 'Недостаточно товара на складе. Обновите страницу и попробуйте ещё раз.',
+                    ], 409)];
+                }
+
+                DB::table('orders')->insert([
+                    'user_id' => $check_user->id,
+                    'product_id' => $productId,
+                    'quantity' => $quantity,
+                    'status' => 0,
+                    // TODO: временно отключено — стоимость доставки по районам/городам (prise_delivery) не сохраняем.
+                    // 'delivery_fee' => $check_user->prise_delivery,
+                    'delivery_fee' => 0,
+                    'total_amount' => (float) $productRow->price * $quantity,
+                    'product_attributes' => json_encode($attributes, JSON_UNESCAPED_UNICODE),
+                    'created_at' => time(),
+                ]);
+
+                return ['ok' => true];
+            }, 3);
+        } catch (\Throwable $e) {
+            Log::error('confirmOrder failed: ' . $e->getMessage());
+            return response()->json([
+                'error' => 'order_failed',
+                'message' => 'Не удалось оформить заказ. Попробуйте ещё раз.',
+            ], 500);
+        }
+
+        if (isset($outcome['error'])) {
+            return $outcome['error'];
+        }
+
+        try {
+            OrderSendMassageLM::orderProduct($quantity, $attributes);
+        } catch (\Throwable $e) {
+            Log::error('confirmOrder telegram failed: ' . $e->getMessage());
+        }
 
         //Log:
         //info('token:', [$check_user->prise_delivery]);
@@ -84,59 +141,164 @@ class ProductsOrderController extends Controller
     {
         $check_user = BuyerUsers::$user;
         $basket = Baskets::$bascet;
-        $cart_items_insert = [];
-        $cart_orders_insert = [];
         $time = time();
-        $total_amount = 0;
-        $orders = CartItemsLM::getProducts($basket->id);
-        $quantity = 0;
 
-        if (!$orders){
+        $basketId = is_object($basket)
+            ? (int) ($basket->id ?? 0)
+            : (int) (is_array($basket) ? ($basket['id'] ?? 0) : 0);
+
+        if ($basketId <= 0) {
             return response()->json(['error' => 'no_products']);
         }
 
-        foreach ($orders as $order) {
-            $cart_items_insert[] = [
-                'orders_id' => $time,
-                'basket_id' => $basket->id,
-                'product_id' => $order->product_id,
-                'quantity' => $order->quantity,
-                'product_attributes' => $order->product_attributes,
-                'created_at' => time(),
-            ];
+        $outcome = null;
+        try {
+            $outcome = DB::transaction(function () use ($basketId, $check_user, $time) {
+                $cartItems = DB::table('cart_items')
+                    ->where('basket_id', $basketId)
+                    ->orderBy('product_id')
+                    ->orderBy('id')
+                    ->get();
 
-            $quantity += $order->quantity;
-            $total_amount += $order->quantity * $order->price;
+                if ($cartItems->isEmpty()) {
+                    return ['error' => response()->json(['error' => 'no_products'])];
+                }
+
+                $productIds = $cartItems
+                    ->pluck('product_id')
+                    ->map(static fn ($id) => (int) $id)
+                    ->unique()
+                    ->sort()
+                    ->values()
+                    ->all();
+
+                $products = DB::table('products')
+                    ->whereIn('id', $productIds)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
+
+                $needByProduct = [];
+                foreach ($cartItems as $item) {
+                    $pid = (int) $item->product_id;
+                    $need = (int) $item->quantity;
+                    $product = $products->get($pid);
+
+                    if (!$product) {
+                        return ['error' => response()->json([
+                            'error' => 'product_not_found',
+                            'message' => 'Один из товаров в корзине больше недоступен. Обновите корзину.',
+                        ], 422)];
+                    }
+
+                    $available = max(0, (int) ($product->quantity ?? 0));
+                    if ($need > $available) {
+                        $message = $available > 0
+                            ? 'Товар «' . $product->name . '»: в наличии ' . $available . ' шт., в корзине ' . $need . ' шт. Уменьшите количество.'
+                            : 'Товара «' . $product->name . '» нет в наличии.';
+
+                        return ['error' => response()->json([
+                            'error' => 'stock_exceeded',
+                            'message' => $message,
+                            'product_id' => $pid,
+                            'available' => $available,
+                        ], 422)];
+                    }
+
+                    $needByProduct[$pid] = ($needByProduct[$pid] ?? 0) + $need;
+                    if ($needByProduct[$pid] > $available) {
+                        $message = 'Товар «' . $product->name . '»: в наличии ' . $available . ' шт. Уменьшите количество в корзине.';
+
+                        return ['error' => response()->json([
+                            'error' => 'stock_exceeded',
+                            'message' => $message,
+                            'product_id' => $pid,
+                            'available' => $available,
+                        ], 422)];
+                    }
+                }
+
+                foreach ($needByProduct as $pid => $needQty) {
+                    $decremented = DB::table('products')
+                        ->where('id', $pid)
+                        ->where('quantity', '>=', $needQty)
+                        ->decrement('quantity', $needQty);
+
+                    if ($decremented !== 1) {
+                        throw new \RuntimeException('stock_changed');
+                    }
+                }
+
+                $cart_items_insert = [];
+                $cart_orders_insert = [];
+                $total_amount = 0;
+                $quantity = 0;
+
+                foreach ($cartItems as $item) {
+                    $pid = (int) $item->product_id;
+                    $itemQty = (int) $item->quantity;
+                    $product = $products->get($pid);
+                    $itemPrice = (float) ($product->price ?? 0);
+
+                    $cart_items_insert[] = [
+                        'orders_id' => $time,
+                        'basket_id' => $basketId,
+                        'product_id' => $pid,
+                        'quantity' => $itemQty,
+                        'product_attributes' => $item->product_attributes,
+                        'created_at' => $time,
+                    ];
+
+                    $cart_orders_insert[] = [
+                        'user_id' => $check_user->id,
+                        'product_id' => $pid,
+                        'quantity' => $itemQty,
+                        'status' => 0,
+                        // TODO: временно отключено — стоимость доставки по районам/городам (prise_delivery) не сохраняем.
+                        // 'delivery_fee' => $check_user->prise_delivery,
+                        'delivery_fee' => 0,
+                        'product_attributes' => $item->product_attributes,
+                        'total_amount' => $itemQty * $itemPrice,
+                        'created_at' => $time,
+                    ];
+
+                    $quantity += $itemQty;
+                    $total_amount += $itemQty * $itemPrice;
+                }
+
+                DB::table('cart_items_order')->insert($cart_items_insert);
+                DB::table('orders')->insert($cart_orders_insert);
+                DB::table('cart_items')->where('basket_id', $basketId)->delete();
+
+                return [
+                    'ok' => true,
+                    'quantity' => $quantity,
+                    'total_amount' => $total_amount,
+                ];
+            }, 3);
+        } catch (\Throwable $e) {
+            Log::error('confirmOrderBasket failed: ' . $e->getMessage());
+
+            return response()->json([
+                'error' => 'order_failed',
+                'message' => 'Не удалось оформить заказ. Обновите корзину и попробуйте ещё раз.',
+            ], 500);
         }
 
-
-        foreach ($orders as $order) {
-            $cart_orders_insert[] = [
-                'user_id' => $check_user->id,
-                'product_id' => $order->product_id,
-                'quantity' => $order->quantity,
-                'status'  => 0,
-                // TODO: временно отключено — стоимость доставки по районам/городам (prise_delivery) не сохраняем.
-                // 'delivery_fee' => $check_user->prise_delivery,
-                'delivery_fee' => 0,
-                'product_attributes' => $order->product_attributes,
-                'total_amount' => $order->quantity * $order->price,
-                'created_at' => time(),
-            ];
+        if (isset($outcome['error'])) {
+            return $outcome['error'];
         }
 
-        CartItemsOrdersLM::setProductCart($cart_items_insert);
-        OrdersLM::setProductOrder($cart_orders_insert);
-        CartItemsLM::clearBasket($basket->id);
-
-
-        OrderSendMassageLM::orderProductBasket(
-            $quantity,
-            $total_amount,
-            $time
-        );
-
-
+        try {
+            OrderSendMassageLM::orderProductBasket(
+                $outcome['quantity'],
+                $outcome['total_amount'],
+                $time
+            );
+        } catch (\Throwable $e) {
+            Log::error('confirmOrderBasket telegram failed: ' . $e->getMessage());
+        }
 
         return response()->json([
             'success' => 'ок'

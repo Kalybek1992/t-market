@@ -69,6 +69,7 @@ class BasketsLM
                 'p.name as name',
                 'p.description as description',
                 'p.price as price',
+                'p.quantity as stock_quantity',
                 'pi.image_urls as image_urls',
                 'pr.rating as rating',
                 'ci.quantity as quantity',

@@ -27,7 +27,7 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Корзина']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261227a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261228a">
 
     <div class="tm-redesign tm-page-cart"
          data-cart-root
@@ -81,6 +81,11 @@
                                     </div>
                                 </div>
 
+                                <div class="tm-note tm-note--error tm-cart-stock-error" id="cartStockError" role="alert" hidden>
+                                    @include('Partials.icon', ['name' => 'alert-circle'])
+                                    <span id="cartStockErrorText"></span>
+                                </div>
+
                                 <div class="tm-cart-list">
                                     @foreach($products as $product)
                                         @php
@@ -98,6 +103,7 @@
                                             if (!is_array($attrs)) {
                                                 $attrs = [];
                                             }
+                                            $stockQty = max(0, (int) ($product->stock_quantity ?? 0));
                                         @endphp
                                         <article class="tm-cart-item" data-cart-item="{{ $product->id }}">
                                             <a href="{{ product_path($product) }}" class="tm-cart-item__image">
@@ -160,6 +166,13 @@
                                                 @endif
 
                                                 <p class="tm-cart-item__desc">{{ \Illuminate\Support\Str::limit($product->description, 140) }}</p>
+                                                <p class="tm-cart-item__stock{{ $stockQty > 0 ? '' : ' is-out' }}">
+                                                    @if($stockQty > 0)
+                                                        В наличии: {{ $stockQty }} шт.
+                                                    @else
+                                                        Нет в наличии
+                                                    @endif
+                                                </p>
 
                                                 <div class="tm-cart-item__foot">
                                                     <div class="tm-cart-qty" role="group" aria-label="Количество товара">
@@ -380,6 +393,6 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261222a" defer></script>
-    <script src="{{ asset('js/tmarket-cart.js') }}?v=20261220a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261228a" defer></script>
+    <script src="{{ asset('js/tmarket-cart.js') }}?v=20261228a" defer></script>
 @endsection
