@@ -68,6 +68,7 @@
         }
         html {
             overflow-x: clip;
+            scroll-padding-top: 128px;
         }
         /* Контейнер как на референсе: max-width 1480px вместе с отступами 20px,
            полезная ширина контента 1440px. Адаптивные ограничения: 1480 -> 1160 -> 1000 -> без ограничения. */
@@ -1008,6 +1009,19 @@
     .navbar {
         position: relative;
         z-index: 2000; /* выше overlay */
+    }
+
+    /* Десктопная шапка следует за прокруткой */
+    header.navbar:not(.mob) {
+        position: sticky;
+        top: 0;
+        z-index: 2000;
+        background-color: #ffffff;
+        transition: box-shadow 0.2s ease;
+    }
+
+    header.navbar:not(.mob).navbar-fixed {
+        box-shadow: 0 14px 32px -24px rgba(18, 58, 40, 0.35);
     }
 
     .mob-search-engine {

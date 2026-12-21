@@ -40,6 +40,7 @@
     margin: 0 -12px;
     padding: clamp(20px, 3vw, 36px) clamp(16px, 3.2vw, 42px) clamp(40px, 5vw, 64px);
     overflow: hidden;
+    overflow: clip;
     box-sizing: border-box;
     color: var(--tm-ink);
     background:
@@ -1200,7 +1201,7 @@
 
 .tm-bezel--sticky {
     position: sticky;
-    top: 20px;
+    top: 132px;
 }
 
 .tm-order-item {
@@ -5508,7 +5509,7 @@
 
 .tm-profile-menu {
     position: sticky;
-    top: 20px;
+    top: 132px;
     padding: 14px 10px;
     border: 1px solid var(--tm-line);
     border-radius: 22px;
