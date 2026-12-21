@@ -817,10 +817,12 @@
 
     .product-left {
         flex: 1;
+        min-width: 0;
     }
 
     .product-right {
         flex: 1;
+        min-width: 0;
     }
 
     /* Галерея */
@@ -942,7 +944,14 @@
         display: flex;
         gap: 13px;
         width: 100%;
-        overflow: hidden;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .gallery-thumbs::-webkit-scrollbar {
+        display: none;
     }
 
     /* Превью */
@@ -1008,7 +1017,10 @@
             width: 104px;
             margin: 0;
             padding: 1px;
-            overflow: visible;
+            max-height: 524px;
+            box-sizing: border-box;
+            overflow-x: hidden;
+            overflow-y: auto;
         }
 
         .gallery-thumb {
