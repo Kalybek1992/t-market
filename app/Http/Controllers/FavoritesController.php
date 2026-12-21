@@ -12,6 +12,10 @@ class FavoritesController extends Controller
 {
     public function index(Request $request)
     {
+        if (BuyerUsers::$user) {
+            return app(CabinetController::class)->renderCabinet($request, 'favorites');
+        }
+
         $fingerprint = sha1((string) $request->userAgent());
         $products = FavoritesLM::getFavorites($fingerprint, 100);
 

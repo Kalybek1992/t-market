@@ -32,6 +32,7 @@
             ? notifications_unread_count($cabinetUserId)
             : 0;
         $cabinetCartQuantity = (int) ($basket_quantity ?? 0);
+        $cabinetFavoritesCount = (int) ($favorites_count ?? (isset($favorites) ? count($favorites) : 0));
 
         $cabinetMenuItems = [
             [
@@ -54,6 +55,13 @@
                 'url' => url('/cart'),
                 'icon' => 'cart',
                 'badge' => $cabinetCartQuantity > 0 ? (string) $cabinetCartQuantity : null,
+            ],
+            [
+                'key' => 'favorites',
+                'label' => 'Избранное',
+                'url' => url('/favorites'),
+                'icon' => 'heart',
+                'badge' => $cabinetFavoritesCount > 0 ? (string) $cabinetFavoritesCount : null,
             ],
             [
                 'key' => 'support',

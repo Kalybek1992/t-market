@@ -64,6 +64,7 @@
                 orders: '/profile',
                 notifications: '/notifications',
                 cart: '/cart',
+                favorites: '/favorites',
                 support: '/support',
                 settings: '/profile/settings',
             };
@@ -71,6 +72,7 @@
                 orders: 'Мои заказы — T-MARKET',
                 notifications: 'Уведомления — T-MARKET',
                 cart: 'Корзина — T-MARKET Кыргызстан',
+                favorites: 'Избранные товары — T-MARKET Кыргызстан',
                 support: 'Поддержка — T-MARKET Кыргызстан',
                 settings: 'Настройки профиля — T-MARKET',
             };
@@ -78,6 +80,7 @@
                 orders: 'Мои заказы',
                 notifications: 'Уведомления',
                 cart: 'Корзина',
+                favorites: 'Избранное',
                 support: 'Поддержка',
                 settings: 'Настройки',
             };
@@ -90,6 +93,7 @@
                 if (path === '/profile' || path === '/orders') return 'orders';
                 if (path === '/notifications') return 'notifications';
                 if (path === '/cart' || path === '/user/UserBasket') return 'cart';
+                if (path === '/favorites') return 'favorites';
                 if (path === '/support') return 'support';
                 if (path === '/profile/settings' || path === '/user/userProfile') return 'settings';
                 return null;

@@ -12,6 +12,7 @@
             'orders' => 'Мои заказы',
             'notifications' => 'Уведомления',
             'cart' => 'Корзина',
+            'favorites' => 'Избранное',
             'support' => 'Поддержка',
             'settings' => 'Настройки',
         ];
@@ -26,7 +27,7 @@
     ])
 
     <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v=1.9.4">
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261239a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261240a">
 
     <div class="tm-redesign tm-page-cabinet"
          data-cabinet-root
@@ -39,6 +40,7 @@
                 @include('User.cabinet.orders')
                 @include('User.cabinet.notifications')
                 @include('User.cabinet.cart')
+                @include('User.cabinet.favorites')
                 @include('User.cabinet.support')
                 @include('User.cabinet.settings')
             @endcomponent
@@ -49,7 +51,7 @@
 
     <script src="{{ asset('vendor/leaflet/leaflet.js') }}?v=1.9.4" defer></script>
     <script src="{{ asset('js/tmarket-pickup-map.js') }}?v=20261238a" defer></script>
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261239a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261240a" defer></script>
     <script src="{{ asset('js/tmarket-reviews.js') }}?v=20261238a" defer></script>
     <script src="{{ asset('js/tmarket-cart.js') }}?v=20261238a" defer></script>
     <script src="{{ asset('js/tmarket-notifications.js') }}?v=20261238a" defer></script>

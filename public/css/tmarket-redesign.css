@@ -5997,3 +5997,36 @@ a.tm-order-detail__name:focus-visible {
         margin-top: 2px;
     }
 }
+
+/* ==========================================================================
+   Favorites tab inside cabinet
+   ========================================================================== */
+
+.tm-page-favorites .tm-favorites-wrap {
+    min-width: 0;
+}
+
+.tm-page-favorites .products-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+}
+
+.tm-page-favorites .products-row + .products-row {
+    margin-top: 16px;
+}
+
+@media (max-width: 1200px) {
+    .tm-page-favorites .products-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    .tm-page-favorites .products-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 10px;
+    }
+}

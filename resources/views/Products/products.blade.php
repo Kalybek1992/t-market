@@ -1337,11 +1337,16 @@
         }
 
         function updateBasketBadge(quantity) {
-            const badge = document.getElementById('basket-count');
-            if (!badge) return;
             const count = Math.max(0, Number(quantity) || 0);
-            badge.textContent = String(count);
-            badge.classList.toggle('active', count > 0);
+            const badge = document.getElementById('basket-count');
+            if (badge) {
+                badge.textContent = String(count);
+                badge.classList.toggle('active', count > 0);
+            }
+            document.querySelectorAll('[data-cabinet-badge="cart"]').forEach(cabinetBadge => {
+                cabinetBadge.textContent = String(count);
+                cabinetBadge.hidden = count <= 0;
+            });
         }
 
         function syncBasketButtons(productId, inCart) {
@@ -1395,6 +1400,10 @@
                                 badge.textContent = data.count;
                                 badge.classList.toggle('active', Number(data.count) > 0);
                             }
+                            document.querySelectorAll('[data-cabinet-badge="favorites"]').forEach(cabinetBadge => {
+                                cabinetBadge.textContent = String(data.count);
+                                cabinetBadge.hidden = Number(data.count) <= 0;
+                            });
 
                             if (document.querySelector('[data-page="favorites"]') && !data.favorited) {
                                 window.location.reload();

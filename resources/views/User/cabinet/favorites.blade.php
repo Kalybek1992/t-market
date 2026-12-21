@@ -1,0 +1,37 @@
+<div class="tm-cabinet-panel tm-page-favorites" data-cabinet-panel="favorites" @if(($activeTab ?? 'orders') !== 'favorites') hidden @endif>
+    <header class="tm-page-head tm-reveal">
+        <div>
+            <h1 class="tm-display">Избранное</h1>
+            <p class="tm-lead">Товары, которые вы отметили сердечком. Можно сразу добавить их в корзину или открыть страницу товара.</p>
+        </div>
+        @if($favorites)
+            <div class="tm-page-head__actions">
+                <span class="tm-tag">{{ $favoritesCount }} {{ plural_ru($favoritesCount, 'товар', 'товара', 'товаров') }}</span>
+            </div>
+        @endif
+    </header>
+
+    @if($favorites)
+        <div class="tm-favorites-wrap" data-page="favorites">
+            @include('Products.products', [
+                'products' => $favorites,
+                'productsTitle' => '',
+                'favoritesPage' => true,
+                'showInlineBanners' => false,
+                'showCatalogFiller' => false,
+                'hasMore' => false,
+            ])
+        </div>
+    @else
+        <div class="tm-bezel tm-bezel--soft tm-reveal">
+            <div class="tm-bezel__inner">
+                <div class="tm-empty">
+                    <span class="tm-empty__icon" aria-hidden="true">@include('Partials.icon', ['name' => 'heart', 'size' => 24])</span>
+                    <h3>В избранном пока пусто</h3>
+                    <p>Нажимайте на сердечко в карточке товара, чтобы сохранить его здесь и вернуться к покупке позже.</p>
+                    <a href="{{ url('/catalog') }}" class="tm-btn tm-btn--primary">Перейти в каталог</a>
+                </div>
+            </div>
+        </div>
+    @endif
+</div>

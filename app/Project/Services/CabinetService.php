@@ -5,6 +5,7 @@ namespace App\Project\Services;
 use App\Http\Controllers\SupportController;
 use App\Project\Connectors\PdoConnector;
 use App\Project\LogicPdoModel\BasketsLM;
+use App\Project\LogicPdoModel\FavoritesLM;
 use App\Project\LogicPdoModel\OrdersLM;
 use App\Project\LogicPdoModel\UserShopLM;
 use App\Project\Models\Baskets;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 class CabinetService
 {
-    public const TABS = ['orders', 'notifications', 'cart', 'support', 'settings'];
+    public const TABS = ['orders', 'notifications', 'cart', 'favorites', 'support', 'settings'];
 
     private const TYPE_META = [
         'delivered' => ['category' => 'order', 'label' => 'В пункте выдачи', 'icon' => 'package', 'tone' => 'success'],
@@ -64,6 +65,16 @@ class CabinetService
         if (!is_array($products)) {
             $products = [];
         }
+
+        try {
+            $favorites = FavoritesLM::getFavorites($basketId, 100);
+        } catch (\Throwable $e) {
+            $favorites = [];
+        }
+        if (!is_array($favorites)) {
+            $favorites = [];
+        }
+        $favoritesCount = count($favorites);
 
         $total_amount = 0;
         $products_count = 0;
@@ -117,6 +128,11 @@ class CabinetService
                 'description' => 'Корзина покупателя T-MARKET. Проверьте состав заказа, количество товаров и оформите доставку по Кыргызстану с оплатой после обработки заказа.',
                 'canonical' => url('/cart'),
             ],
+            'favorites' => [
+                'title' => 'Избранные товары — T-MARKET Кыргызстан',
+                'description' => 'Сохранённые товары в T-MARKET: вернитесь к понравившимся товарам и оформите заказ с доставкой по Кыргызстану.',
+                'canonical' => url('/favorites'),
+            ],
             'support' => [
                 'title' => 'Поддержка — T-MARKET Кыргызстан',
                 'description' => 'Служба поддержки T-MARKET: задайте вопрос по заказу, доставке или товару. Обращения обрабатываются менеджером в Telegram.',
@@ -143,6 +159,8 @@ class CabinetService
             'products' => $products,
             'total_amount' => $total_amount,
             'products_count' => $products_count,
+            'favorites' => $favorites,
+            'favoritesCount' => $favoritesCount,
             'isAuthed' => is_object($user) && $userId > 0,
             'deliveryCost' => $deliveryCost,
             'deliveryDistrict' => $deliveryDistrict,
