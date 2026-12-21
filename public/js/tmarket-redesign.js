@@ -8,8 +8,17 @@
         const root = document.querySelector('.tm-redesign');
         if (!root) return;
 
-        // «Задать вопрос» в шапке заказа — ссылка внутри summary, не переключаем details.
+        // «Задать вопрос» в заказе — ссылка с переходом на поддержку.
         root.querySelectorAll('.tm-order-ask').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (link.href) window.location.href = link.href;
+            });
+        });
+
+        // Ссылки на товар в шапке/составе заказа не должны переключать details.
+        root.querySelectorAll('.tm-order-link').forEach((link) => {
             link.addEventListener('click', (event) => {
                 event.preventDefault();
                 event.stopPropagation();

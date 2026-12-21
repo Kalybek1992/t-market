@@ -6,7 +6,7 @@
 @section('robots', 'noindex, follow')
 
 @section('content')
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261238a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261239a">
 
     <div class="tm-redesign tm-page-auth tm-page-auth--recover">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>

@@ -164,6 +164,9 @@
                                                 $groupTitle = $isCartGroup
                                                     ? $groupItemsCount . ' ' . plural_ru($groupItemsCount, 'товар', 'товара', 'товаров') . ' в заказе'
                                                     : ($firstItem->product_name ?? 'Товар');
+                                                $singleItemUrl = ($isSingleProductOrder && $firstItem)
+                                                    ? url(product_path(['id' => $firstItem->product_id ?? 0, 'slug' => $firstItem->product_slug ?? '']))
+                                                    : null;
                                                 $orderQuestionUrl = ($isSingleProductOrder && $firstItem)
                                                     ? support_question_url($firstItem, $groupAnchor)
                                                     : support_question_url(null, $groupAnchor);
@@ -172,236 +175,242 @@
                                                     : 'Задать вопрос по заказу';
                                             @endphp
             
-                                            <details class="tm-order-detail" id="order-{{ $groupAnchor }}" data-status="{{ $statusInfo['class'] }}" data-source="{{ $isCartGroup ? 'cart' : 'product' }}">
-                                                <summary>
-                                                    <img class="tm-order-detail__thumb" src="{{ asset($groupImage) }}" alt="{{ $groupTitle }}" loading="lazy" width="64" height="64">
-                                                    <div class="tm-order-detail__main">
-                                                        <p class="tm-order-detail__number">
-                                                            <span>Заказ № {{ $groupAnchor }}</span>
-                                                            @include('Partials.order_status', ['statusInfo' => $statusInfo])
-                                                            @if($isCartGroup)
-                                                                <span class="tm-tag tm-order-detail__source">Из корзины</span>
+                                            <details class="tm-order-detail" id="order-{{ $groupAnchor }}" data-status="{{ $statusInfo['class'] }}">
+                                                        <summary>
+                                                            @if($singleItemUrl)
+                                                                <a class="tm-order-detail__thumb-link tm-order-link" href="{{ $singleItemUrl }}" aria-label="Открыть товар «{{ $groupTitle }}»">
+                                                                    <img class="tm-order-detail__thumb" src="{{ asset($groupImage) }}" alt="{{ $groupTitle }}" loading="lazy" width="64" height="64">
+                                                                </a>
+                                                            @else
+                                                                <img class="tm-order-detail__thumb" src="{{ asset($groupImage) }}" alt="{{ $groupTitle }}" loading="lazy" width="64" height="64">
                                                             @endif
-                                                            <a class="tm-order-ask"
-                                                               href="{{ $orderQuestionUrl }}"
-                                                               aria-label="{{ $orderQuestionAria }}"
-                                                               title="{{ $orderQuestionAria }}">
-                                                                @include('Partials.icon', ['name' => 'support', 'size' => 15])
-                                                                <span class="tm-order-ask__label">Задать вопрос</span>
-                                                            </a>
-                                                        </p>
-                                                        <span class="tm-order-detail__name">{{ $groupTitle }}</span>
-                                                        <p class="tm-order-detail__meta">
-                                                            <span>
-                                                                @include('Partials.icon', ['name' => 'calendar'])
-                                                                {{ $groupDate }}
-                                                            </span>
-                                                            <span>
-                                                                @include('Partials.icon', ['name' => 'package'])
-                                                                {{ $groupQuantity }} шт.@if($isCartGroup) · {{ $groupItemsCount }} поз.@endif
-                                                            </span>
-                                                        </p>
-                                                    </div>
-                                                    <div class="tm-order-detail__sum">
-                                                        <span class="tm-order-detail__total">{{ number_format($groupTotal, 0, ',', ' ') }} KGS</span>
-                                                    </div>
-                                                    <span class="tm-order-detail__chevron" aria-hidden="true">
-                                                        @include('Partials.icon', ['name' => 'chevron-down'])
-                                                    </span>
-                                                </summary>
-            
-                                                <div class="tm-order-detail__body">
-                                                    @if(!$isSingleProductOrder)
-                                                    <div class="tm-order-products">
-                                                        @foreach($groupItems as $item)
-                                                            @php
-                                                                $itemImage = $decodeOrderImage($item->product_image ?? null);
-                                                                $itemUrl = url(product_path(['id' => $item->product_id ?? 0, 'slug' => $item->product_slug ?? '']));
-                                                                $itemTotal = (float) ($item->total_amount ?? (($item->product_price ?? 0) * ($item->quantity ?? 1)));
-                                                                $itemAttributes = $decodeOrderAttributes($item->product_attributes ?? null);
-                                                                $itemProductId = (int) ($item->product_id ?? 0);
-                                                                $itemOrderId = (int) ($item->order_id ?? $groupAnchor);
-                                                                $itemReview = $groupStatus >= 3
-                                                                    ? ($userProductReviews[$itemProductId] ?? null)
-                                                                    : null;
-                                                            @endphp
-                                                            <div class="tm-order-product">
-                                                                <img class="tm-order-product__thumb" src="{{ asset($itemImage) }}" alt="{{ $item->product_name ?? 'Товар' }}" loading="lazy" width="56" height="56">
-                                                                <div class="tm-order-product__info">
-                                                                    <a class="tm-order-product__name" href="{{ $itemUrl }}">{{ $item->product_name ?? 'Товар' }}</a>
-                                                                    <div class="tm-order-product__meta">{{ $item->quantity ?? 1 }} шт. · {{ number_format($itemTotal, 0, ',', ' ') }} KGS</div>
-                                                                    @if($itemAttributes)
-                                                                        <div class="tm-order-product__attrs">
-                                                                            @foreach($itemAttributes as $attrName => $attrValue)
-                                                                                {{ $attrName }}: {{ is_array($attrValue) ? implode(', ', $attrValue) : $attrValue }}@if(!$loop->last) · @endif
-                                                                            @endforeach
-                                                                        </div>
+                                                            <div class="tm-order-detail__main">
+                                                                <p class="tm-order-detail__number">
+                                                                    <span>Заказ № {{ $groupAnchor }}</span>
+                                                                    @include('Partials.order_status', ['statusInfo' => $statusInfo])
+                                                                    @if($isCartGroup)
+                                                                        <span class="tm-tag tm-order-detail__source">Из корзины</span>
                                                                     @endif
-                                                                    @if($groupStatus >= 3 && $itemReview)
-                                                                        <div class="tm-order-review-inline">
+                                                                </p>
+                                                                @if($singleItemUrl)
+                                                                    <a class="tm-order-detail__name tm-order-link" href="{{ $singleItemUrl }}">{{ $groupTitle }}</a>
+                                                                @else
+                                                                    <span class="tm-order-detail__name">{{ $groupTitle }}</span>
+                                                                @endif
+                                                                <p class="tm-order-detail__meta">
+                                                                    <span>
+                                                                        @include('Partials.icon', ['name' => 'calendar'])
+                                                                        {{ $groupDate }}
+                                                                    </span>
+                                                                    <span>
+                                                                        @include('Partials.icon', ['name' => 'package'])
+                                                                        {{ $groupQuantity }} шт.@if($isCartGroup) · {{ $groupItemsCount }} поз.@endif
+                                                                    </span>
+                                                                </p>
+                                                            </div>
+                                                            <div class="tm-order-detail__sum">
+                                                                <span class="tm-order-detail__total">{{ number_format($groupTotal, 0, ',', ' ') }} KGS</span>
+                                                            </div>
+                                                            <span class="tm-order-detail__chevron" aria-hidden="true">
+                                                                @include('Partials.icon', ['name' => 'chevron-down'])
+                                                            </span>
+                                                        </summary>
+
+                                                        <div class="tm-order-detail__body">
+                                                            <div class="tm-order-detail__top">
+                                                                <div class="tm-order-detail__top-info">
+                                                                    <div class="tm-order-detail__top-field">
+                                                                        <span class="tm-order-detail__label">Дата оформления</span>
+                                                                        <span class="tm-order-detail__value">{{ $groupDate }}</span>
+                                                                    </div>
+                                                                    <div class="tm-order-detail__top-field tm-order-detail__top-field--price">
+                                                                        <span class="tm-order-detail__label">{{ $groupStatus >= 1 ? 'Оплачено' : 'К оплате после обработки заказа' }}</span>
+                                                                        <span class="tm-order-detail__value tm-order-detail__price">{{ number_format($groupTotal, 0, ',', ' ') }} KGS</span>
+                                                                        <span class="tm-order-detail__pay-note">Оплата после обработки заказа</span>
+                                                                    </div>
+                                                                </div>
+
+                                                                @if($groupStatus >= 3 && $isSingleProductOrder && $firstItem)
+                                                                    <div class="tm-order-detail__top-review">
+                                                                        @if($singleItemReview)
                                                                             <span class="tm-order-review-status">
                                                                                 @for($star = 1; $star <= 5; $star++)
-                                                                                    <img src="{{ $star <= (int) $itemReview->rating ? '/icon/star-gold.svg' : '/icon/star-rotten.svg' }}" alt="" width="13" height="13">
+                                                                                    <img src="{{ $star <= (int) $singleItemReview->rating ? '/icon/star-gold.svg' : '/icon/star-rotten.svg' }}" alt="" width="13" height="13">
                                                                                 @endfor
-                                                                                Ваша оценка: {{ (int) $itemReview->rating }} из 5
+                                                                                Ваша оценка: {{ (int) $singleItemReview->rating }} из 5
                                                                             </span>
                                                                             <button type="button"
-                                                                                    class="tm-link tm-order-review-edit"
+                                                                                    class="tm-btn tm-btn--ghost tm-btn--sm"
                                                                                     data-review-open
-                                                                                    data-product-id="{{ $itemProductId }}"
-                                                                                    data-order-id="{{ $itemOrderId }}"
+                                                                                    data-product-id="{{ (int) ($firstItem->product_id ?? 0) }}"
+                                                                                    data-order-id="{{ $singleItemOrderId }}"
                                                                                     data-order-anchor="{{ $groupAnchor }}"
-                                                                                    data-product-name="{{ $item->product_name ?? 'Товар' }}"
-                                                                                    data-review-rating="{{ (int) $itemReview->rating }}"
-                                                                                    data-review-text="{{ $itemReview->text }}">Изменить отзыв</button>
-                                                                        </div>
-                                                                    @endif
+                                                                                    data-product-name="{{ $firstItem->product_name ?? 'Товар' }}"
+                                                                                    data-review-rating="{{ (int) $singleItemReview->rating }}"
+                                                                                    data-review-text="{{ $singleItemReview->text }}">
+                                                                                @include('Partials.icon', ['name' => 'edit', 'size' => 15])
+                                                                                Изменить отзыв
+                                                                            </button>
+                                                                        @else
+                                                                            <button type="button"
+                                                                                    class="tm-btn tm-btn--primary tm-btn--sm"
+                                                                                    data-review-open
+                                                                                    data-product-id="{{ (int) ($firstItem->product_id ?? 0) }}"
+                                                                                    data-order-id="{{ $singleItemOrderId }}"
+                                                                                    data-order-anchor="{{ $groupAnchor }}"
+                                                                                    data-product-name="{{ $firstItem->product_name ?? 'Товар' }}"
+                                                                                    data-review-rating=""
+                                                                                    data-review-text="">
+                                                                                @include('Partials.icon', ['name' => 'star', 'size' => 15])
+                                                                                Оставить отзыв
+                                                                            </button>
+                                                                        @endif
+                                                                    </div>
+                                                                @endif
+                                                            </div>
+
+                                                            @if($isSingleProductOrder && $singleItemAttributes)
+                                                                <div class="tm-order-detail__characteristics">
+                                                                    <span class="tm-order-detail__label">Характеристики</span>
+                                                                    <div class="tm-order-detail__chips">
+                                                                        @foreach($singleItemAttributes as $attrName => $attrValue)
+                                                                            <span class="tm-order-detail__chip">{{ $attrName }}: {{ is_array($attrValue) ? implode(', ', $attrValue) : $attrValue }}</span>
+                                                                        @endforeach
+                                                                    </div>
                                                                 </div>
-                                                                @if($groupStatus >= 3 && !$itemReview)
-                                                                    <div class="tm-order-product__actions">
-                                                                        <button type="button"
-                                                                                class="tm-btn tm-btn--primary tm-btn--sm tm-order-review-btn"
-                                                                                data-review-open
-                                                                                data-product-id="{{ $itemProductId }}"
-                                                                                data-order-id="{{ $itemOrderId }}"
-                                                                                data-order-anchor="{{ $groupAnchor }}"
-                                                                                data-product-name="{{ $item->product_name ?? 'Товар' }}"
-                                                                                data-review-rating=""
-                                                                                data-review-text="">
-                                                                            @include('Partials.icon', ['name' => 'star', 'size' => 15])
-                                                                            Оставить отзыв
+                                                            @endif
+
+                                                            @if(!$isSingleProductOrder)
+                                                                <div class="tm-order-products">
+                                                                    @foreach($groupItems as $item)
+                                                                        @php
+                                                                            $itemImage = $decodeOrderImage($item->product_image ?? null);
+                                                                            $itemUrl = url(product_path(['id' => $item->product_id ?? 0, 'slug' => $item->product_slug ?? '']));
+                                                                            $itemTotal = (float) ($item->total_amount ?? (($item->product_price ?? 0) * ($item->quantity ?? 1)));
+                                                                            $itemAttributes = $decodeOrderAttributes($item->product_attributes ?? null);
+                                                                            $itemProductId = (int) ($item->product_id ?? 0);
+                                                                            $itemOrderId = (int) ($item->order_id ?? $groupAnchor);
+                                                                            $itemReview = $groupStatus >= 3
+                                                                                ? ($userProductReviews[$itemProductId] ?? null)
+                                                                                : null;
+                                                                        @endphp
+                                                                        <div class="tm-order-product">
+                                                                            <a class="tm-order-product__thumb-link tm-order-link" href="{{ $itemUrl }}" aria-label="Открыть товар «{{ $item->product_name ?? 'Товар' }}»">
+                                                                                <img class="tm-order-product__thumb" src="{{ asset($itemImage) }}" alt="{{ $item->product_name ?? 'Товар' }}" loading="lazy" width="56" height="56">
+                                                                            </a>
+                                                                            <div class="tm-order-product__info">
+                                                                                <a class="tm-order-product__name tm-order-link" href="{{ $itemUrl }}">{{ $item->product_name ?? 'Товар' }}</a>
+                                                                                <div class="tm-order-product__meta">{{ $item->quantity ?? 1 }} шт. · {{ number_format($itemTotal, 0, ',', ' ') }} KGS</div>
+                                                                                @if($itemAttributes)
+                                                                                    <div class="tm-order-product__attrs">
+                                                                                        @foreach($itemAttributes as $attrName => $attrValue)
+                                                                                            <span class="tm-order-detail__chip">{{ $attrName }}: {{ is_array($attrValue) ? implode(', ', $attrValue) : $attrValue }}</span>
+                                                                                        @endforeach
+                                                                                    </div>
+                                                                                @endif
+                                                                                @if($groupStatus >= 3 && $itemReview)
+                                                                                    <div class="tm-order-review-inline">
+                                                                                        <span class="tm-order-review-status">
+                                                                                            @for($star = 1; $star <= 5; $star++)
+                                                                                                <img src="{{ $star <= (int) $itemReview->rating ? '/icon/star-gold.svg' : '/icon/star-rotten.svg' }}" alt="" width="13" height="13">
+                                                                                            @endfor
+                                                                                            Ваша оценка: {{ (int) $itemReview->rating }} из 5
+                                                                                        </span>
+                                                                                        <button type="button"
+                                                                                                class="tm-link tm-order-review-edit"
+                                                                                                data-review-open
+                                                                                                data-product-id="{{ $itemProductId }}"
+                                                                                                data-order-id="{{ $itemOrderId }}"
+                                                                                                data-order-anchor="{{ $groupAnchor }}"
+                                                                                                data-product-name="{{ $item->product_name ?? 'Товар' }}"
+                                                                                                data-review-rating="{{ (int) $itemReview->rating }}"
+                                                                                                data-review-text="{{ $itemReview->text }}">Изменить отзыв</button>
+                                                                                    </div>
+                                                                                @endif
+                                                                            </div>
+                                                                            @if($groupStatus >= 3 && !$itemReview)
+                                                                                <div class="tm-order-product__actions">
+                                                                                    <button type="button"
+                                                                                            class="tm-btn tm-btn--primary tm-btn--sm tm-order-review-btn"
+                                                                                            data-review-open
+                                                                                            data-product-id="{{ $itemProductId }}"
+                                                                                            data-order-id="{{ $itemOrderId }}"
+                                                                                            data-order-anchor="{{ $groupAnchor }}"
+                                                                                            data-product-name="{{ $item->product_name ?? 'Товар' }}"
+                                                                                            data-review-rating=""
+                                                                                            data-review-text="">
+                                                                                        @include('Partials.icon', ['name' => 'star', 'size' => 15])
+                                                                                        Оставить отзыв
+                                                                                    </button>
+                                                                                </div>
+                                                                            @endif
+                                                                        </div>
+                                                                    @endforeach
+                                                                </div>
+                                                            @endif
+
+                                                            <div class="tm-order-detail__section">
+                                                                <h3 class="tm-order-detail__section-title">Получатель и адрес</h3>
+                                                                <div class="tm-order-detail__grid">
+                                                                    <div>
+                                                                        <span class="tm-order-detail__label">Получатель</span>
+                                                                        <span class="tm-order-detail__value">{{ $recipientPhone }}</span>
+                                                                    </div>
+                                                                    <div>
+                                                                        <span class="tm-order-detail__label">Область</span>
+                                                                        <span class="tm-order-detail__value">{{ $recipientRegion }}</span>
+                                                                    </div>
+                                                                    <div>
+                                                                        <span class="tm-order-detail__label">Район / город</span>
+                                                                        <span class="tm-order-detail__value">{{ $recipientDistrict }}</span>
+                                                                    </div>
+                                                                    <div class="tm-order-detail__field--wide">
+                                                                        <span class="tm-order-detail__label">Адрес получателя</span>
+                                                                        <span class="tm-order-detail__value">{{ $recipientAddress }}</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="tm-order-detail__pickup-section">
+                                                                <span class="tm-order-detail__label">Пункт выдачи</span>
+                                                                @if($groupPickupPoint)
+                                                                    <div class="tm-order-detail__pickup">
+                                                                        <div class="tm-order-detail__pickup-info">
+                                                                            <span class="tm-order-detail__value">
+                                                                                {{ $groupPickupPoint['name'] }}
+                                                                                @if(!empty($groupPickupPoint['demo']))
+                                                                                    <span class="tm-tag tm-order-detail__demo">Демо</span>
+                                                                                @endif
+                                                                            </span>
+                                                                            <span class="tm-order-detail__pickup-meta">{{ $groupPickupPoint['district'] }} · {{ $groupPickupPoint['address'] }} · {{ $groupPickupPoint['hours'] }}</span>
+                                                                        </div>
+                                                                        <button type="button" class="tm-btn tm-btn--secondary tm-btn--sm tm-order-detail__map-btn"
+                                                                                data-pickup-map-open
+                                                                                data-point-id="{{ $groupPickupPoint['id'] }}">
+                                                                            <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'map-pin', 'size' => 15])</span>
+                                                                            Показать на карте
                                                                         </button>
                                                                     </div>
-                                                                @endif
-                                                            </div>
-                                                        @endforeach
-                                                    </div>
-                                                    @endif
-            
-                                                    <div class="tm-order-detail__grid">
-                                                        <div>
-                                                            <span class="tm-order-detail__label">Дата оформления</span>
-                                                            <span class="tm-order-detail__value">{{ $groupDate }}</span>
-                                                        </div>
-                                                        <div>
-                                                            <span class="tm-order-detail__label">Получатель</span>
-                                                            <span class="tm-order-detail__value">{{ $recipientPhone }}</span>
-                                                        </div>
-                                                        <div>
-                                                            <span class="tm-order-detail__label">Область</span>
-                                                            <span class="tm-order-detail__value">{{ $recipientRegion }}</span>
-                                                        </div>
-                                                        <div>
-                                                            <span class="tm-order-detail__label">Район / город</span>
-                                                            <span class="tm-order-detail__value">{{ $recipientDistrict }}</span>
-                                                        </div>
-                                                        <div>
-                                                            <span class="tm-order-detail__label">Адрес получателя</span>
-                                                            <span class="tm-order-detail__value">{{ $recipientAddress }}</span>
-                                                        </div>
-                                                        <div class="tm-order-detail__field--wide">
-                                                            <span class="tm-order-detail__label">Пункт выдачи</span>
-                                                            @if($groupPickupPoint)
-                                                                <div class="tm-order-detail__pickup">
-                                                                    <div class="tm-order-detail__pickup-info">
-                                                                        <span class="tm-order-detail__value">
-                                                                            {{ $groupPickupPoint['name'] }}
-                                                                            @if(!empty($groupPickupPoint['demo']))
-                                                                                <span class="tm-tag tm-order-detail__demo">Демо</span>
-                                                                            @endif
-                                                                        </span>
-                                                                        <span class="tm-order-detail__pickup-meta">{{ $groupPickupPoint['district'] }} · {{ $groupPickupPoint['address'] }} · {{ $groupPickupPoint['hours'] }}</span>
-                                                                    </div>
-                                                                    <button type="button" class="tm-btn tm-btn--secondary tm-btn--sm tm-order-detail__map-btn"
-                                                                            data-pickup-map-open
-                                                                            data-point-id="{{ $groupPickupPoint['id'] }}">
-                                                                        <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'map-pin', 'size' => 15])</span>
-                                                                        Показать на карте
-                                                                    </button>
-                                                                </div>
-                                                            @else
-                                                                <span class="tm-order-detail__value">Подберёт менеджер по вашему адресу</span>
-                                                            @endif
-                                                        </div>
-                                                        @if($isSingleProductOrder && $singleItemAttributes)
-                                                            <div class="tm-order-detail__field--wide">
-                                                                <span class="tm-order-detail__label">Характеристики</span>
-                                                                <span class="tm-order-detail__value">
-                                                                    @foreach($singleItemAttributes as $attrName => $attrValue)
-                                                                        {{ $attrName }}: {{ is_array($attrValue) ? implode(', ', $attrValue) : $attrValue }}@if(!$loop->last) · @endif
-                                                                    @endforeach
-                                                                </span>
-                                                            </div>
-                                                        @endif
-                                                        @if($groupStatus >= 1)
-                                                            <div>
-                                                                <span class="tm-order-detail__label">Оплачено</span>
-                                                                <span class="tm-order-detail__value">{{ number_format($groupTotal, 0, ',', ' ') }} KGS</span>
-                                                            </div>
-                                                            <div>
-                                                                <span class="tm-order-detail__label">Оплата</span>
-                                                                <span class="tm-order-detail__value">После обработки заказа</span>
-                                                            </div>
-                                                        @else
-                                                            <div>
-                                                                <span class="tm-order-detail__label">К оплате после обработки заказа</span>
-                                                                <span class="tm-order-detail__value">{{ number_format($groupTotal, 0, ',', ' ') }} KGS</span>
-                                                            </div>
-                                                            <div>
-                                                                <span class="tm-order-detail__label">Способ оплаты</span>
-                                                                <span class="tm-order-detail__value">Оплата после обработки заказа</span>
-                                                            </div>
-                                                        @endif
-                                                        <div>
-                                                            <span class="tm-order-detail__label">Источник заказа</span>
-                                                            <span class="tm-order-detail__value">{{ $isCartGroup ? 'Корзина' : 'Страница товара' }}</span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="tm-order-detail__footer">
-                                                        <span class="tm-payment-note">
-                                                            @include('Partials.icon', ['name' => 'shield-check'])
-                                                            {{ $statusInfo['note'] }}
-                                                        </span>
-                                                        @if($groupStatus >= 3 && $isSingleProductOrder && $firstItem)
-                                                            <div class="tm-order-detail__actions">
-                                                                @if($singleItemReview)
-                                                                    <span class="tm-order-review-status">
-                                                                        @for($star = 1; $star <= 5; $star++)
-                                                                            <img src="{{ $star <= (int) $singleItemReview->rating ? '/icon/star-gold.svg' : '/icon/star-rotten.svg' }}" alt="" width="13" height="13">
-                                                                        @endfor
-                                                                        Ваша оценка: {{ (int) $singleItemReview->rating }} из 5
-                                                                    </span>
-                                                                    <button type="button"
-                                                                            class="tm-btn tm-btn--ghost tm-btn--sm"
-                                                                            data-review-open
-                                                                            data-product-id="{{ (int) ($firstItem->product_id ?? 0) }}"
-                                                                            data-order-id="{{ $singleItemOrderId }}"
-                                                                            data-order-anchor="{{ $groupAnchor }}"
-                                                                            data-product-name="{{ $firstItem->product_name ?? 'Товар' }}"
-                                                                            data-review-rating="{{ (int) $singleItemReview->rating }}"
-                                                                            data-review-text="{{ $singleItemReview->text }}">
-                                                                        @include('Partials.icon', ['name' => 'edit', 'size' => 15])
-                                                                        Изменить отзыв
-                                                                    </button>
                                                                 @else
-                                                                    <button type="button"
-                                                                            class="tm-btn tm-btn--primary tm-btn--sm"
-                                                                            data-review-open
-                                                                            data-product-id="{{ (int) ($firstItem->product_id ?? 0) }}"
-                                                                            data-order-id="{{ $singleItemOrderId }}"
-                                                                            data-order-anchor="{{ $groupAnchor }}"
-                                                                            data-product-name="{{ $firstItem->product_name ?? 'Товар' }}"
-                                                                            data-review-rating=""
-                                                                            data-review-text="">
-                                                                        @include('Partials.icon', ['name' => 'star', 'size' => 15])
-                                                                        Оставить отзыв
-                                                                    </button>
+                                                                    <span class="tm-order-detail__value">Подберёт менеджер по вашему адресу</span>
                                                                 @endif
                                                             </div>
-                                                        @endif
-                                                    </div>
-                                                </div>
-                                            </details>
+
+                                                            <div class="tm-order-detail__footer">
+                                                                <span class="tm-payment-note">
+                                                                    @include('Partials.icon', ['name' => 'shield-check'])
+                                                                    {{ $statusInfo['note'] }}
+                                                                </span>
+                                                                <a class="tm-order-ask"
+                                                                   href="{{ $orderQuestionUrl }}"
+                                                                   aria-label="{{ $orderQuestionAria }}"
+                                                                   title="{{ $orderQuestionAria }}">
+                                                                    @include('Partials.icon', ['name' => 'support', 'size' => 15])
+                                                                    <span class="tm-order-ask__label">Задать вопрос</span>
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                    </details>
                                         @endforeach
                                     </div>
             

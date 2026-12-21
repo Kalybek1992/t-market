@@ -65,9 +65,6 @@
                                                             @include('Partials.icon', ['name' => 'package', 'size' => 14])
                                                             <span>
                                                                 Заказ <b>№ {{ $contextOrder->id }}</b>
-                                                                @if($contextOrder->is_cart)
-                                                                    <span class="tm-tag tm-order-detail__source">Из корзины</span>
-                                                                @endif
                                                             </span>
                                                         </span>
                                                         <span class="tm-support-context__meta">
