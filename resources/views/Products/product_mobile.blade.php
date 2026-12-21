@@ -43,6 +43,12 @@
                     Ваш браузер не поддерживает воспроизведение видео.
                 </video>
             @endif
+            <a class="pm-image-rating"
+               href="#reviews-and-description-section"
+               aria-label="Рейтинг {{ number_format((float) $productRating, 1) }} из 5">
+                <img src="/icon/rating-img.svg" alt="">
+                <span>{{ number_format((float) $productRating, 1) }}</span>
+            </a>
             <button class="pm-heart-btn {{ $isFavorite ? 'active' : '' }}"
                     type="button"
                     aria-label="В избранное"
@@ -102,11 +108,6 @@
     <section class="pm-card pm-info-card" aria-labelledby="pm-product-title">
         <h1 class="pm-title" id="pm-product-title">{{ $product->name }}</h1>
         <div class="pm-meta-row">
-            <a class="pm-rating-link" href="#reviews-and-description-section">
-                <svg class="pm-star" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
-                {{ number_format((float) $productRating, 1) }}
-                <span class="pm-rating-count">· {{ $productReviewsCount }} {{ plural_ru($productReviewsCount, 'отзыв', 'отзыва', 'отзывов') }}</span>
-            </a>
             <span>Артикул: {{ (int) $product->id }}</span>
         </div>
 

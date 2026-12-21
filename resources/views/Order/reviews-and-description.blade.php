@@ -1241,8 +1241,7 @@
         }
 
         .reviews-rating-panel {
-            margin-top: 16px;
-            padding-top: 16px;
+            display: none;
         }
 
         .product-review-head {

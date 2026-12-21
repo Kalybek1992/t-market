@@ -63,8 +63,44 @@
             border-radius: 0;
             background: #0f1512;
         }
-        .product-mobile .gallery-main.is-video .gallery-zoom {
+        .product-mobile .gallery-main.is-video .gallery-zoom,
+        .product-mobile .gallery-main.is-video .pm-image-rating {
             display: none;
+        }
+        .pm-image-rating {
+            position: absolute;
+            bottom: 0;
+            left: 12px;
+            z-index: 4;
+            min-width: 72px;
+            height: 34px;
+            padding: 4px 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: 1px solid #cfd8dc;
+            border-bottom: 0;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            background: #ffffff;
+            color: #f0ac2f;
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1;
+            text-decoration: none;
+            box-shadow: 0 -4px 14px rgba(18, 58, 40, 0.08);
+            box-sizing: border-box;
+        }
+        .pm-image-rating img {
+            display: block;
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+        }
+        .pm-image-rating:focus-visible {
+            outline: 2px solid #008148;
+            outline-offset: 2px;
         }
         .product-mobile .gallery-thumb--video .gallery-thumb__play svg {
             width: 26px;
