@@ -153,8 +153,6 @@ Route::post('/support/supportMessage', [SupportController::class, 'supportMessag
     ->middleware('supportMessage');
 
 // TODO Shop
-Route::get('shop/addProductPage', [ProductsShopController::class, 'addProductPage'])
-    ->middleware('addProductPage');
 Route::post('shop/addProduct', [ProductsShopController::class, 'addProduct'])
     ->middleware('addProduct');
 

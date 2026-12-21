@@ -17,13 +17,6 @@ use Illuminate\Support\Str;
 
 class ProductsShopController extends Controller
 {
-    public function addProductPage(Request $request)
-    {
-        return view('Shop.add_new_product', [
-            'user_shop' => UserShop::$user_shop,
-        ]);
-    }
-
     public function addProduct(Request $request)
     {
         $product_name = $request->input('productName');

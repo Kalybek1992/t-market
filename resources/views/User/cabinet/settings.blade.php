@@ -12,16 +12,12 @@
                                             <div class="tm-panel-head">
                                                 <div>
                                                     <h2>Ваш магазин</h2>
-                                                    <p>Витрина магазина и управление товарами</p>
+                                                    <p>Статус владельца магазина</p>
                                                 </div>
                                                 <span class="tm-tag">Магазин</span>
                                             </div>
                                             <div class="tm-shop-name">{{ $shop->shop_name ?? 'Ваш магазин' }}</div>
-                                            <p class="tm-shop-note">Добавляйте новые товары и управляйте ассортиментом — всё в одном кабинете.</p>
-                                            <a href="{{ url('/shop/addProductPage') }}" class="tm-btn tm-btn--primary tm-btn--wide">
-                                                Добавить товар
-                                                <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'plus', 'size' => 15])</span>
-                                            </a>
+                                            <p class="tm-shop-note">Товары магазина загружаются через API.</p>
                                         </div>
                                     </article>
                                 @endif

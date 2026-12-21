@@ -69,11 +69,6 @@ return Application::configure(basePath: dirname(__DIR__))
             supportMessageMiddleware::class,
         ]);
 
-        $middleware->appendToGroup('addProductPage', [
-            userMiddleware::class,
-            UserShopMiddleware::class,
-        ]);
-
         $middleware->appendToGroup('addProduct', [
             userMiddleware::class,
             UserShopMiddleware::class,
