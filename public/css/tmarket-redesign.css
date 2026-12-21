@@ -1334,6 +1334,10 @@
     gap: 16px 28px;
 }
 
+.tm-delivery-item--wide {
+    grid-column: 1 / -1;
+}
+
 .tm-delivery-item__label {
     display: flex;
     align-items: center;
@@ -4495,5 +4499,150 @@
 
     .tm-order-row--group .tm-order-row__date {
         display: inline-flex;
+    }
+}
+
+/* ==========================================================================
+   Order pickup point + demo OpenStreetMap modal
+   ========================================================================== */
+
+.tm-order-detail__pickup {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.tm-order-detail__pickup-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.tm-order-detail__pickup-meta {
+    color: var(--tm-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.tm-order-detail__demo {
+    margin-left: 6px;
+    padding: 2px 6px;
+    font-size: 10px;
+    vertical-align: middle;
+}
+
+.tm-order-detail__map-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.tm-dialog--pickup-map .tm-dialog__surface {
+    width: min(920px, calc(100vw - 32px));
+    max-width: 920px;
+}
+
+.tm-pickup-map__point {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--tm-line);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--tm-ink-2);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.tm-pickup-map__point strong {
+    color: var(--tm-ink);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.tm-pickup-map__canvas {
+    width: 100%;
+    height: min(55vh, 420px);
+    min-height: 300px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--tm-line);
+    background: #eef2ef;
+    z-index: 0;
+}
+
+.tm-pickup-map__fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 20px;
+    color: var(--tm-muted);
+    font-size: 13px;
+    line-height: 1.45;
+    text-align: center;
+}
+
+.tm-pickup-pin {
+    background: transparent;
+    border: 0;
+}
+
+.tm-pickup-pin__inner {
+    position: relative;
+    display: block;
+    width: 28px;
+    height: 28px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    border: 2px solid var(--tm-accent);
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(18, 58, 40, 0.25);
+}
+
+.tm-pickup-pin__inner::after {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: var(--tm-accent);
+}
+
+.tm-pickup-pin--active .tm-pickup-pin__inner {
+    border-color: #fff;
+    background: var(--tm-accent-dark);
+}
+
+.tm-pickup-pin--active .tm-pickup-pin__inner::after {
+    background: #fff;
+}
+
+.leaflet-container {
+    font-family: var(--tm-font);
+}
+
+.tm-pickup-popup {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--tm-ink-2);
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+.tm-pickup-popup strong {
+    color: var(--tm-ink);
+    font-size: 13px;
+}
+
+@media (max-width: 768px) {
+    .tm-pickup-map__canvas {
+        height: 45vh;
+        min-height: 260px;
     }
 }

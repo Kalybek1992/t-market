@@ -445,3 +445,63 @@ if (!function_exists('order_status_meta')) {
         return $map[$status] ?? $map[0];
     }
 }
+
+if (!function_exists('pickup_points')) {
+    /**
+     * Демонстрационный список пунктов выдачи (до подключения реальной базы ПВЗ).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    function pickup_points(): array
+    {
+        $points = config('pickup_points', []);
+
+        return is_array($points) ? $points : [];
+    }
+}
+
+if (!function_exists('pickup_point_for_user')) {
+    /**
+     * Подбирает демонстрационный пункт выдачи по району/области пользователя.
+     *
+     * @return array<string, mixed>|null
+     */
+    function pickup_point_for_user(mixed $user): ?array
+    {
+        if (!is_object($user)) {
+            return null;
+        }
+
+        $points = pickup_points();
+        if (!$points) {
+            return null;
+        }
+
+        $districtId = (int) ($user->district_id ?? 0);
+        if (!$districtId) {
+            $districtId = (int) ($user->districts_id ?? 0);
+        }
+        $regionId = (int) ($user->region_id ?? 0);
+        if (!$regionId) {
+            $regionId = (int) ($user->regions_id ?? 0);
+        }
+
+        if ($districtId > 0) {
+            foreach ($points as $point) {
+                if ((int) ($point['district_id'] ?? 0) === $districtId) {
+                    return $point;
+                }
+            }
+        }
+
+        if ($regionId > 0) {
+            foreach ($points as $point) {
+                if ((int) ($point['region_id'] ?? 0) === $regionId) {
+                    return $point;
+                }
+            }
+        }
+
+        return null;
+    }
+}

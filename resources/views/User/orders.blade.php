@@ -88,6 +88,10 @@
         $recipientRegion = trim((string) ($user->regions_name ?? '')) ?: 'Не указана';
         $recipientDistrict = trim((string) ($user->districts_name ?? '')) ?: 'Не указан';
         $recipientAddress = $buildOrderAddress($user ?? new stdClass()) ?: 'Адрес не указан';
+        $pickupPoints = function_exists('pickup_points') ? pickup_points() : [];
+        $userPickupPoint = function_exists('pickup_point_for_user')
+            ? pickup_point_for_user($user ?? null)
+            : null;
     @endphp
 
     @include('Partials.breadcrumbs', [
@@ -97,7 +101,8 @@
         ],
     ])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261223b">
+    <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v=1.9.4">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261224a">
 
     <div class="tm-redesign tm-page-orders">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -147,6 +152,7 @@
                                     $groupTotal = (float) ($group['total'] ?? 0);
                                     $groupQuantity = (int) ($group['quantity'] ?? 0);
                                     $isSingleProductOrder = !$isCartGroup && $groupItemsCount === 1;
+                                    $groupPickupPoint = $groupStatus === 3 ? $userPickupPoint : null;
                                     $singleItemAttributes = $isSingleProductOrder
                                         ? $decodeOrderAttributes($firstItem->product_attributes ?? null)
                                         : [];
@@ -236,8 +242,32 @@
                                                 <span class="tm-order-detail__value">{{ $recipientDistrict }}</span>
                                             </div>
                                             <div>
-                                                <span class="tm-order-detail__label">Адрес доставки</span>
+                                                <span class="tm-order-detail__label">Адрес получателя</span>
                                                 <span class="tm-order-detail__value">{{ $recipientAddress }}</span>
+                                            </div>
+                                            <div class="tm-order-detail__field--wide">
+                                                <span class="tm-order-detail__label">Пункт выдачи</span>
+                                                @if($groupPickupPoint)
+                                                    <div class="tm-order-detail__pickup">
+                                                        <div class="tm-order-detail__pickup-info">
+                                                            <span class="tm-order-detail__value">
+                                                                {{ $groupPickupPoint['name'] }}
+                                                                @if(!empty($groupPickupPoint['demo']))
+                                                                    <span class="tm-tag tm-order-detail__demo">Демо</span>
+                                                                @endif
+                                                            </span>
+                                                            <span class="tm-order-detail__pickup-meta">{{ $groupPickupPoint['district'] }} · {{ $groupPickupPoint['address'] }} · {{ $groupPickupPoint['hours'] }}</span>
+                                                        </div>
+                                                        <button type="button" class="tm-btn tm-btn--secondary tm-btn--sm tm-order-detail__map-btn"
+                                                                data-pickup-map-open
+                                                                data-point-id="{{ $groupPickupPoint['id'] }}">
+                                                            <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'map-pin', 'size' => 15])</span>
+                                                            Показать на карте
+                                                        </button>
+                                                    </div>
+                                                @else
+                                                    <span class="tm-order-detail__value">Подберёт менеджер по вашему адресу</span>
+                                                @endif
                                             </div>
                                             @if($isSingleProductOrder && $singleItemAttributes)
                                                 <div class="tm-order-detail__field--wide">
@@ -316,7 +346,37 @@
                 </div>
             @endif
         </div>
+
+        @if($pickupPoints)
+            <dialog class="tm-dialog tm-dialog--pickup-map" id="tmPickupMapDialog" aria-labelledby="tmPickupMapTitle">
+                <div class="tm-dialog__surface">
+                    <div class="tm-dialog__head">
+                        <div>
+                            <h2 id="tmPickupMapTitle">Пункт выдачи на карте</h2>
+                        </div>
+                        <button type="button" class="tm-icon-btn" data-dialog-close aria-label="Закрыть">
+                            @include('Partials.icon', ['name' => 'close'])
+                        </button>
+                    </div>
+                    <div class="tm-dialog__body">
+                        <div class="tm-pickup-map__point" data-pickup-map-info>
+                            <strong data-pickup-map-name></strong>
+                            <span data-pickup-map-address></span>
+                            <span data-pickup-map-hours></span>
+                        </div>
+                        <div class="tm-pickup-map__canvas" id="tmPickupMapCanvas" role="application" aria-label="Карта пунктов выдачи"></div>
+                        <p class="tm-field-hint">Демонстрационные пункты выдачи по районам. Нажмите на маркер, чтобы увидеть название, район, адрес и часы работы.</p>
+                    </div>
+                    <div class="tm-dialog__foot">
+                        <button type="button" class="tm-btn tm-btn--secondary" data-dialog-close>Закрыть</button>
+                    </div>
+                </div>
+            </dialog>
+            <script type="application/json" id="tmPickupPointsData">@json($pickupPoints, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)</script>
+        @endif
     </div>
 
+    <script src="{{ asset('vendor/leaflet/leaflet.js') }}?v=1.9.4" defer></script>
+    <script src="{{ asset('js/tmarket-pickup-map.js') }}?v=20261224a" defer></script>
     <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261222a" defer></script>
 @endsection

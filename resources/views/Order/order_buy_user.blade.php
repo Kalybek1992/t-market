@@ -1,7 +1,7 @@
 @extends('main')
 
 @section('title', 'Оформление заказа — T-MARKET Кыргызстан')
-@section('meta_description', 'Оформление заказа в T-MARKET: проверьте состав, адрес доставки и подтвердите заказ. Оплата после обработки заказа, доставка по Кыргызстану.')
+@section('meta_description', 'Оформление заказа в T-MARKET: проверьте состав, данные получателя и подтвердите заказ. Оплата после обработки заказа, доставка по Кыргызстану.')
 @section('canonical', url('/checkout/product'))
 @section('robots', 'noindex, nofollow')
 
@@ -79,7 +79,7 @@
         };
         $checkoutRegion = trim((string) ($user->regions_name ?? '')) ?: 'Не указана';
         $checkoutDistrict = trim((string) ($user->districts_name ?? '')) ?: 'Не указан';
-        $checkoutAddress = $buildCheckoutAddress($user ?? new stdClass()) ?: 'Укажите адрес доставки в профиле';
+        $checkoutAddress = $buildCheckoutAddress($user ?? new stdClass()) ?: 'Укажите адрес получателя в профиле';
         $sellerName = shop_data((int) $product->shop_id)['name'] ?? 'T-MARKET Официальный';
         $productUrl = url(product_path($product));
     @endphp
@@ -91,7 +91,7 @@
         ],
     ])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261223b">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261224a">
 
     <div class="tm-redesign tm-page-order">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -100,7 +100,7 @@
             <header class="tm-page-head tm-reveal">
                 <div>
                     <h1 class="tm-display">Оформление заказа</h1>
-                    <p class="tm-lead">Проверьте состав и адрес доставки. Заказ уйдёт менеджеру в Telegram — оплата после обработки заказа.</p>
+                    <p class="tm-lead">Проверьте состав и данные получателя. Заказ уйдёт менеджеру в Telegram — оплата после обработки заказа.</p>
                 </div>
                 <div class="tm-page-head__actions">
                     <a href="{{ url('/cart') }}" class="tm-btn tm-btn--secondary">
@@ -188,15 +188,22 @@
                                 <div>
                                     <div class="tm-delivery-item__label">
                                         @include('Partials.icon', ['name' => 'map-pin'])
-                                        Адрес доставки
+                                        Адрес получателя
                                     </div>
                                     <div class="tm-delivery-item__value">{{ $checkoutAddress }}</div>
+                                </div>
+                                <div class="tm-delivery-item--wide">
+                                    <div class="tm-delivery-item__label">
+                                        @include('Partials.icon', ['name' => 'package'])
+                                        Пункт выдачи
+                                    </div>
+                                    <div class="tm-delivery-item__value">Подберёт менеджер по вашему адресу</div>
                                 </div>
                             </div>
 
                             <p class="tm-note">
                                 @include('Partials.icon', ['name' => 'info'])
-                                Если адрес, область, район или номер изменились, обновите их в профиле — заказ доставим по актуальным данным.
+                                Если адрес, область, район или номер изменились, обновите их в профиле — детали доставки подтвердит менеджер.
                             </p>
                         </div>
                     </article>
