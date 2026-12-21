@@ -140,12 +140,12 @@
                                 </div>
                                 <ul class="tm-notification-info">
                                     <li>
-                                        <span class="tm-notification-info__icon tm-notification-info__icon--success" aria-hidden="true">@include('Partials.icon', ['name' => 'check-circle', 'size' => 18])</span>
-                                        <span><b>Доставленные товары</b> — сообщим, когда заказ приедет, и предложим оставить отзыв.</span>
+                                        <span class="tm-notification-info__icon tm-notification-info__icon--success" aria-hidden="true">@include('Partials.icon', ['name' => 'package', 'size' => 18])</span>
+                                        <span><b>Заказы в пункте выдачи</b> — сообщим, когда заказ прибудет в пункт выдачи, и напомним его забрать.</span>
                                     </li>
                                     <li>
                                         <span class="tm-notification-info__icon tm-notification-info__icon--warning" aria-hidden="true">@include('Partials.icon', ['name' => 'alert-triangle', 'size' => 18])</span>
-                                        <span><b>Статусы и задержки</b> — расскажем, если посылка застряла или что-то пошло не так.</span>
+                                        <span><b>Статусы и задержки</b> — расскажем, если заказ задерживается в пути или что-то пошло не так.</span>
                                     </li>
                                     <li>
                                         <span class="tm-notification-info__icon tm-notification-info__icon--promo" aria-hidden="true">@include('Partials.icon', ['name' => 'tag', 'size' => 18])</span>

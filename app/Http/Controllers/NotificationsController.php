@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\DB;
 class NotificationsController extends Controller
 {
     private const TYPE_META = [
-        'delivered' => ['category' => 'order', 'label' => 'Доставлено', 'icon' => 'check-circle', 'tone' => 'success'],
-        'delayed' => ['category' => 'order', 'label' => 'Доставка', 'icon' => 'alert-triangle', 'tone' => 'warning'],
-        'order' => ['category' => 'order', 'label' => 'Заказ', 'icon' => 'truck', 'tone' => 'info'],
+        'delivered' => ['category' => 'order', 'label' => 'В пункте выдачи', 'icon' => 'package', 'tone' => 'success'],
+        'delayed' => ['category' => 'order', 'label' => 'Задержка в пути', 'icon' => 'alert-triangle', 'tone' => 'warning'],
+        'order' => ['category' => 'order', 'label' => 'В пути', 'icon' => 'plane', 'tone' => 'info'],
         'promo' => ['category' => 'promo', 'label' => 'Предложение', 'icon' => 'tag', 'tone' => 'promo'],
         'system' => ['category' => 'system', 'label' => 'Система', 'icon' => 'info', 'tone' => 'neutral'],
     ];
