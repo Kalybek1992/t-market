@@ -2364,7 +2364,7 @@
                 <img src="/icon/header-favorite.svg" alt="Избранное">
             </a>
         </li>
-        <li class="bottom-menu-item {{ request()->is('profile') || request()->is('user/userProfile') || request()->is('orders') || request()->is('notifications') ? 'active' : '' }}">
+        <li class="bottom-menu-item {{ request()->is('profile') || request()->is('profile/*') || request()->is('user/userProfile') || request()->is('orders') || request()->is('notifications') ? 'active' : '' }}">
             <a href="{{ url('/profile') }}" class="icon-wrapper" aria-label="Профиль">
                 <img src="/icon/user-auth.svg" alt="Профиль">
             </a>

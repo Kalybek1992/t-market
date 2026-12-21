@@ -27,7 +27,7 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Корзина']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261234a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261237a">
 
     <div class="tm-redesign tm-page-cart"
          data-cart-root
@@ -36,6 +36,7 @@
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
 
         <div class="tm-wrap" id="tm-main-content">
+            @component('Partials.profile_cabinet', ['active' => 'cart'])
             <header class="tm-page-head tm-reveal">
                 <div>
                     <h1 class="tm-display">Корзина</h1>
@@ -225,7 +226,7 @@
                                     <div class="tm-cart-recipient">
                                         <div class="tm-cart-recipient__head">
                                             <span class="tm-cart-recipient__label">Получатель</span>
-                                            <a href="{{ url('/profile') }}" class="tm-cart-recipient__edit">Изменить в профиле</a>
+                                            <a href="{{ url('/profile/settings') }}" class="tm-cart-recipient__edit">Изменить в настройках</a>
                                         </div>
                                         <dl class="tm-cart-recipient__list">
                                             <div>
@@ -336,6 +337,7 @@
                     </div>
                 </article>
             </div>
+            @endcomponent
         </div>
 
         <!-- Подтверждение очистки корзины -->
@@ -408,7 +410,7 @@
                     <div class="tm-cart-confirm__section">
                         <div class="tm-cart-confirm__section-head">
                             <span class="tm-cart-confirm__label">Получатель</span>
-                            <a href="{{ url('/profile') }}" class="tm-cart-recipient__edit">Изменить в профиле</a>
+                            <a href="{{ url('/profile/settings') }}" class="tm-cart-recipient__edit">Изменить в настройках</a>
                         </div>
                         <dl class="tm-cart-confirm__recipient">
                             <div>

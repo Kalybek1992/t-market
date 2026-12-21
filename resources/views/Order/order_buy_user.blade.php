@@ -92,7 +92,7 @@
         ],
     ])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261234a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261237a">
 
     <div class="tm-redesign tm-page-order">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -160,8 +160,8 @@
                                     <h2>Получатель и доставка</h2>
                                     <p>Данные из личного кабинета</p>
                                 </div>
-                                <a href="{{ url('/profile') }}" class="tm-link">
-                                    В профиль
+                                <a href="{{ url('/profile/settings') }}" class="tm-link">
+                                    В настройки
                                     @include('Partials.icon', ['name' => 'arrow-right'])
                                 </a>
                             </div>

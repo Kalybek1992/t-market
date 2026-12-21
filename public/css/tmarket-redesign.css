@@ -4830,7 +4830,7 @@
    ========================================================================== */
 
 @media (max-width: 1024px) {
-    body:has(.tm-page-profile) .chat-assistant {
+    body:has(.tm-profile-shell) .chat-assistant {
         display: none !important;
     }
 }
@@ -5403,15 +5403,91 @@
 }
 
 /* ==========================================================================
-   Profile: account sidebar menu + mobile dropdown tabs
+   Profile: account shell — compact user header, sidebar + mobile dropdown
    ========================================================================== */
+
+.tm-cabinet-head {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border: 1px solid var(--tm-line);
+    border-radius: 20px;
+    background: var(--tm-surface-soft);
+    box-shadow: 0 18px 40px -36px rgba(18, 58, 40, 0.35);
+}
+
+.tm-cabinet-head__identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.tm-avatar.tm-cabinet-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    font-size: 19px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 18px -12px rgba(0, 106, 59, 0.65);
+}
+
+.tm-cabinet-head__text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.tm-cabinet-head__name {
+    color: var(--tm-ink);
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tm-cabinet-head__label {
+    color: var(--tm-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.tm-profile-content .tm-page-head {
+    margin-bottom: 0;
+}
+
+.tm-profile-content .tm-display {
+    max-width: 30ch;
+    font-size: clamp(24px, 2.4vw, 30px);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+}
+
+.tm-profile-content .tm-lead {
+    margin-top: 6px !important;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.tm-profile-content > * {
+    min-width: 0;
+}
 
 .tm-profile-shell {
     display: grid;
     grid-template-columns: 240px minmax(0, 1fr);
     gap: 20px;
     align-items: start;
-    margin-top: 20px;
+    margin-top: 0;
 }
 
 .tm-profile-menu {
@@ -5458,6 +5534,30 @@
 .tm-profile-menu__item:focus-visible {
     background: #ffffff;
     color: var(--tm-accent-dark);
+}
+
+@media (max-width: 1200px) {
+    .tm-profile-content .tm-page-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .tm-profile-content .tm-page-head__actions {
+        padding-bottom: 0;
+    }
+
+    .tm-profile-content .tm-cart-layout,
+    .tm-profile-content .tm-support-layout,
+    .tm-profile-content .tm-notifications-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tm-profile-content .tm-notifications-side,
+    .tm-profile-content .tm-support-side {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
 }
 
 .tm-profile-menu__item.is-active {
@@ -5577,22 +5677,40 @@
     box-shadow: 0 24px 50px -24px rgba(10, 22, 16, 0.35);
 }
 
+.tm-profile-menu-dropdown[hidden] {
+    display: none;
+}
+
 .tm-profile-menu-dropdown .tm-profile-menu__item {
     min-height: 44px;
     padding: 7px 10px;
 }
 
 @media (max-width: 900px) {
-    .tm-page-profile .tm-page-head {
-        position: relative;
-        z-index: 5;
-        padding-right: 56px;
+    .tm-cabinet-head {
+        margin-bottom: 14px;
+        padding: 10px 12px;
+        border-radius: 18px;
+    }
+
+    .tm-avatar.tm-cabinet-avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 17px;
+    }
+
+    .tm-cabinet-head__name {
+        font-size: 15px;
+    }
+
+    .tm-cabinet-head__label {
+        font-size: 12px;
     }
 
     .tm-profile-shell {
         grid-template-columns: minmax(0, 1fr);
         gap: 14px;
-        margin-top: 14px;
+        margin-top: 0;
     }
 
     .tm-profile-menu {
@@ -5600,10 +5718,8 @@
     }
 
     .tm-profile-mobile-menu-wrap {
-        position: absolute;
-        top: 0;
-        right: 0;
         display: block;
+        flex-shrink: 0;
         z-index: 40;
     }
 

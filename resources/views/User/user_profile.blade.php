@@ -1,8 +1,8 @@
 @extends('main')
 
-@section('title', 'Личный кабинет — T-MARKET')
-@section('meta_description', 'Личный кабинет покупателя T-MARKET: контактные данные, адрес доставки, заказы и статусы покупок.')
-@section('canonical', url('/profile'))
+@section('title', 'Настройки профиля — T-MARKET')
+@section('meta_description', 'Настройки профиля покупателя T-MARKET: имя, телефон, пароль, область, район и адрес доставки.')
+@section('canonical', url('/profile/settings'))
 @section('robots', 'noindex, follow')
 
 @section('content')
@@ -24,238 +24,133 @@
 
         $userPhoneFormatted = $formatProfilePhone($user->phone ?? '');
         $userDisplayName = trim((string) ($user->name ?? ''));
-        $avatarInitial = mb_strtoupper(mb_substr($userDisplayName !== '' ? $userDisplayName : (string) ($user->phone ?? ''), 0, 1)) ?: 'T';
-        $ordersList = is_array($orders ?? null) ? $orders : (array) ($orders ?? []);
-        $orderGroups = group_user_orders($ordersList);
-        $ordersCount = count($orderGroups);
-        $basketQuantity = (int) ($basket_quantity ?? 0);
         $userRegionId = $user->regions_id ?? $user->region_id ?? '';
         $userDistrictId = $user->districts_id ?? $user->district_id ?? '';
         $shop = (!empty($user_shop) && is_object($user_shop)) ? $user_shop : null;
-        $profileUnreadNotifications = function_exists('notifications_unread_count') ? notifications_unread_count() : 0;
-
-        $profileMenuItems = [
-            [
-                'label' => 'Заказы',
-                'url' => url('/orders'),
-                'icon' => 'package',
-                'badge' => $ordersCount > 0 ? (string) $ordersCount : null,
-                'active' => false,
-            ],
-            [
-                'label' => 'Уведомления',
-                'url' => url('/notifications'),
-                'icon' => 'bell',
-                'badge' => $profileUnreadNotifications > 0 ? (string) $profileUnreadNotifications : null,
-                'active' => false,
-            ],
-            [
-                'label' => 'Корзина',
-                'url' => url('/cart'),
-                'icon' => 'cart',
-                'badge' => $basketQuantity > 0 ? (string) $basketQuantity : null,
-                'active' => false,
-            ],
-            [
-                'label' => 'Поддержка',
-                'url' => url('/support'),
-                'icon' => 'support',
-                'badge' => null,
-                'active' => false,
-            ],
-            [
-                'label' => 'Настройки',
-                'url' => url('/profile'),
-                'icon' => 'user',
-                'badge' => null,
-                'active' => true,
-            ],
-        ];
     @endphp
 
-    @include('Partials.breadcrumbs', ['items' => [['name' => 'Личный кабинет']]])
+    @include('Partials.breadcrumbs', [
+        'items' => [
+            ['name' => 'Личный кабинет', 'url' => url('/profile')],
+            ['name' => 'Настройки'],
+        ],
+    ])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261234a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261237a">
 
     <div class="tm-redesign tm-page-profile" data-profile-name="{{ $userDisplayName }}">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
 
         <div class="tm-wrap" id="tm-main-content">
-            <header class="tm-page-head tm-reveal">
-                <div>
-                    <h1 class="tm-display">Личный кабинет</h1>
-                    <p class="tm-lead">Заказы, уведомления, корзина, поддержка и настройки профиля — в одном месте.</p>
-                </div>
-                <div class="tm-page-head__actions tm-profile-mobile-menu-wrap">
-                    <button type="button"
-                            class="tm-profile-menu-toggle"
-                            data-profile-menu-toggle
-                            aria-expanded="false"
-                            aria-controls="tmProfileMenuMobile"
-                            aria-label="Меню профиля">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/>
-                            <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/>
-                            <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/>
-                            <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>
-                        </svg>
-                    </button>
-                    <nav class="tm-profile-menu-dropdown" id="tmProfileMenuMobile" aria-label="Меню профиля" hidden>
-                        @foreach($profileMenuItems as $menuItem)
-                            <a class="tm-profile-menu__item{{ $menuItem['active'] ? ' is-active' : '' }}"
-                               href="{{ $menuItem['url'] }}"
-                               @if($menuItem['active']) aria-current="page" @endif>
-                                <span class="tm-profile-menu__icon">@include('Partials.icon', ['name' => $menuItem['icon']])</span>
-                                <span class="tm-profile-menu__label">{{ $menuItem['label'] }}</span>
-                                @if($menuItem['badge'] !== null)
-                                    <span class="tm-profile-menu__badge">{{ $menuItem['badge'] }}</span>
-                                @endif
-                            </a>
-                        @endforeach
-                    </nav>
-                </div>
-            </header>
-
-            <section class="tm-bezel tm-bezel--soft tm-reveal" aria-label="Профиль покупателя">
-                <div class="tm-bezel__inner tm-identity">
-                    <div class="tm-avatar" aria-hidden="true">{{ $avatarInitial }}</div>
-                    <div class="tm-identity__main">
-                        <div class="tm-identity__name" data-profile-value="name">{{ $userDisplayName !== '' ? $userDisplayName : 'Покупатель T-MARKET' }}</div>
-                        <div class="tm-identity__phone" data-profile-value="phone">{{ $userPhoneFormatted }}</div>
-                        <p class="tm-identity__meta">
-                            <span>@include('Partials.icon', ['name' => 'user']) {{ $userDisplayName !== '' ? 'Покупатель T-MARKET' : 'Личный кабинет' }}</span>
-                            <span>@include('Partials.icon', ['name' => 'truck']) Доставка по Кыргызстану</span>
-                            <span>@include('Partials.icon', ['name' => 'wallet']) Оплата после обработки заказа</span>
-                        </p>
+            @component('Partials.profile_cabinet', ['active' => 'settings'])
+                <header class="tm-page-head tm-reveal">
+                    <div>
+                        <h1 class="tm-display">Настройки профиля</h1>
+                        <p class="tm-lead">Имя, телефон, пароль и адрес доставки — изменения сразу применяются при оформлении заказов.</p>
                     </div>
-                    <button type="button" class="tm-btn tm-btn--secondary tm-btn--sm" data-edit-field="phone">
-                        @include('Partials.icon', ['name' => 'edit', 'size' => 15])
-                        Изменить номер
-                    </button>
-                </div>
-            </section>
+                </header>
 
-            <div class="tm-profile-shell">
-                <aside class="tm-profile-menu tm-reveal" aria-label="Меню личного кабинета">
-                    <div class="tm-profile-menu__title">Мой аккаунт</div>
-                    <nav class="tm-profile-menu__nav" aria-label="Разделы личного кабинета">
-                        @foreach($profileMenuItems as $menuItem)
-                            <a class="tm-profile-menu__item{{ $menuItem['active'] ? ' is-active' : '' }}"
-                               href="{{ $menuItem['url'] }}"
-                               @if($menuItem['active']) aria-current="page" @endif>
-                                <span class="tm-profile-menu__icon">@include('Partials.icon', ['name' => $menuItem['icon']])</span>
-                                <span class="tm-profile-menu__label">{{ $menuItem['label'] }}</span>
-                                @if($menuItem['badge'] !== null)
-                                    <span class="tm-profile-menu__badge">{{ $menuItem['badge'] }}</span>
-                                @endif
-                            </a>
-                        @endforeach
-                    </nav>
-                </aside>
-
-                <div class="tm-profile-content">
-                    @if($shop)
-                        <article class="tm-bezel tm-bezel--accent tm-reveal">
-                            <div class="tm-bezel__inner">
-                                <div class="tm-panel-head">
-                                    <div>
-                                        <h2>Ваш магазин</h2>
-                                        <p>Витрина магазина и управление товарами</p>
-                                    </div>
-                                    <span class="tm-tag">Магазин</span>
-                                </div>
-                                <div class="tm-shop-name">{{ $shop->shop_name ?? 'Ваш магазин' }}</div>
-                                <p class="tm-shop-note">Добавляйте новые товары и управляйте ассортиментом — всё в одном кабинете.</p>
-                                <a href="{{ url('/shop/addProductPage') }}" class="tm-btn tm-btn--primary tm-btn--wide">
-                                    Добавить товар
-                                    <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'plus', 'size' => 15])</span>
-                                </a>
-                            </div>
-                        </article>
-                    @endif
-
-                    <article class="tm-bezel tm-reveal">
+                @if($shop)
+                    <article class="tm-bezel tm-bezel--accent tm-reveal">
                         <div class="tm-bezel__inner">
                             <div class="tm-panel-head">
                                 <div>
-                                    <h2>Настройки профиля</h2>
-                                    <p>Личные данные и адрес доставки</p>
+                                    <h2>Ваш магазин</h2>
+                                    <p>Витрина магазина и управление товарами</p>
                                 </div>
+                                <span class="tm-tag">Магазин</span>
                             </div>
-
-                            <dl class="tm-info-list">
-                                <div>
-                                    <dt>Имя</dt>
-                                    <dd>
-                                        <span data-profile-value="name">{{ $userDisplayName !== '' ? $userDisplayName : 'Не указано' }}</span>
-                                        <button type="button" class="tm-inline-action" data-edit-field="name">
-                                            @include('Partials.icon', ['name' => 'edit'])
-                                            Изменить
-                                        </button>
-                                    </dd>
-                                </div>
-                                <div>
-                                    <dt>Телефон</dt>
-                                    <dd>
-                                        <span data-profile-value="phone">{{ $userPhoneFormatted }}</span>
-                                        <button type="button" class="tm-inline-action" data-edit-field="phone">
-                                            @include('Partials.icon', ['name' => 'edit'])
-                                            Изменить
-                                        </button>
-                                    </dd>
-                                </div>
-                                <div>
-                                    <dt>Пароль</dt>
-                                    <dd>
-                                        <span>••••••••</span>
-                                        <button type="button" class="tm-inline-action" data-dialog-open="tmPasswordDialog">
-                                            @include('Partials.icon', ['name' => 'edit'])
-                                            Изменить
-                                        </button>
-                                    </dd>
-                                </div>
-                                <div>
-                                    <dt>Область</dt>
-                                    <dd>
-                                        <span data-profile-value="region">{{ $user->regions_name ?? 'Не указана' }}</span>
-                                        <button type="button" class="tm-inline-action" data-edit-field="region">
-                                            @include('Partials.icon', ['name' => 'edit'])
-                                            Изменить
-                                        </button>
-                                    </dd>
-                                </div>
-                                <div>
-                                    <dt>Район</dt>
-                                    <dd>
-                                        <span data-profile-value="district">{{ $user->districts_name ?? 'Не указан' }}</span>
-                                        <button type="button" class="tm-inline-action" data-edit-field="district">
-                                            @include('Partials.icon', ['name' => 'edit'])
-                                            Изменить
-                                        </button>
-                                    </dd>
-                                </div>
-                                <div>
-                                    <dt>Адрес</dt>
-                                    <dd>
-                                        <span data-profile-value="address">{{ $user->address ?? 'Не указан' }}</span>
-                                        <button type="button" class="tm-inline-action" data-edit-field="address">
-                                            @include('Partials.icon', ['name' => 'edit'])
-                                            Изменить
-                                        </button>
-                                    </dd>
-                                </div>
-                            </dl>
-
-                            <div class="tm-profile-settings-footer">
-                                <button type="button" class="tm-btn tm-btn--ghost tm-profile-logout-btn" data-dialog-open="tmLogoutDialog">
-                                    @include('Partials.icon', ['name' => 'logout', 'size' => 16])
-                                    Выйти из аккаунта
-                                </button>
-                            </div>
+                            <div class="tm-shop-name">{{ $shop->shop_name ?? 'Ваш магазин' }}</div>
+                            <p class="tm-shop-note">Добавляйте новые товары и управляйте ассортиментом — всё в одном кабинете.</p>
+                            <a href="{{ url('/shop/addProductPage') }}" class="tm-btn tm-btn--primary tm-btn--wide">
+                                Добавить товар
+                                <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'plus', 'size' => 15])</span>
+                            </a>
                         </div>
                     </article>
-                </div>
-            </div>
+                @endif
+
+                <article class="tm-bezel tm-reveal">
+                    <div class="tm-bezel__inner">
+                        <div class="tm-panel-head">
+                            <div>
+                                <h2>Личные данные</h2>
+                                <p>Контактная информация и адрес доставки</p>
+                            </div>
+                        </div>
+
+                        <dl class="tm-info-list">
+                            <div>
+                                <dt>Имя</dt>
+                                <dd>
+                                    <span data-profile-value="name">{{ $userDisplayName !== '' ? $userDisplayName : 'Не указано' }}</span>
+                                    <button type="button" class="tm-inline-action" data-edit-field="name">
+                                        @include('Partials.icon', ['name' => 'edit'])
+                                        Изменить
+                                    </button>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Телефон</dt>
+                                <dd>
+                                    <span data-profile-value="phone">{{ $userPhoneFormatted }}</span>
+                                    <button type="button" class="tm-inline-action" data-edit-field="phone">
+                                        @include('Partials.icon', ['name' => 'edit'])
+                                        Изменить
+                                    </button>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Пароль</dt>
+                                <dd>
+                                    <span>••••••••</span>
+                                    <button type="button" class="tm-inline-action" data-dialog-open="tmPasswordDialog">
+                                        @include('Partials.icon', ['name' => 'edit'])
+                                        Изменить
+                                    </button>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Область</dt>
+                                <dd>
+                                    <span data-profile-value="region">{{ $user->regions_name ?? 'Не указана' }}</span>
+                                    <button type="button" class="tm-inline-action" data-edit-field="region">
+                                        @include('Partials.icon', ['name' => 'edit'])
+                                        Изменить
+                                    </button>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Район</dt>
+                                <dd>
+                                    <span data-profile-value="district">{{ $user->districts_name ?? 'Не указан' }}</span>
+                                    <button type="button" class="tm-inline-action" data-edit-field="district">
+                                        @include('Partials.icon', ['name' => 'edit'])
+                                        Изменить
+                                    </button>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Адрес</dt>
+                                <dd>
+                                    <span data-profile-value="address">{{ $user->address ?? 'Не указан' }}</span>
+                                    <button type="button" class="tm-inline-action" data-edit-field="address">
+                                        @include('Partials.icon', ['name' => 'edit'])
+                                        Изменить
+                                    </button>
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <div class="tm-profile-settings-footer">
+                            <button type="button" class="tm-btn tm-btn--ghost tm-profile-logout-btn" data-dialog-open="tmLogoutDialog">
+                                @include('Partials.icon', ['name' => 'logout', 'size' => 16])
+                                Выйти из аккаунта
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            @endcomponent
         </div>
 
         <!-- Редактирование поля: выезжающая панель -->

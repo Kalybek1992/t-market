@@ -13,12 +13,13 @@
         ],
     ])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261234a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261237a">
 
     <div class="tm-redesign tm-page-notifications">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
 
         <div class="tm-wrap" id="tm-main-content">
+            @component('Partials.profile_cabinet', ['active' => 'notifications'])
             <header class="tm-page-head tm-reveal">
                 <div>
                     <h1 class="tm-display">Уведомления</h1>
@@ -153,7 +154,7 @@
                                     </li>
                                 </ul>
                                 <nav class="tm-action-list" aria-label="Быстрые ссылки">
-                                    <a href="{{ url('/orders') }}" class="tm-action-row">
+                                    <a href="{{ url('/profile') }}" class="tm-action-row">
                                         <span class="tm-action-row__label">
                                             <span class="tm-action-row__icon">@include('Partials.icon', ['name' => 'package'])</span>
                                             Мои заказы
@@ -197,6 +198,7 @@
                     </div>
                 </div>
             @endif
+            @endcomponent
         </div>
     </div>
 

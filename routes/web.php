@@ -116,9 +116,13 @@ Route::post('/user/updateCountCart', [BasketController::class, 'updateCountCart'
 Route::post('/user/clearCart', [BasketController::class, 'clearCart']);
 
 // TODO userProfile
-Route::get('/profile', [UserProfileController::class, 'userProfile'])
+// /profile — личный кабинет, по умолчанию открывается первая вкладка «Заказы».
+Route::get('/profile', [UserProfileController::class, 'orders'])
     ->middleware('userProfile')
     ->name('profile');
+Route::get('/profile/settings', [UserProfileController::class, 'userProfile'])
+    ->middleware('userProfile')
+    ->name('profile.settings');
 Route::get('/user/userProfile', [UserProfileController::class, 'userProfile'])
     ->middleware('userProfile');
 Route::get('/orders', [UserProfileController::class, 'orders'])

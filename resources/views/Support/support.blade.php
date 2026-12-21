@@ -29,12 +29,13 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Поддержка']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261234a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261237a">
 
     <div class="tm-redesign tm-page-support">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
 
         <div class="tm-wrap" id="tm-main-content">
+            @component('Partials.profile_cabinet', ['active' => 'support'])
             <header class="tm-page-head tm-reveal">
                 <div>
                     <h1 class="tm-display">Поддержка покупателей</h1>
@@ -309,7 +310,7 @@
                                 <span>Можно ли изменить адрес или телефон?</span>
                                 @include('Partials.icon', ['name' => 'chevron-down'])
                             </summary>
-                            <p>Контактные данные и адрес можно обновить в <a href="{{ url('/profile') }}">личном кабинете</a>. Если заказ уже собран, напишите менеджеру — постараемся внести изменения до отправки заказа.</p>
+                            <p>Контактные данные и адрес можно обновить в <a href="{{ url('/profile/settings') }}">настройках профиля</a>. Если заказ уже собран, напишите менеджеру — постараемся внести изменения до отправки заказа.</p>
                         </details>
                         <details class="tm-support-faq">
                             <summary>
@@ -321,6 +322,7 @@
                     </div>
                 </div>
             </article>
+            @endcomponent
         </div>
     </div>
 

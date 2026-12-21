@@ -25,12 +25,9 @@ class UserProfileController extends Controller
 
         $regions = PdoConnector::execute($build) ?? [];
 
-        $user_orders = OrdersLM::getProductsOrder(BuyerUsers::$user->id);
-
         return view('User.user_profile', [
             'regions' => $regions,
             'user' => BuyerUsers::$user,
-            'orders' => $user_orders,
             'user_shop' => UserShopLM::getUserShop(BuyerUsers::$user->id),
         ]);
     }

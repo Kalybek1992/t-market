@@ -2,7 +2,7 @@
 
 @section('title', 'Мои заказы — T-MARKET')
 @section('meta_description', 'История заказов покупателя T-MARKET: статусы, доставка и сумма к оплате.')
-@section('canonical', url('/orders'))
+@section('canonical', url('/profile'))
 @section('robots', 'noindex, follow')
 
 @section('content')
@@ -130,22 +130,17 @@
     ])
 
     <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v=1.9.4">
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261234a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261237a">
 
     <div class="tm-redesign tm-page-orders">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
 
         <div class="tm-wrap" id="tm-main-content">
+            @component('Partials.profile_cabinet', ['active' => 'orders'])
             <header class="tm-page-head tm-reveal">
                 <div>
                     <h1 class="tm-display">Мои заказы</h1>
                     <p class="tm-lead">История покупок со статусами, доставкой и суммой к оплате. Раскройте заказ, чтобы увидеть детали.</p>
-                </div>
-                <div class="tm-page-head__actions">
-                    <a href="{{ url('/profile') }}" class="tm-btn tm-btn--secondary">
-                        @include('Partials.icon', ['name' => 'user', 'size' => 16])
-                        В профиль
-                    </a>
                 </div>
             </header>
 
@@ -452,6 +447,7 @@
                     </div>
                 </div>
             @endif
+            @endcomponent
         </div>
 
         @if($pickupPoints)
