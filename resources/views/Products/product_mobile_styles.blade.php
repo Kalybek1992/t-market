@@ -39,7 +39,7 @@
             margin-top: 0 !important;
             aspect-ratio: 1 / 1;
             height: auto;
-            overflow: hidden;
+            overflow: visible;
             border: 1px solid #e6ede9;
             border-radius: 22px;
             background: #fff;
@@ -51,6 +51,7 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            border-radius: 21px;
         }
         .product-mobile .gallery-main > img[hidden],
         .product-mobile .gallery-video[hidden] {
@@ -60,8 +61,12 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
-            border-radius: 0;
+            border-radius: 21px;
             background: #0f1512;
+        }
+        .product-mobile .tm-video-controls {
+            border-radius: 21px;
+            overflow: hidden;
         }
         .product-mobile .gallery-main.is-video .gallery-zoom,
         .product-mobile .gallery-main.is-video .pm-image-rating {
@@ -69,7 +74,7 @@
         }
         .pm-image-rating {
             position: absolute;
-            bottom: 0;
+            bottom: -5px;
             left: 12px;
             z-index: 4;
             width: 53px;
