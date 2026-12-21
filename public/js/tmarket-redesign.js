@@ -738,6 +738,170 @@
                     });
             });
         });
+        /* ==================================================================
+           Profile: change password
+           ================================================================== */
+        const passwordDialog = root.querySelector('#tmPasswordDialog');
+        const passwordForm = root.querySelector('#tmPasswordForm');
+        if (passwordForm) {
+            const submitButton = passwordForm.querySelector('#tmPasswordSubmit');
+            const submitLabel = passwordForm.querySelector('#tmPasswordSubmitLabel');
+            const formError = passwordForm.querySelector('#tmPasswordError');
+            const formErrorText = passwordForm.querySelector('#tmPasswordErrorText');
+
+            const setPasswordFieldError = (name, message) => {
+                const field = passwordForm.querySelector(`[data-field="${name}"]`);
+                if (!field) return;
+                field.classList.toggle('has-error', Boolean(message));
+                const errorEl = field.querySelector('.tm-field-error');
+                if (!errorEl) return;
+                errorEl.hidden = !message;
+                errorEl.textContent = message || '';
+            };
+
+            const clearPasswordErrors = () => {
+                ['current_password', 'password', 'password_confirmation'].forEach((name) => setPasswordFieldError(name, ''));
+                if (formError) formError.hidden = true;
+                if (formErrorText) formErrorText.textContent = '';
+            };
+
+            const setPasswordLoading = (loading) => {
+                if (!submitButton) return;
+                submitButton.disabled = loading;
+                submitButton.classList.toggle('is-loading', loading);
+                submitButton.setAttribute('aria-busy', loading ? 'true' : 'false');
+                if (submitLabel) {
+                    if (!submitButton.dataset.defaultLabel) {
+                        submitButton.dataset.defaultLabel = submitLabel.textContent || 'Изменить пароль';
+                    }
+                    submitLabel.textContent = loading ? 'Сохраняем…' : submitButton.dataset.defaultLabel;
+                }
+            };
+
+            passwordForm.querySelectorAll('input').forEach((input) => {
+                input.addEventListener('input', () => {
+                    setPasswordFieldError(input.name, '');
+                    if (formError) formError.hidden = true;
+                });
+            });
+
+            passwordDialog?.querySelectorAll('[data-password-toggle]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    const wrap = button.closest('.tm-input-wrap');
+                    const input = wrap ? wrap.querySelector('input') : null;
+                    if (!input) return;
+                    const willShow = input.type === 'password';
+                    input.type = willShow ? 'text' : 'password';
+                    button.setAttribute('aria-pressed', willShow ? 'true' : 'false');
+                    button.setAttribute('aria-label', willShow ? 'Скрыть пароль' : 'Показать пароль');
+                    input.focus({ preventScroll: true });
+                });
+            });
+
+            passwordDialog?.addEventListener('close', () => {
+                passwordForm.reset();
+                clearPasswordErrors();
+                passwordForm.querySelectorAll('input').forEach((input) => {
+                    if (input.type === 'text' && input.classList.contains('tm-input--password')) {
+                        input.type = 'password';
+                    }
+                });
+                passwordDialog.querySelectorAll('[data-password-toggle]').forEach((button) => {
+                    button.setAttribute('aria-pressed', 'false');
+                    button.setAttribute('aria-label', 'Показать пароль');
+                });
+                setPasswordLoading(false);
+            });
+
+            passwordForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                clearPasswordErrors();
+
+                const current = passwordForm.querySelector('[name="current_password"]')?.value || '';
+                const next = passwordForm.querySelector('[name="password"]')?.value || '';
+                const confirmation = passwordForm.querySelector('[name="password_confirmation"]')?.value || '';
+
+                let valid = true;
+                if (!current) {
+                    setPasswordFieldError('current_password', 'Введите текущий пароль.');
+                    valid = false;
+                }
+                if (!next) {
+                    setPasswordFieldError('password', 'Придумайте новый пароль.');
+                    valid = false;
+                } else if (next.length < 6) {
+                    setPasswordFieldError('password', 'Новый пароль должен содержать минимум 6 символов.');
+                    valid = false;
+                } else if (current && next === current) {
+                    setPasswordFieldError('password', 'Новый пароль должен отличаться от текущего.');
+                    valid = false;
+                }
+                if (!confirmation) {
+                    setPasswordFieldError('password_confirmation', 'Повторите новый пароль.');
+                    valid = false;
+                } else if (next && confirmation !== next) {
+                    setPasswordFieldError('password_confirmation', 'Пароли не совпадают.');
+                    valid = false;
+                }
+                if (!valid) return;
+                if (submitButton?.classList.contains('is-loading')) return;
+
+                setPasswordLoading(true);
+                try {
+                    const response = await fetch('/user/updatePassword', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        body: JSON.stringify({
+                            current_password: current,
+                            password: next,
+                            password_confirmation: confirmation,
+                        }),
+                    });
+
+                    let data = null;
+                    try {
+                        data = await response.json();
+                    } catch (error) {
+                        data = null;
+                    }
+
+                    if (!response.ok || !data || !data.success) {
+                        const errors = data && data.errors && typeof data.errors === 'object' ? data.errors : {};
+                        ['current_password', 'password', 'password_confirmation'].forEach((key) => {
+                            const value = errors[key];
+                            if (Array.isArray(value) && value.length) {
+                                setPasswordFieldError(key, String(value[0]));
+                            } else if (typeof value === 'string' && value.trim() !== '') {
+                                setPasswordFieldError(key, value);
+                            }
+                        });
+                        if (!passwordForm.querySelector('.tm-field.has-error')) {
+                            if (formError) {
+                                if (formErrorText) formErrorText.textContent = (data && data.message) || 'Не удалось изменить пароль. Попробуйте ещё раз.';
+                                formError.hidden = false;
+                            }
+                        }
+                        return;
+                    }
+
+                    if (passwordDialog?.open) passwordDialog.close();
+                    passwordForm.reset();
+                    clearPasswordErrors();
+                    showToast('Пароль изменён');
+                } catch (error) {
+                    if (formError) {
+                        if (formErrorText) formErrorText.textContent = 'Не удалось изменить пароль. Проверьте соединение и попробуйте ещё раз.';
+                        formError.hidden = false;
+                    }
+                } finally {
+                    setPasswordLoading(false);
+                }
+            });
+        }
     }
 
     if (document.readyState === 'loading') {

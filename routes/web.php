@@ -5,6 +5,7 @@ use App\Http\Controllers\Authorization;
 use App\Http\Controllers\BasketController;
 use App\Http\Controllers\FavoritesController;
 use App\Http\Controllers\NotificationsController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProductsController;
 use App\Http\Controllers\ProductsOrderController;
 use App\Http\Controllers\ProductsShopController;
@@ -88,6 +89,10 @@ Route::post('/user/checkAuth', [Authorization::class, 'checkAuth']);
 Route::post('/user/login', [Authorization::class, 'login']);
 Route::get('/logout', [Authorization::class, 'logout'])->name('logout');
 
+Route::get('/forgot-password', [PasswordResetController::class, 'show'])->name('password.request');
+Route::post('/password-reset/request', [PasswordResetController::class, 'requestCode'])->name('password.request.send');
+Route::post('/password-reset/confirm', [PasswordResetController::class, 'resetPassword'])->name('password.reset');
+
 // TODO Favorites
 Route::get('/favorites', [FavoritesController::class, 'index'])->name('favorites.index');
 Route::post('/favorites/toggle', [FavoritesController::class, 'toggle'])->name('favorites.toggle');
@@ -135,6 +140,8 @@ Route::post('/user/updateUserData', [UserProfileController::class, 'updateUserDa
     ->middleware('updateUserData');
 Route::post('/user/updateUserRegions', [UserProfileController::class, 'updateUserRegions'])
     ->middleware('updateUserRegions');
+Route::post('/user/updatePassword', [UserProfileController::class, 'updatePassword'])
+    ->middleware('userProfile');
 
 // TODO Support
 Route::get('/support', [SupportController::class, 'support'])->name('support');

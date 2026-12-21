@@ -27,7 +27,7 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Корзина']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261230a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261231a">
 
     <div class="tm-redesign tm-page-cart"
          data-cart-root
@@ -476,6 +476,6 @@
     @endif
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261228a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261231a" defer></script>
     <script src="{{ asset('js/tmarket-cart.js') }}?v=20261230a" defer></script>
 @endsection

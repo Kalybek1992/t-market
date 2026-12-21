@@ -97,6 +97,78 @@ class UserProfileController extends Controller
         return response()->json(['success' => 'ок']);
     }
 
+    public function updatePassword(Request $request)
+    {
+        $user = BuyerUsers::$user ?? null;
+        if (!is_object($user) || !(int) ($user->id ?? 0)) {
+            return response()->json([
+                'error' => 'unauthenticated',
+                'message' => 'Войдите в аккаунт, чтобы изменить пароль.',
+            ], 401);
+        }
+
+        $data = $request->validate([
+            'current_password' => ['required', 'string', 'max:100'],
+            'password' => ['required', 'string', 'min:6', 'max:100', 'confirmed'],
+            'password_confirmation' => ['required', 'string', 'max:100'],
+        ], [
+            'current_password.required' => 'Введите текущий пароль.',
+            'password.required' => 'Придумайте новый пароль.',
+            'password.min' => 'Новый пароль должен содержать минимум 6 символов.',
+            'password.max' => 'Новый пароль не должен превышать 100 символов.',
+            'password.confirmed' => 'Новый пароль и подтверждение не совпадают.',
+            'password_confirmation.required' => 'Повторите новый пароль.',
+        ]);
+
+        $row = DB::table('buyer_users')
+            ->where('id', (int) $user->id)
+            ->first(['id', 'phone', 'password']);
+
+        if (!$row || !is_string($row->password) || $row->password === '') {
+            return response()->json([
+                'error' => 'user_not_found',
+                'message' => 'Не удалось найти аккаунт. Войдите ещё раз.',
+            ], 404);
+        }
+
+        $current = (string) $data['current_password'];
+        $new = (string) $data['password'];
+        $stored = (string) $row->password;
+        $info = password_get_info($stored);
+        $isHashed = ($info['algoName'] ?? 'unknown') !== 'unknown';
+        $validCurrent = $isHashed ? password_verify($current, $stored) : hash_equals($stored, $current);
+
+        if (!$validCurrent) {
+            return response()->json([
+                'error' => 'invalid_current_password',
+                'message' => 'Текущий пароль указан неверно.',
+                'errors' => ['current_password' => ['Текущий пароль указан неверно.']],
+            ], 422);
+        }
+
+        if (hash_equals($current, $new)) {
+            return response()->json([
+                'error' => 'same_password',
+                'message' => 'Новый пароль должен отличаться от текущего.',
+                'errors' => ['password' => ['Новый пароль должен отличаться от текущего.']],
+            ], 422);
+        }
+
+        DB::table('buyer_users')
+            ->where('id', (int) $row->id)
+            ->update(['password' => password_hash($new, PASSWORD_DEFAULT)]);
+
+        try {
+            DB::table('password_reset_codes')->where('phone', (string) $row->phone)->delete();
+        } catch (\Throwable $e) {
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Пароль изменён.',
+        ]);
+    }
+
     public function updateUserRegions(Request $request)
     {
         $request->validate([

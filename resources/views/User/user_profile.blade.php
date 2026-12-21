@@ -50,7 +50,7 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Личный кабинет']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261230a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261231a">
 
     <div class="tm-redesign tm-page-profile" data-profile-name="{{ $userDisplayName }}">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -216,6 +216,16 @@
                                     <dd>
                                         <span data-profile-value="phone">{{ $userPhoneFormatted }}</span>
                                         <button type="button" class="tm-inline-action" data-edit-field="phone">
+                                            @include('Partials.icon', ['name' => 'edit'])
+                                            Изменить
+                                        </button>
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>Пароль</dt>
+                                    <dd>
+                                        <span>••••••••</span>
+                                        <button type="button" class="tm-inline-action" data-dialog-open="tmPasswordDialog">
                                             @include('Partials.icon', ['name' => 'edit'])
                                             Изменить
                                         </button>
@@ -396,6 +406,108 @@
             </form>
         </dialog>
 
+        <!-- Смена пароля -->
+        <dialog class="tm-dialog tm-dialog--compact tm-password-dialog" id="tmPasswordDialog" aria-labelledby="tmPasswordTitle">
+            <form class="tm-dialog__surface" id="tmPasswordForm" method="dialog" novalidate>
+                <div class="tm-dialog__head">
+                    <h2 id="tmPasswordTitle">Изменение пароля</h2>
+                    <button type="button" class="tm-icon-btn" data-dialog-close aria-label="Закрыть">
+                        @include('Partials.icon', ['name' => 'close'])
+                    </button>
+                </div>
+                <div class="tm-dialog__body">
+                    <p class="tm-dialog__lead">Введите текущий пароль и придумайте новый — минимум 6 символов.</p>
+
+                    <div class="tm-field" data-field="current_password">
+                        <label for="tmPasswordCurrent">Текущий пароль</label>
+                        <div class="tm-input-wrap">
+                            <span class="tm-input-wrap__icon" aria-hidden="true">@include('Partials.icon', ['name' => 'lock', 'size' => 18])</span>
+                            <input class="tm-input tm-input--icon tm-input--password"
+                                   type="password"
+                                   id="tmPasswordCurrent"
+                                   name="current_password"
+                                   placeholder="Введите текущий пароль"
+                                   autocomplete="current-password"
+                                   required>
+                            <button type="button"
+                                    class="tm-input-toggle"
+                                    data-password-toggle
+                                    aria-label="Показать пароль"
+                                    aria-pressed="false">
+                                <span class="tm-input-toggle__show" aria-hidden="true">@include('Partials.icon', ['name' => 'eye', 'size' => 18])</span>
+                                <span class="tm-input-toggle__hide" aria-hidden="true">@include('Partials.icon', ['name' => 'eye-off', 'size' => 18])</span>
+                            </button>
+                        </div>
+                        <p class="tm-field-error" id="tmPasswordCurrentError" role="alert" hidden></p>
+                    </div>
+
+                    <div class="tm-field" data-field="password">
+                        <div class="tm-auth-label-row">
+                            <label for="tmPasswordNew">Новый пароль</label>
+                            <span class="tm-field-hint">Минимум 6 символов</span>
+                        </div>
+                        <div class="tm-input-wrap">
+                            <span class="tm-input-wrap__icon" aria-hidden="true">@include('Partials.icon', ['name' => 'lock', 'size' => 18])</span>
+                            <input class="tm-input tm-input--icon tm-input--password"
+                                   type="password"
+                                   id="tmPasswordNew"
+                                   name="password"
+                                   placeholder="Придумайте новый пароль"
+                                   autocomplete="new-password"
+                                   minlength="6"
+                                   required>
+                            <button type="button"
+                                    class="tm-input-toggle"
+                                    data-password-toggle
+                                    aria-label="Показать пароль"
+                                    aria-pressed="false">
+                                <span class="tm-input-toggle__show" aria-hidden="true">@include('Partials.icon', ['name' => 'eye', 'size' => 18])</span>
+                                <span class="tm-input-toggle__hide" aria-hidden="true">@include('Partials.icon', ['name' => 'eye-off', 'size' => 18])</span>
+                            </button>
+                        </div>
+                        <p class="tm-field-error" id="tmPasswordNewError" role="alert" hidden></p>
+                    </div>
+
+                    <div class="tm-field" data-field="password_confirmation">
+                        <label for="tmPasswordConfirm">Повторите новый пароль</label>
+                        <div class="tm-input-wrap">
+                            <span class="tm-input-wrap__icon" aria-hidden="true">@include('Partials.icon', ['name' => 'lock', 'size' => 18])</span>
+                            <input class="tm-input tm-input--icon tm-input--password"
+                                   type="password"
+                                   id="tmPasswordConfirm"
+                                   name="password_confirmation"
+                                   placeholder="Ещё раз"
+                                   autocomplete="new-password"
+                                   minlength="6"
+                                   required>
+                            <button type="button"
+                                    class="tm-input-toggle"
+                                    data-password-toggle
+                                    aria-label="Показать пароль"
+                                    aria-pressed="false">
+                                <span class="tm-input-toggle__show" aria-hidden="true">@include('Partials.icon', ['name' => 'eye', 'size' => 18])</span>
+                                <span class="tm-input-toggle__hide" aria-hidden="true">@include('Partials.icon', ['name' => 'eye-off', 'size' => 18])</span>
+                            </button>
+                        </div>
+                        <p class="tm-field-error" id="tmPasswordConfirmError" role="alert" hidden></p>
+                    </div>
+
+                    <div class="tm-note tm-note--error tm-auth-form-error" id="tmPasswordError" role="alert" hidden>
+                        @include('Partials.icon', ['name' => 'alert-circle'])
+                        <span id="tmPasswordErrorText" data-form-error-text></span>
+                    </div>
+                </div>
+                <div class="tm-dialog__foot">
+                    <button type="button" class="tm-btn tm-btn--ghost" data-dialog-close>Отмена</button>
+                    <button type="submit" class="tm-btn tm-btn--primary" id="tmPasswordSubmit">
+                        <span class="tm-btn__spinner" aria-hidden="true"></span>
+                        <span class="tm-btn__label" id="tmPasswordSubmitLabel">Изменить пароль</span>
+                        <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'arrow-right', 'size' => 15])</span>
+                    </button>
+                </div>
+            </form>
+        </dialog>
+
         <!-- Подтверждение выхода -->
         <dialog class="tm-dialog tm-dialog--compact" id="tmLogoutDialog" aria-labelledby="tmLogoutTitle">
             <div class="tm-dialog__surface">
@@ -416,5 +528,5 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261228a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261231a" defer></script>
 @endsection

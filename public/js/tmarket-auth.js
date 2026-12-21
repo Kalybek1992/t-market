@@ -242,6 +242,7 @@
             const districtSelect = registerForm.querySelector('[name="district"]');
             const addressInput = registerForm.querySelector('[name="address"]');
             const passwordInput = registerForm.querySelector('[name="password"]');
+            const passwordConfirmationInput = registerForm.querySelector('[name="password_confirmation"]');
             const successDialog = root.querySelector('#successDialog');
             const successMessage = root.querySelector('#successMessage');
             const confirmRedirect = root.querySelector('#confirmRedirect');
@@ -329,7 +330,7 @@
             registerForm.addEventListener('submit', (event) => {
                 event.preventDefault();
                 setFormError(registerForm, '');
-                ['name', 'phone', 'region', 'district', 'address', 'password'].forEach((name) => clearFieldError(registerForm, name));
+                ['name', 'phone', 'region', 'district', 'address', 'password', 'password_confirmation'].forEach((name) => clearFieldError(registerForm, name));
 
                 let valid = true;
                 const name = (nameInput?.value || '').trim();
@@ -338,6 +339,7 @@
                 const district = districtSelect?.value || '';
                 const address = (addressInput?.value || '').trim();
                 const password = passwordInput?.value || '';
+                const passwordConfirmation = passwordConfirmationInput?.value || '';
 
                 if (!name) {
                     setFieldError(registerForm, 'name', 'Укажите имя.');
@@ -381,6 +383,14 @@
                     valid = false;
                 } else if (password.length < 6) {
                     setFieldError(registerForm, 'password', 'Пароль должен содержать минимум 6 символов.');
+                    valid = false;
+                }
+
+                if (!passwordConfirmation) {
+                    setFieldError(registerForm, 'password_confirmation', 'Повторите пароль.');
+                    valid = false;
+                } else if (password && passwordConfirmation !== password) {
+                    setFieldError(registerForm, 'password_confirmation', 'Пароли не совпадают.');
                     valid = false;
                 }
 
@@ -472,6 +482,221 @@
 
             successDialog?.addEventListener('close', () => {
                 if (redirectUrl) finishSuccess();
+            });
+        }
+
+        // Password recovery: step 1 — phone, step 2 — code + new password
+        const recoverStep1 = root.querySelector('[data-recover-step="1"]');
+        const recoverStep2 = root.querySelector('[data-recover-step="2"]');
+        const recoverSuccess = root.querySelector('[data-recover-success]');
+        const recoverRequestForm = root.querySelector('[data-recover-request-form]');
+        const recoverConfirmForm = root.querySelector('[data-recover-confirm-form]');
+        const recoverPhoneInput = recoverConfirmForm?.querySelector('[data-recover-phone-input]');
+        const recoverPhoneNote = root.querySelector('[data-recover-phone-note]');
+
+        function extractError(data) {
+            if (!data) return '';
+            if (data.errors && typeof data.errors === 'object') {
+                const firstKey = Object.keys(data.errors)[0];
+                if (firstKey) {
+                    const value = data.errors[firstKey];
+                    if (Array.isArray(value) && value.length) return String(value[0]);
+                    if (typeof value === 'string') return value;
+                }
+            }
+            if (typeof data.message === 'string' && data.message.trim() !== '') return data.message;
+            return '';
+        }
+
+        function showRecoverStep(step) {
+            if (recoverStep1) recoverStep1.hidden = step !== 1;
+            if (recoverStep2) recoverStep2.hidden = step !== 2;
+            if (recoverSuccess) recoverSuccess.hidden = step !== 'success';
+        }
+
+        if (recoverRequestForm) {
+            const submitButton = recoverRequestForm.querySelector('[data-submit-button]');
+            const phoneInput = recoverRequestForm.querySelector('[name="phone"]');
+
+            recoverRequestForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                setFormError(recoverRequestForm, '');
+                clearFieldError(recoverRequestForm, 'phone');
+
+                const digits = getPhoneDigits(phoneInput?.value || '');
+                if (!digits) {
+                    setFieldError(recoverRequestForm, 'phone', 'Введите номер телефона.');
+                    focusFirstError(recoverRequestForm);
+                    return;
+                }
+                if (digits.length !== 9) {
+                    setFieldError(recoverRequestForm, 'phone', 'Введите номер полностью: +996 и 9 цифр.');
+                    focusFirstError(recoverRequestForm);
+                    return;
+                }
+
+                if (submitButton?.classList.contains('is-loading')) return;
+                setLoading(submitButton, true, 'Отправляем…');
+
+                fetch('/password-reset/request', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: JSON.stringify({ phone: phoneInput.value }),
+                })
+                    .then(async (response) => {
+                        let data = null;
+                        try {
+                            data = await response.json();
+                        } catch (error) {
+                            data = null;
+                        }
+                        return { ok: response.ok, status: response.status, data: data || {} };
+                    })
+                    .then((result) => {
+                        if (result.ok && result.data.success) {
+                            if (recoverPhoneInput) recoverPhoneInput.value = phoneInput?.value || '';
+                            if (recoverPhoneNote) {
+                                recoverPhoneNote.textContent = 'Код подтверждения отправлен менеджеру в Telegram для номера ' + (phoneInput?.value || '') + '. Получите код у менеджера и введите его ниже.';
+                            }
+                            showRecoverStep(2);
+                            const codeInput = recoverConfirmForm?.querySelector('[name="code"]');
+                            if (codeInput) codeInput.focus({ preventScroll: true });
+                            return;
+                        }
+
+                        const data = result.data || {};
+                        let hasFieldErrors = false;
+                        if (data.errors && typeof data.errors === 'object') {
+                            Object.keys(data.errors).forEach((key) => {
+                                const value = data.errors[key];
+                                const message = Array.isArray(value) ? value[0] : String(value);
+                                setFieldError(recoverRequestForm, key, message);
+                                hasFieldErrors = true;
+                            });
+                        }
+                        if (hasFieldErrors) {
+                            focusFirstError(recoverRequestForm);
+                        } else {
+                            setFormError(recoverRequestForm, extractError(data) || 'Не удалось отправить код. Попробуйте ещё раз.');
+                        }
+                    })
+                    .catch(() => {
+                        setFormError(recoverRequestForm, 'Не удалось отправить код. Проверьте соединение и попробуйте ещё раз.');
+                    })
+                    .finally(() => {
+                        setLoading(submitButton, false);
+                    });
+            });
+        }
+
+        if (recoverConfirmForm) {
+            const submitButton = recoverConfirmForm.querySelector('[data-submit-button]');
+            const codeInput = recoverConfirmForm.querySelector('[name="code"]');
+            const passwordInput = recoverConfirmForm.querySelector('[name="password"]');
+            const passwordConfirmationInput = recoverConfirmForm.querySelector('[name="password_confirmation"]');
+
+            recoverConfirmForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                setFormError(recoverConfirmForm, '');
+                ['code', 'password', 'password_confirmation', 'phone'].forEach((name) => clearFieldError(recoverConfirmForm, name));
+
+                let valid = true;
+                const code = (codeInput?.value || '').trim();
+                const password = passwordInput?.value || '';
+                const passwordConfirmation = passwordConfirmationInput?.value || '';
+
+                if (!/^\d{4}$/.test(code)) {
+                    setFieldError(recoverConfirmForm, 'code', 'Введите 4-значный код из Telegram.');
+                    valid = false;
+                }
+                if (!password) {
+                    setFieldError(recoverConfirmForm, 'password', 'Придумайте новый пароль.');
+                    valid = false;
+                } else if (password.length < 6) {
+                    setFieldError(recoverConfirmForm, 'password', 'Пароль должен содержать минимум 6 символов.');
+                    valid = false;
+                }
+                if (!passwordConfirmation) {
+                    setFieldError(recoverConfirmForm, 'password_confirmation', 'Повторите новый пароль.');
+                    valid = false;
+                } else if (password && passwordConfirmation !== password) {
+                    setFieldError(recoverConfirmForm, 'password_confirmation', 'Пароли не совпадают.');
+                    valid = false;
+                }
+
+                if (!valid) {
+                    focusFirstError(recoverConfirmForm);
+                    return;
+                }
+
+                if (submitButton?.classList.contains('is-loading')) return;
+                setLoading(submitButton, true, 'Сохраняем пароль…');
+
+                fetch('/password-reset/confirm', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: JSON.stringify({
+                        phone: recoverPhoneInput?.value || '',
+                        code,
+                        password,
+                        password_confirmation: passwordConfirmation,
+                    }),
+                })
+                    .then(async (response) => {
+                        let data = null;
+                        try {
+                            data = await response.json();
+                        } catch (error) {
+                            data = null;
+                        }
+                        return { ok: response.ok, status: response.status, data: data || {} };
+                    })
+                    .then((result) => {
+                        if (result.ok && result.data.success) {
+                            showRecoverStep('success');
+                            return;
+                        }
+
+                        const data = result.data || {};
+                        let hasFieldErrors = false;
+                        if (data.errors && typeof data.errors === 'object') {
+                            Object.keys(data.errors).forEach((key) => {
+                                const value = data.errors[key];
+                                const message = Array.isArray(value) ? value[0] : String(value);
+                                setFieldError(recoverConfirmForm, key, message);
+                                hasFieldErrors = true;
+                            });
+                        }
+                        if (hasFieldErrors) {
+                            focusFirstError(recoverConfirmForm);
+                        } else {
+                            setFormError(recoverConfirmForm, extractError(data) || 'Не удалось сохранить пароль. Попробуйте ещё раз.');
+                        }
+                    })
+                    .catch(() => {
+                        setFormError(recoverConfirmForm, 'Не удалось сохранить пароль. Проверьте соединение и попробуйте ещё раз.');
+                    })
+                    .finally(() => {
+                        setLoading(submitButton, false);
+                    });
+            });
+
+            root.querySelector('[data-recover-back]')?.addEventListener('click', () => {
+                setFormError(recoverConfirmForm, '');
+                ['code', 'password', 'password_confirmation', 'phone'].forEach((name) => clearFieldError(recoverConfirmForm, name));
+                showRecoverStep(1);
+                const phoneInput = recoverRequestForm?.querySelector('[name="phone"]');
+                if (phoneInput) phoneInput.focus({ preventScroll: true });
             });
         }
     }

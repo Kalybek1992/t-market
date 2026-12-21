@@ -69,7 +69,8 @@ class RegistrationUser extends Controller
             'district' => 'required|integer|min:1',
             'address' => 'required|string|max:255',
             'phone' => 'required|string|max:32',
-            'password' => 'required|string|min:6|max:100',
+            'password' => 'required|string|min:6|max:100|confirmed',
+            'password_confirmation' => 'required|string|max:100',
         ], [
             'name.required' => 'Укажите имя.',
             'name.min' => 'Имя должно содержать минимум 2 символа.',
@@ -84,6 +85,8 @@ class RegistrationUser extends Controller
             'password.required' => 'Введите пароль.',
             'password.min' => 'Пароль должен содержать минимум 6 символов.',
             'password.max' => 'Пароль не должен превышать 100 символов.',
+            'password.confirmed' => 'Пароли не совпадают.',
+            'password_confirmation.required' => 'Повторите пароль.',
         ]);
 
         $name = trim((string) $request->input('name'));

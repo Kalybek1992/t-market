@@ -6,7 +6,7 @@
 @section('robots', 'noindex, follow')
 
 @section('content')
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261230a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261231a">
 
     <div class="tm-redesign tm-page-auth tm-page-auth--login">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -66,7 +66,7 @@
                             <div class="tm-field" data-field="password">
                                 <div class="tm-auth-label-row">
                                     <label for="password">Пароль</label>
-                                    <span class="tm-field-hint">Минимум 6 символов</span>
+                                    <a href="{{ url('/forgot-password') }}" class="tm-auth-forgot">Забыли пароль?</a>
                                 </div>
                                 <div class="tm-input-wrap">
                                     <span class="tm-input-wrap__icon" aria-hidden="true">@include('Partials.icon', ['name' => 'lock', 'size' => 18])</span>
@@ -114,6 +114,6 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261228a" defer></script>
-    <script src="{{ asset('js/tmarket-auth.js') }}?v=20261222a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261231a" defer></script>
+    <script src="{{ asset('js/tmarket-auth.js') }}?v=20261231a" defer></script>
 @endsection

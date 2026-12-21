@@ -6,7 +6,7 @@
 @section('robots', 'noindex, follow')
 
 @section('content')
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261230a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261231a">
 
     <div class="tm-redesign tm-page-auth tm-page-auth--register">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -121,7 +121,7 @@
                                     <p class="tm-field-error" id="addressError" role="alert" hidden></p>
                                 </div>
 
-                                <div class="tm-field tm-field--full" data-field="password">
+                                <div class="tm-field" data-field="password">
                                     <div class="tm-auth-label-row">
                                         <label for="password">Пароль</label>
                                         <span class="tm-field-hint">Минимум 6 символов</span>
@@ -147,6 +147,34 @@
                                         </button>
                                     </div>
                                     <p class="tm-field-error" id="passwordError" role="alert" hidden></p>
+                                </div>
+
+                                <div class="tm-field" data-field="password_confirmation">
+                                    <div class="tm-auth-label-row">
+                                        <label for="password_confirmation">Повторите пароль</label>
+                                        <span class="tm-field-hint">Ещё раз</span>
+                                    </div>
+                                    <div class="tm-input-wrap">
+                                        <span class="tm-input-wrap__icon" aria-hidden="true">@include('Partials.icon', ['name' => 'lock', 'size' => 18])</span>
+                                        <input class="tm-input tm-input--icon tm-input--password"
+                                               type="password"
+                                               id="password_confirmation"
+                                               name="password_confirmation"
+                                               placeholder="Повторите пароль"
+                                               autocomplete="new-password"
+                                               minlength="6"
+                                               data-password-input
+                                               required>
+                                        <button type="button"
+                                                class="tm-input-toggle"
+                                                data-password-toggle
+                                                aria-label="Показать пароль"
+                                                aria-pressed="false">
+                                            <span class="tm-input-toggle__show" aria-hidden="true">@include('Partials.icon', ['name' => 'eye', 'size' => 18])</span>
+                                            <span class="tm-input-toggle__hide" aria-hidden="true">@include('Partials.icon', ['name' => 'eye-off', 'size' => 18])</span>
+                                        </button>
+                                    </div>
+                                    <p class="tm-field-error" id="passwordConfirmationError" role="alert" hidden></p>
                                 </div>
                             </div>
 
@@ -202,6 +230,6 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261228a" defer></script>
-    <script src="{{ asset('js/tmarket-auth.js') }}?v=20261222a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261231a" defer></script>
+    <script src="{{ asset('js/tmarket-auth.js') }}?v=20261231a" defer></script>
 @endsection
