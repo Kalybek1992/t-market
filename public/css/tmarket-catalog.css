@@ -292,6 +292,17 @@
     outline: none;
 }
 
+.tmcat-price-field input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.tmcat-price-field input[type="number"]::-webkit-outer-spin-button,
+.tmcat-price-field input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
 .tmcat-price-field input:focus {
     border-color: var(--tmcat-accent);
     box-shadow: 0 0 0 3px rgba(0, 129, 72, 0.12);
