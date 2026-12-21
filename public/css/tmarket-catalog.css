@@ -134,6 +134,14 @@
     color: var(--tmcat-accent-dark);
 }
 
+.tmcat-cat--all {
+    margin-bottom: 4px;
+    color: var(--tmcat-accent-dark);
+    font-weight: 600;
+    border: 1px dashed #cfe3d8;
+    background: #f8fcf9;
+}
+
 .tmcat-cat.is-active {
     background: var(--tmcat-soft);
     color: var(--tmcat-accent-dark);

@@ -27,7 +27,7 @@
         $span = $categories_breadcrumbs ? end($categories_breadcrumbs)['name'] : 'Каталог';
     @endphp
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-catalog.css') }}?v=20261245a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-catalog.css') }}?v=20261246a">
 
     <div class="container py-3 tmcat-page" id="col1"
          data-category="{{ $category }}"
@@ -62,8 +62,9 @@
                             }
                         }
                     @endphp
-                    <nav class="tmcat-cats" aria-label="Текущая категория">
+                    <nav class="tmcat-cats" aria-label="Категории каталога">
                         <div class="tmcat-filter-title">Категория</div>
+                        <a class="tmcat-cat tmcat-cat--all" href="{{ url('/catalog') }}">Все категории</a>
                         @if($currentSidebarCategory)
                             <a class="tmcat-cat is-active"
                                href="{{ url($currentSidebarCategory['url'] ?? '/catalog') }}"
