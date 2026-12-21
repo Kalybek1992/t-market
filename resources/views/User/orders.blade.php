@@ -102,7 +102,7 @@
     ])
 
     <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v=1.9.4">
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261226a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261227a">
 
     <div class="tm-redesign tm-page-orders">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>

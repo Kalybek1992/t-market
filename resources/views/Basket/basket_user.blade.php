@@ -27,7 +27,7 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Корзина']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261226a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261227a">
 
     <div class="tm-redesign tm-page-cart"
          data-cart-root
@@ -112,13 +112,22 @@
                                                             {{ number_format($product->rating ?? 0, 1) }}
                                                         </span>
                                                     </div>
-                                                    <button type="button"
-                                                            class="tm-cart-item__remove remove-item"
-                                                            data-id="{{ $product->id }}"
-                                                            aria-label="Удалить товар"
-                                                            title="Удалить товар">
-                                                        @include('Partials.icon', ['name' => 'trash', 'size' => 17])
-                                                    </button>
+                                                    <div class="tm-cart-item__actions">
+                                                        <a class="tm-cart-item__ask"
+                                                           href="{{ support_question_url($product) }}"
+                                                           aria-label="Задать вопрос по товару"
+                                                           title="Задать вопрос по товару">
+                                                            @include('Partials.icon', ['name' => 'support', 'size' => 17])
+                                                            <span class="tm-cart-item__ask-label">Задать вопрос</span>
+                                                        </a>
+                                                        <button type="button"
+                                                                class="tm-cart-item__remove remove-item"
+                                                                data-id="{{ $product->id }}"
+                                                                aria-label="Удалить товар"
+                                                                title="Удалить товар">
+                                                            @include('Partials.icon', ['name' => 'trash', 'size' => 17])
+                                                        </button>
+                                                    </div>
                                                 </div>
 
                                                 @if($attrs)
@@ -151,11 +160,6 @@
                                                 @endif
 
                                                 <p class="tm-cart-item__desc">{{ \Illuminate\Support\Str::limit($product->description, 140) }}</p>
-
-                                                <a class="tm-link tm-cart-item__ask" href="{{ support_question_url($product) }}">
-                                                    @include('Partials.icon', ['name' => 'support', 'size' => 15])
-                                                    Задать вопрос по товару
-                                                </a>
 
                                                 <div class="tm-cart-item__foot">
                                                     <div class="tm-cart-qty" role="group" aria-label="Количество товара">
