@@ -130,7 +130,7 @@
     ])
 
     <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v=1.9.4">
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261237a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261238a">
 
     <div class="tm-redesign tm-page-orders">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -542,7 +542,7 @@
     </div>
 
     <script src="{{ asset('vendor/leaflet/leaflet.js') }}?v=1.9.4" defer></script>
-    <script src="{{ asset('js/tmarket-pickup-map.js') }}?v=20261224a" defer></script>
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261233a" defer></script>
-    <script src="{{ asset('js/tmarket-reviews.js') }}?v=20261229a" defer></script>
+    <script src="{{ asset('js/tmarket-pickup-map.js') }}?v=20261238a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261238a" defer></script>
+    <script src="{{ asset('js/tmarket-reviews.js') }}?v=20261238a" defer></script>
 @endsection

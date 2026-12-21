@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\DB;
 
 class SupportController extends Controller
 {
-    public function support(Request $request)
+    public function buildSupportData(Request $request, $user = null): array
     {
-        $user = BuyerUsers::$user;
+        $user = $user ?? BuyerUsers::$user;
         $userPhone = null;
 
         if ($user) {
@@ -22,10 +22,19 @@ class SupportController extends Controller
             }
         }
 
-        return view('Support.support', [
+        return [
             'user_phone' => $userPhone,
             'supportContext' => $this->resolveSupportContext($request, $user),
-        ]);
+        ];
+    }
+
+    public function support(Request $request)
+    {
+        if (BuyerUsers::$user) {
+            return app(CabinetController::class)->renderCabinet($request, 'support');
+        }
+
+        return view('Support.support', $this->buildSupportData($request));
     }
 
     public function supportMessage(Request $request)

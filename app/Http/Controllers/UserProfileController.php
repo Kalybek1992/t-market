@@ -3,13 +3,8 @@
 namespace App\Http\Controllers;
 
 
-use App\Project\Connectors\PdoConnector;
 use App\Project\LogicPdoModel\BuyerUsersLM;
-use App\Project\LogicPdoModel\OrdersLM;
-use App\Project\LogicPdoModel\UserShopLM;
 use App\Project\Models\BuyerUsers;
-use App\Project\Models\Orders;
-use App\Project\Models\Regions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -17,29 +12,12 @@ class UserProfileController extends Controller
 {
     public function userProfile(Request $request)
     {
-        $build = Regions::newQueryBuilder()
-            ->select()
-            ->where([
-                'status = ?' => 1,
-            ]);
-
-        $regions = PdoConnector::execute($build) ?? [];
-
-        return view('User.user_profile', [
-            'regions' => $regions,
-            'user' => BuyerUsers::$user,
-            'user_shop' => UserShopLM::getUserShop(BuyerUsers::$user->id),
-        ]);
+        return app(CabinetController::class)->renderCabinet($request, 'settings');
     }
 
     public function orders(Request $request)
     {
-        $user_orders = OrdersLM::getProductsOrder(BuyerUsers::$user->id, 100);
-
-        return view('User.orders', [
-            'user' => BuyerUsers::$user,
-            'orders' => $user_orders,
-        ]);
+        return app(CabinetController::class)->renderCabinet($request, 'orders');
     }
 
     public function updateUserData(Request $request)

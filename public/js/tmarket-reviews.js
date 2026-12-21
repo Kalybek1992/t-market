@@ -4,8 +4,9 @@
     const root = document.querySelector('.tm-page-orders');
     if (!root) return;
 
-    const dialog = root.querySelector('#tmReviewDialog');
-    const form = root.querySelector('#tmReviewForm');
+    const scope = root.closest('.tm-redesign') || document;
+    const dialog = scope.querySelector('#tmReviewDialog');
+    const form = scope.querySelector('#tmReviewForm');
     if (!dialog || !form) return;
 
     const title = dialog.querySelector('#tmReviewDialogTitle');

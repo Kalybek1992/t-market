@@ -48,6 +48,135 @@
             });
         }
 
+        // Личный кабинет: вкладки переключаются внутри страницы, без перехода.
+        const cabinetPanels = Array.from(root.querySelectorAll('[data-cabinet-panel]'));
+        if (cabinetPanels.length) {
+            const CABINET_TAB_PATHS = {
+                orders: '/profile',
+                notifications: '/notifications',
+                cart: '/cart',
+                support: '/support',
+                settings: '/profile/settings',
+            };
+            const CABINET_TAB_TITLES = {
+                orders: 'Мои заказы — T-MARKET',
+                notifications: 'Уведомления — T-MARKET',
+                cart: 'Корзина — T-MARKET Кыргызстан',
+                support: 'Поддержка — T-MARKET Кыргызстан',
+                settings: 'Настройки профиля — T-MARKET',
+            };
+            const CABINET_BREADCRUMBS = {
+                orders: 'Мои заказы',
+                notifications: 'Уведомления',
+                cart: 'Корзина',
+                support: 'Поддержка',
+                settings: 'Настройки',
+            };
+            const normalizePath = (pathname) => {
+                const value = String(pathname || '/');
+                return value.length > 1 ? value.replace(/\/+$/, '') : '/';
+            };
+            const pathToCabinetTab = (pathname) => {
+                const path = normalizePath(pathname);
+                if (path === '/profile' || path === '/orders') return 'orders';
+                if (path === '/notifications') return 'notifications';
+                if (path === '/cart' || path === '/user/UserBasket') return 'cart';
+                if (path === '/support') return 'support';
+                if (path === '/profile/settings' || path === '/user/userProfile') return 'settings';
+                return null;
+            };
+            const syncCabinetMenu = (tab) => {
+                root.querySelectorAll('[data-cabinet-tab]').forEach((link) => {
+                    const isActive = link.dataset.cabinetTab === tab;
+                    link.classList.toggle('is-active', isActive);
+                    if (isActive) link.setAttribute('aria-current', 'page');
+                    else link.removeAttribute('aria-current');
+                });
+            };
+            const closeOpenDialogs = () => {
+                root.querySelectorAll('dialog.tm-dialog[open]').forEach((dialog) => {
+                    if (typeof dialog.close === 'function') dialog.close();
+                    else dialog.removeAttribute('open');
+                });
+            };
+            const activateCabinetTab = (tab, options = {}) => {
+                const panel = cabinetPanels.find((item) => item.dataset.cabinetPanel === tab);
+                if (!panel) return false;
+                const targetPath = CABINET_TAB_PATHS[tab] || CABINET_TAB_PATHS.orders;
+
+                if (window.tmCabinetDirty) {
+                    window.location.href = targetPath;
+                    return true;
+                }
+
+                closeOpenDialogs();
+                cabinetPanels.forEach((item) => {
+                    item.hidden = item !== panel;
+                });
+                panel.querySelectorAll('.tm-reveal').forEach((reveal) => reveal.classList.add('is-visible'));
+                syncCabinetMenu(tab);
+
+                if (profileMenuDropdown) {
+                    profileMenuDropdown.hidden = true;
+                    profileMenuToggle?.setAttribute('aria-expanded', 'false');
+                }
+
+                const crumb = document.querySelector('.breadcrumbs .crumb.active');
+                if (crumb) crumb.textContent = CABINET_BREADCRUMBS[tab] || '';
+                if (CABINET_TAB_TITLES[tab]) document.title = CABINET_TAB_TITLES[tab];
+                const canonical = document.querySelector('link[rel="canonical"]');
+                if (canonical) canonical.setAttribute('href', window.location.origin + targetPath);
+
+                if (options.push !== false) {
+                    window.history.pushState({ cabinetTab: tab }, '', targetPath);
+                }
+                if (options.scroll !== false) {
+                    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+                }
+                return true;
+            };
+
+            root.querySelectorAll('[data-cabinet-tab]').forEach((link) => {
+                link.addEventListener('click', (event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                    const tab = link.dataset.cabinetTab;
+                    if (!tab) return;
+                    event.preventDefault();
+                    activateCabinetTab(tab, { push: true });
+                });
+            });
+
+            // Внутренние ссылки на разделы кабинета (без query/hash) тоже
+            // открываем во вкладке без перезагрузки. Ссылки в модалках и
+            // контекстные ссылки (?order_id=… / #order-…) идут обычным переходом.
+            root.addEventListener('click', (event) => {
+                if (event.defaultPrevented) return;
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                const link = event.target.closest('a[href]');
+                if (!link || !root.contains(link)) return;
+                if (link.hasAttribute('data-cabinet-tab')) return;
+                if (link.closest('dialog')) return;
+                if (link.target === '_blank' || link.hasAttribute('download')) return;
+                let url;
+                try {
+                    url = new URL(link.href, window.location.href);
+                } catch (error) {
+                    return;
+                }
+                if (url.origin !== window.location.origin || url.search || url.hash) return;
+                const tab = pathToCabinetTab(url.pathname);
+                if (!tab) return;
+                event.preventDefault();
+                activateCabinetTab(tab, { push: true });
+            });
+
+            window.addEventListener('popstate', () => {
+                const tab = pathToCabinetTab(window.location.pathname);
+                if (tab) activateCabinetTab(tab, { push: false, scroll: false });
+            });
+        }
+
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
         function money(amount) {
@@ -504,6 +633,7 @@
                         if (regionSelect) regionSelect.dataset.currentRegion = regionId;
                         if (districtSelect) districtSelect.dataset.currentDistrict = districtId;
                         updateProfileDom();
+                        window.tmCabinetDirty = true;
                         editDialog.close();
                         showToast('Область и район доставки обновлены');
                     })
@@ -538,6 +668,7 @@
                     if (requestId !== editRequestId) return;
                     profileData[field] = nextValue;
                     updateProfileDom();
+                    window.tmCabinetDirty = true;
                     editDialog.close();
                     const toastMessages = {
                         name: 'Имя обновлено',
@@ -615,7 +746,7 @@
             });
         }
 
-        if (root.classList.contains('tm-page-orders')) {
+        if (root.querySelector('.tm-page-orders')) {
             openOrderFromHash();
             window.addEventListener('hashchange', openOrderFromHash);
         }

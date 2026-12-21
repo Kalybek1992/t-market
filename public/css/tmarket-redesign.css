@@ -5478,6 +5478,22 @@
     line-height: 1.5;
 }
 
+.tm-cabinet-panel {
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+    align-content: start;
+}
+
+.tm-cabinet-panel[hidden],
+.tm-profile-menu__badge[hidden] {
+    display: none !important;
+}
+
+.tm-profile-content .tm-cabinet-panel {
+    margin-bottom: 0;
+}
+
 .tm-profile-content > * {
     min-width: 0;
 }
@@ -5729,6 +5745,10 @@
     }
 
     .tm-profile-content {
+        gap: 14px;
+    }
+
+    .tm-cabinet-panel {
         gap: 14px;
     }
 }

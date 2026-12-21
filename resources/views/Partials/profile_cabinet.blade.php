@@ -100,12 +100,11 @@
                     @php $isActive = $cabinetActive === $menuItem['key']; @endphp
                     <a class="tm-profile-menu__item{{ $isActive ? ' is-active' : '' }}"
                        href="{{ $menuItem['url'] }}"
+                       data-cabinet-tab="{{ $menuItem['key'] }}"
                        @if($isActive) aria-current="page" @endif>
                         <span class="tm-profile-menu__icon">@include('Partials.icon', ['name' => $menuItem['icon']])</span>
                         <span class="tm-profile-menu__label">{{ $menuItem['label'] }}</span>
-                        @if($menuItem['badge'] !== null)
-                            <span class="tm-profile-menu__badge">{{ $menuItem['badge'] }}</span>
-                        @endif
+                        <span class="tm-profile-menu__badge" data-cabinet-badge="{{ $menuItem['key'] }}" @if($menuItem['badge'] === null) hidden @endif>{{ $menuItem['badge'] ?? '0' }}</span>
                     </a>
                 @endforeach
             </nav>
@@ -120,12 +119,11 @@
                     @php $isActive = $cabinetActive === $menuItem['key']; @endphp
                     <a class="tm-profile-menu__item{{ $isActive ? ' is-active' : '' }}"
                        href="{{ $menuItem['url'] }}"
+                       data-cabinet-tab="{{ $menuItem['key'] }}"
                        @if($isActive) aria-current="page" @endif>
                         <span class="tm-profile-menu__icon">@include('Partials.icon', ['name' => $menuItem['icon']])</span>
                         <span class="tm-profile-menu__label">{{ $menuItem['label'] }}</span>
-                        @if($menuItem['badge'] !== null)
-                            <span class="tm-profile-menu__badge">{{ $menuItem['badge'] }}</span>
-                        @endif
+                        <span class="tm-profile-menu__badge" data-cabinet-badge="{{ $menuItem['key'] }}" @if($menuItem['badge'] === null) hidden @endif>{{ $menuItem['badge'] ?? '0' }}</span>
                     </a>
                 @endforeach
             </nav>

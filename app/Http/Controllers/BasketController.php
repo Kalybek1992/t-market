@@ -19,6 +19,10 @@ class BasketController extends Controller
 {
     public function userBasket(Request $request): \Illuminate\Contracts\View\View|\Illuminate\Contracts\View\Factory|\Illuminate\Foundation\Application
     {
+        if (BuyerUsers::$user) {
+            return app(CabinetController::class)->renderCabinet($request, 'cart');
+        }
+
         $products = Baskets::$products;
         $user = BuyerUsers::$user;
         $total_amount = 0;

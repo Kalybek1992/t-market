@@ -10,21 +10,22 @@
     // const deliveryCost = parseFloat(root.dataset.deliveryCost || '0') || 0;
     const deliveryCost = 0;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scope = root.closest('.tm-redesign') || document;
 
     const orderButton = root.querySelector('#orderButton');
     const orderError = root.querySelector('#cartOrderError');
     const orderErrorText = root.querySelector('#cartOrderErrorText');
-    const confirmDialog = root.querySelector('#cartConfirmDialog');
-    const confirmButton = root.querySelector('#confirmOrderButton');
-    const confirmError = root.querySelector('#cartConfirmError');
-    const confirmErrorText = root.querySelector('#cartConfirmErrorText');
+    const confirmDialog = scope.querySelector('#cartConfirmDialog');
+    const confirmButton = scope.querySelector('#confirmOrderButton');
+    const confirmError = scope.querySelector('#cartConfirmError');
+    const confirmErrorText = scope.querySelector('#cartConfirmErrorText');
     const stockError = root.querySelector('#cartStockError');
     const stockErrorText = root.querySelector('#cartStockErrorText');
     const clearButton = root.querySelector('#clearCartBtn');
-    const clearDialog = root.querySelector('#clearCartDialog');
-    const confirmClearButton = root.querySelector('#confirmClearCartBtn');
-    const clearLabel = root.querySelector('[data-clear-label]');
-    const successDialog = root.querySelector('#successModal');
+    const clearDialog = scope.querySelector('#clearCartDialog');
+    const confirmClearButton = scope.querySelector('#confirmClearCartBtn');
+    const clearLabel = scope.querySelector('[data-clear-label]');
+    const successDialog = scope.querySelector('#successModal');
     const emptyAfter = root.querySelector('[data-cart-empty-after]');
     const cartLayout = root.querySelector('.tm-cart-layout');
     const pageActions = root.querySelector('.tm-page-head__actions');
@@ -38,9 +39,14 @@
 
     function updateHeaderBadge(totalCount) {
         const badge = document.getElementById('basket-count');
-        if (!badge) return;
-        badge.textContent = String(totalCount);
-        badge.classList.toggle('active', totalCount > 0);
+        if (badge) {
+            badge.textContent = String(totalCount);
+            badge.classList.toggle('active', totalCount > 0);
+        }
+        document.querySelectorAll('[data-cabinet-badge="cart"]').forEach(cabinetBadge => {
+            cabinetBadge.textContent = String(totalCount);
+            cabinetBadge.hidden = totalCount <= 0;
+        });
     }
 
     function updateSummaryFromDom() {
@@ -315,6 +321,7 @@
             if (confirmDialog && confirmDialog.open) confirmDialog.close();
 
             updateHeaderBadge(0);
+            window.tmCabinetDirty = true;
 
             if (cartLayout) cartLayout.hidden = true;
             if (emptyAfter) emptyAfter.hidden = false;

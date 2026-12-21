@@ -4,11 +4,12 @@
     const root = document.querySelector('.tm-page-orders');
     if (!root) return;
 
-    const dialog = root.querySelector('#tmPickupMapDialog');
-    const canvas = root.querySelector('#tmPickupMapCanvas');
+    const scope = root.closest('.tm-redesign') || document;
+    const dialog = scope.querySelector('#tmPickupMapDialog');
+    const canvas = scope.querySelector('#tmPickupMapCanvas');
     if (!dialog || !canvas) return;
 
-    const dataEl = root.querySelector('#tmPickupPointsData');
+    const dataEl = scope.querySelector('#tmPickupPointsData');
     let points = [];
     try {
         points = JSON.parse(dataEl?.textContent || '[]');

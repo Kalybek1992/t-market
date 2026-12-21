@@ -26,6 +26,10 @@
             badge.textContent = String(count);
             badge.classList.toggle('active', count > 0);
         });
+        document.querySelectorAll('[data-cabinet-badge="notifications"]').forEach(badge => {
+            badge.textContent = String(count);
+            badge.hidden = count <= 0;
+        });
     }
 
     function syncUnreadUi() {
