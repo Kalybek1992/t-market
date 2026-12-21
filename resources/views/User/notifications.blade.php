@@ -13,7 +13,7 @@
         ],
     ])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261232a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261234a">
 
     <div class="tm-redesign tm-page-notifications">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -200,6 +200,6 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261232a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261233a" defer></script>
     <script src="{{ asset('js/tmarket-notifications.js') }}" defer></script>
 @endsection

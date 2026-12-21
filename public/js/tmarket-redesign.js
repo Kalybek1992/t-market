@@ -17,6 +17,37 @@
             });
         });
 
+        // Профиль: выпадающее меню разделов на мобильном.
+        const profileMenuToggle = root.querySelector('[data-profile-menu-toggle]');
+        const profileMenuDropdown = root.querySelector('#tmProfileMenuMobile');
+        if (profileMenuToggle && profileMenuDropdown) {
+            const closeProfileMenu = () => {
+                profileMenuDropdown.hidden = true;
+                profileMenuToggle.setAttribute('aria-expanded', 'false');
+            };
+
+            profileMenuToggle.addEventListener('click', (event) => {
+                event.stopPropagation();
+                const willOpen = profileMenuDropdown.hidden;
+                profileMenuDropdown.hidden = !willOpen;
+                profileMenuToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            });
+
+            document.addEventListener('click', (event) => {
+                if (profileMenuDropdown.hidden) return;
+                if (profileMenuDropdown.contains(event.target) || profileMenuToggle.contains(event.target)) return;
+                closeProfileMenu();
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') closeProfileMenu();
+            });
+
+            profileMenuDropdown.querySelectorAll('a').forEach((link) => {
+                link.addEventListener('click', closeProfileMenu);
+            });
+        }
+
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
         function money(amount) {
