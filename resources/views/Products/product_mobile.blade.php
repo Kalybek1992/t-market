@@ -2,9 +2,19 @@
     $mobileHasVariants = count($variantAttributesMobile ?? []) > 0;
     $mobileInStock = (int) ($product->quantity ?? 0) > 0;
     $mobileImagesCount = count($productImages ?? []);
-    $mobileVideoUrl = trim((string) ($product->video_url ?? ''));
-    $mobileHasVideo = $mobileVideoUrl !== '';
-    $mobileMediaCount = $mobileImagesCount + ($mobileHasVideo ? 1 : 0);
+    $mobileVideoUrls = array_values(array_filter(array_map(
+        static fn ($url) => trim((string) $url),
+        (array) ($product->video_urls ?? [])
+    )));
+    if (count($mobileVideoUrls) === 0) {
+        $legacyMobileVideoUrl = trim((string) ($product->video_url ?? ''));
+        if ($legacyMobileVideoUrl !== '') {
+            $mobileVideoUrls = [$legacyMobileVideoUrl];
+        }
+    }
+    $mobileHasVideo = count($mobileVideoUrls) > 0;
+    $mobileMediaCount = $mobileImagesCount + ($mobileHasVideo ? count($mobileVideoUrls) : 0);
+    $mobileVideoPoster = $productImages[0] ?? '/image/TestProductImg/product-test.png';
     $mobileInCart = !empty($isInCart ?? false);
 @endphp
 
@@ -27,9 +37,9 @@
                        controls
                        playsinline
                        preload="metadata"
-                       poster="{{ $productImages[0] }}"
+                       poster="{{ $mobileVideoPoster }}"
                        hidden>
-                    <source src="{{ $mobileVideoUrl }}">
+                    <source src="{{ $mobileVideoUrls[0] }}">
                     Ваш браузер не поддерживает воспроизведение видео.
                 </video>
             @endif
@@ -64,17 +74,19 @@
                 </div>
             @endforeach
             @if($mobileHasVideo)
-                <div class="gallery-thumb gallery-thumb--video"
-                     data-video="{{ $mobileVideoUrl }}"
-                     role="button"
-                     tabindex="0"
-                     aria-label="Видео товара: {{ $product->name }}"
-                     aria-pressed="false">
-                    <img src="{{ $productImages[0] }}" alt="">
-                    <span class="gallery-thumb__play" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"/></svg>
-                    </span>
-                </div>
+                @foreach($mobileVideoUrls as $videoIndex => $videoUrl)
+                    <div class="gallery-thumb gallery-thumb--video"
+                         data-video="{{ $videoUrl }}"
+                         role="button"
+                         tabindex="0"
+                         aria-label="Видео {{ $loop->iteration }} из {{ count($mobileVideoUrls) }}: {{ $product->name }}"
+                         aria-pressed="false">
+                        <img src="{{ $mobileVideoPoster }}" alt="">
+                        <span class="gallery-thumb__play" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"/></svg>
+                        </span>
+                    </div>
+                @endforeach
             @endif
         </div>
     </div>

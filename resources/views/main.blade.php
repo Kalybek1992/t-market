@@ -2091,6 +2091,21 @@
         overflow: hidden;
     }
 
+    /* При открытом каталоге/поиске шапка остаётся на месте, даже если страница прокручена */
+    @media (min-width: 769px) {
+        html:has(body.no-scroll) header.navbar:not(.mob) {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+        }
+
+        body.no-scroll {
+            padding-top: 114px;
+        }
+    }
+
     .icon-x.none {
         display: none !important;
     }

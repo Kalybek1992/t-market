@@ -4,8 +4,18 @@
         $productImages = ['/image/TestProductImg/product-test.png'];
     }
     $productRating = $product->rating ?? 0;
-    $productVideoUrl = trim((string) ($product->video_url ?? ''));
-    $hasProductVideo = $productVideoUrl !== '';
+    $productVideoUrls = array_values(array_filter(array_map(
+        static fn ($url) => trim((string) $url),
+        (array) ($product->video_urls ?? [])
+    )));
+    if (count($productVideoUrls) === 0) {
+        $legacyVideoUrl = trim((string) ($product->video_url ?? ''));
+        if ($legacyVideoUrl !== '') {
+            $productVideoUrls = [$legacyVideoUrl];
+        }
+    }
+    $hasProductVideo = count($productVideoUrls) > 0;
+    $productVideoPoster = $productImages[0];
     $decodedAttributes = json_decode($product->attributes ?? '{}', true);
     if (!is_array($decodedAttributes)) {
         $decodedAttributes = [];
@@ -55,9 +65,9 @@
                                    controls
                                    playsinline
                                    preload="metadata"
-                                   poster="{{ $productImages[0] }}"
+                                   poster="{{ $productVideoPoster }}"
                                    hidden>
-                                <source src="{{ $productVideoUrl }}">
+                                <source src="{{ $productVideoUrls[0] }}">
                                 Ваш браузер не поддерживает воспроизведение видео.
                             </video>
                         @endif
@@ -87,17 +97,19 @@
                             </div>
                         @endforeach
                         @if($hasProductVideo)
-                            <div class="gallery-thumb gallery-thumb--video"
-                                 data-video="{{ $productVideoUrl }}"
-                                 role="button"
-                                 tabindex="0"
-                                 aria-label="Видео товара: {{ $product->name }}"
-                                 aria-pressed="false">
-                                <img src="{{ $productImages[0] }}" alt="">
-                                <span class="gallery-thumb__play" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"/></svg>
-                                </span>
-                            </div>
+                            @foreach($productVideoUrls as $videoIndex => $videoUrl)
+                                <div class="gallery-thumb gallery-thumb--video"
+                                     data-video="{{ $videoUrl }}"
+                                     role="button"
+                                     tabindex="0"
+                                     aria-label="Видео {{ $loop->iteration }} из {{ count($productVideoUrls) }}: {{ $product->name }}"
+                                     aria-pressed="false">
+                                    <img src="{{ $productVideoPoster }}" alt="">
+                                    <span class="gallery-thumb__play" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"/></svg>
+                                    </span>
+                                </div>
+                            @endforeach
                         @endif
                     </div>
                 </div>
@@ -268,9 +280,25 @@
             });
         }
 
+        function setGalleryVideoSource(videoUrl) {
+            [mainVideo, mobileVideo].forEach(video => {
+                if (!video) return;
+                const source = video.querySelector('source');
+                const current = source ? source.getAttribute('src') : video.getAttribute('src');
+                if (current === videoUrl) return;
+                if (source) {
+                    source.setAttribute('src', videoUrl);
+                } else {
+                    video.setAttribute('src', videoUrl);
+                }
+                try { video.load(); } catch (error) {}
+            });
+        }
+
         function activateGalleryVideo(videoUrl) {
             if (!videoUrl) return;
             pauseGalleryVideos();
+            setGalleryVideoSource(videoUrl);
             setGalleryVideoState(true);
             document.querySelectorAll('.gallery-thumb').forEach(thumb => {
                 const isActive = !!thumb.dataset.video && thumb.dataset.video === videoUrl;

@@ -413,7 +413,6 @@ class ProductsLM
             ->select([
                 '*',
                 'pi.image_urls as image_urls',
-                'pv.video_url as video_url',
                 'pr.rating as rating',
                 'pa.attributes as attributes',
             ])
@@ -425,10 +424,6 @@ class ProductsLM
             ->on([
                 'pi.product_id = id'
             ])
-            ->leftJoin('product_videos pv')
-            ->on([
-                'pv.product_id = id'
-            ])
             ->leftJoin('product_attributes pa')
             ->on([
                 'pa.product_id = id'
@@ -439,7 +434,29 @@ class ProductsLM
             ->limit(1);
 
 
-        return PdoConnector::execute($build)[0] ?? [];
+        $product = PdoConnector::execute($build)[0] ?? [];
+        if ($product) {
+            $videoUrls = [];
+            try {
+                $videoUrls = DB::table('product_videos')
+                    ->where('product_id', $product_id)
+                    ->orderBy('id')
+                    ->pluck('video_url')
+                    ->map(static fn ($url) => trim((string) $url))
+                    ->filter(static fn ($url) => $url !== '')
+                    ->values()
+                    ->all();
+            } catch (\Throwable $e) {
+                $fallback = trim((string) ($product->video_url ?? ''));
+                if ($fallback !== '') {
+                    $videoUrls = [$fallback];
+                }
+            }
+            $product->video_urls = $videoUrls;
+            $product->video_url = $videoUrls[0] ?? '';
+        }
+
+        return $product;
     }
 
     public static function getProductBasketsId($product_id, $basket_id)
