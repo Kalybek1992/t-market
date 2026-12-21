@@ -27,7 +27,7 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Корзина']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261229a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261230a">
 
     <div class="tm-redesign tm-page-cart"
          data-cart-root
@@ -391,8 +391,91 @@
                 </div>
             </div>
         </dialog>
+
+    @if($isAuthed)
+        <dialog class="tm-dialog tm-dialog--compact tm-cart-confirm-dialog" id="cartConfirmDialog" aria-labelledby="cartConfirmTitle">
+            <div class="tm-dialog__surface">
+                <div class="tm-dialog__head">
+                    <div>
+                        <h2 id="cartConfirmTitle">Подтвердите заказ</h2>
+                        <p class="tm-cart-confirm__sub">Проверьте получателя, состав и сумму перед оформлением.</p>
+                    </div>
+                    <button type="button" class="tm-icon-btn" data-dialog-close aria-label="Закрыть">
+                        @include('Partials.icon', ['name' => 'close'])
+                    </button>
+                </div>
+                <div class="tm-dialog__body">
+                    <div class="tm-cart-confirm__section">
+                        <div class="tm-cart-confirm__section-head">
+                            <span class="tm-cart-confirm__label">Получатель</span>
+                            <a href="{{ url('/profile') }}" class="tm-cart-recipient__edit">Изменить в профиле</a>
+                        </div>
+                        <dl class="tm-cart-confirm__recipient">
+                            <div>
+                                <dt>Имя</dt>
+                                <dd>{{ $recipientName !== '' ? $recipientName : 'Не указано' }}</dd>
+                            </div>
+                            <div>
+                                <dt>Телефон</dt>
+                                <dd>{{ $recipientPhone !== '' ? $recipientPhone : 'Не указан' }}</dd>
+                            </div>
+                            <div>
+                                <dt>Адрес</dt>
+                                <dd>{{ $recipientAddress !== '' ? $recipientAddress : 'Не указан' }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="tm-cart-confirm__section">
+                        <span class="tm-cart-confirm__label">Пункт выдачи</span>
+                        <p class="tm-cart-confirm__pickup">Подберёт менеджер по вашему адресу</p>
+                    </div>
+
+                    <div class="tm-cart-confirm__section">
+                        <span class="tm-cart-confirm__label">Состав заказа</span>
+                        <ul class="tm-cart-confirm__items">
+                            @foreach($products as $product)
+                                <li class="tm-cart-confirm__item" data-confirm-item="{{ $product->id }}">
+                                    <span class="tm-cart-confirm__item-name">{{ $product->name }}</span>
+                                    <span class="tm-cart-confirm__item-qty" data-confirm-qty>{{ $product->quantity }} шт.</span>
+                                    <span class="tm-cart-confirm__item-price" data-confirm-price>{{ number_format($product->price * $product->quantity, 0, ',', ' ') }} KGS</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+
+                    <div class="tm-cart-confirm__section tm-cart-confirm__totals">
+                        <dl class="tm-summary-list">
+                            <div>
+                                <dt>Товары <span data-confirm-count>{{ $products_count }} шт.</span></dt>
+                                <dd data-confirm-subtotal>{{ number_format($total_amount, 0, ',', ' ') }} KGS</dd>
+                            </div>
+                            <div class="tm-summary-total">
+                                <dt>К оплате</dt>
+                                <dd data-confirm-total>{{ number_format($total_amount + $deliveryCost, 0, ',', ' ') }} KGS</dd>
+                            </div>
+                        </dl>
+                        <p class="tm-cart-confirm__note">Оплата после обработки заказа. Стоимость доставки и условия получения подтвердит менеджер.</p>
+                    </div>
+
+                    <div class="tm-note tm-note--error tm-cart-confirm__error" id="cartConfirmError" role="alert" hidden>
+                        @include('Partials.icon', ['name' => 'alert-circle'])
+                        <span id="cartConfirmErrorText"></span>
+                    </div>
+                </div>
+                <div class="tm-dialog__foot tm-cart-confirm__foot">
+                    <button type="button" class="tm-btn tm-btn--ghost" data-dialog-close>Вернуться в корзину</button>
+                    <button type="button" class="tm-btn tm-btn--primary" id="confirmOrderButton">
+                        <span class="tm-btn__spinner" aria-hidden="true"></span>
+                        <span class="tm-btn__label" id="confirmOrderButtonLabel">Подтвердить заказ</span>
+                        <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'arrow-right', 'size' => 15])</span>
+                    </button>
+                </div>
+            </div>
+        </dialog>
+    @endif
     </div>
 
     <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261228a" defer></script>
-    <script src="{{ asset('js/tmarket-cart.js') }}?v=20261228a" defer></script>
+    <script src="{{ asset('js/tmarket-cart.js') }}?v=20261230a" defer></script>
 @endsection

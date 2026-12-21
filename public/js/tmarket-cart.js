@@ -14,6 +14,10 @@
     const orderButton = root.querySelector('#orderButton');
     const orderError = root.querySelector('#cartOrderError');
     const orderErrorText = root.querySelector('#cartOrderErrorText');
+    const confirmDialog = root.querySelector('#cartConfirmDialog');
+    const confirmButton = root.querySelector('#confirmOrderButton');
+    const confirmError = root.querySelector('#cartConfirmError');
+    const confirmErrorText = root.querySelector('#cartConfirmErrorText');
     const stockError = root.querySelector('#cartStockError');
     const stockErrorText = root.querySelector('#cartStockErrorText');
     const clearButton = root.querySelector('#clearCartBtn');
@@ -70,24 +74,69 @@
     }
 
     function setOrderLoading(loading) {
-        if (!orderButton) return;
-        const label = orderButton.querySelector('.tm-btn__label');
+        const target = confirmButton || orderButton;
+        if (!target) return;
+        const label = target.querySelector('.tm-btn__label');
         if (label) {
-            if (!orderButton.dataset.defaultLabel) {
-                orderButton.dataset.defaultLabel = label.textContent || 'Оформить заказ';
+            if (!target.dataset.defaultLabel) {
+                target.dataset.defaultLabel = label.textContent || 'Оформить заказ';
             }
-            label.textContent = loading ? 'Оформляем…' : orderButton.dataset.defaultLabel;
+            label.textContent = loading ? 'Оформляем…' : target.dataset.defaultLabel;
         }
-        orderButton.classList.toggle('is-loading', loading);
-        orderButton.disabled = loading;
-        orderButton.setAttribute('aria-busy', loading ? 'true' : 'false');
+        target.classList.toggle('is-loading', loading);
+        target.disabled = loading;
+        target.setAttribute('aria-busy', loading ? 'true' : 'false');
     }
 
     function showOrderError(message) {
-        if (!orderError) return;
-        if (orderErrorText) orderErrorText.textContent = message;
-        orderError.hidden = false;
-        orderError.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+        if (orderError) {
+            if (orderErrorText) orderErrorText.textContent = message;
+            orderError.hidden = false;
+        }
+    }
+
+    function showConfirmError(message) {
+        if (confirmError) {
+            if (confirmErrorText) confirmErrorText.textContent = message;
+            confirmError.hidden = false;
+            confirmError.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+            return;
+        }
+        showOrderError(message);
+    }
+
+    function hideConfirmError() {
+        if (confirmError) confirmError.hidden = true;
+    }
+
+    function syncConfirmDialog() {
+        if (!confirmDialog) return;
+
+        root.querySelectorAll('[data-cart-item]').forEach(item => {
+            const productId = item.dataset.cartItem;
+            const qtyInput = item.querySelector('.tm-cart-qty__input');
+            const priceEl = item.querySelector('.tm-cart-item__price');
+            const row = confirmDialog.querySelector('[data-confirm-item="' + productId + '"]');
+            if (!row || !qtyInput || !priceEl) return;
+
+            const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+            const price = parseFloat(priceEl.dataset.price || '0') || 0;
+            const qtyCell = row.querySelector('[data-confirm-qty]');
+            const priceCell = row.querySelector('[data-confirm-price]');
+            if (qtyCell) qtyCell.textContent = qty + ' шт.';
+            if (priceCell) priceCell.textContent = formatPrice(qty * price);
+        });
+
+        const countSource = root.querySelector('[data-cart-count-label]');
+        const subtotalSource = root.querySelector('#cart-subtotal');
+        const totalSource = root.querySelector('#cart-total');
+        const countEl = confirmDialog.querySelector('[data-confirm-count]');
+        const subtotalEl = confirmDialog.querySelector('[data-confirm-subtotal]');
+        const totalEl = confirmDialog.querySelector('[data-confirm-total]');
+
+        if (countEl && countSource) countEl.textContent = countSource.textContent.trim();
+        if (subtotalEl && subtotalSource) subtotalEl.textContent = subtotalSource.textContent.trim();
+        if (totalEl && totalSource) totalEl.textContent = totalSource.textContent.trim();
     }
 
     function showStockError(message) {
@@ -226,9 +275,10 @@
         }
     });
 
-    orderButton?.addEventListener('click', async () => {
+    async function submitOrder() {
         if (orderPending) return;
         if (orderError) orderError.hidden = true;
+        hideConfirmError();
         hideStockError();
 
         orderPending = true;
@@ -253,9 +303,16 @@
             }
 
             if (!response.ok || !data || !data.success) {
-                showOrderError((data && data.message) || 'Не удалось оформить заказ. Проверьте соединение и попробуйте ещё раз.');
+                const message = (data && data.message) || 'Не удалось оформить заказ. Проверьте соединение и попробуйте ещё раз.';
+                if (confirmDialog && confirmDialog.open) {
+                    showConfirmError(message);
+                } else {
+                    showOrderError(message);
+                }
                 return;
             }
+
+            if (confirmDialog && confirmDialog.open) confirmDialog.close();
 
             updateHeaderBadge(0);
 
@@ -269,11 +326,39 @@
                 successDialog.setAttribute('open', '');
             }
         } catch (error) {
-            showOrderError('Не удалось оформить заказ. Проверьте соединение и попробуйте ещё раз.');
+            const message = 'Не удалось оформить заказ. Проверьте соединение и попробуйте ещё раз.';
+            if (confirmDialog && confirmDialog.open) {
+                showConfirmError(message);
+            } else {
+                showOrderError(message);
+            }
         } finally {
             orderPending = false;
             setOrderLoading(false);
         }
+    }
+
+    confirmButton?.addEventListener('click', () => {
+        submitOrder();
+    });
+
+    orderButton?.addEventListener('click', () => {
+        if (orderPending) return;
+        if (confirmDialog) {
+            hideConfirmError();
+            syncConfirmDialog();
+            if (typeof confirmDialog.showModal === 'function') {
+                if (!confirmDialog.open) confirmDialog.showModal();
+            } else {
+                confirmDialog.setAttribute('open', '');
+            }
+            return;
+        }
+        submitOrder();
+    });
+
+    confirmDialog?.addEventListener('close', () => {
+        if (!orderPending) hideConfirmError();
     });
 
     updateSummaryFromDom();
