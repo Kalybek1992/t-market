@@ -50,7 +50,7 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Личный кабинет']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261231a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261232a">
 
     <div class="tm-redesign tm-page-profile" data-profile-name="{{ $userDisplayName }}">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -528,5 +528,5 @@
         </dialog>
     </div>
 
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261231a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261232a" defer></script>
 @endsection

@@ -5352,3 +5352,52 @@
 .tm-password-dialog .tm-auth-form-error {
     margin: 14px 0 0 !important;
 }
+
+/* ==========================================================================
+   Orders: single «Задать вопрос» action near order status
+   ========================================================================== */
+
+.tm-order-ask {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--tm-line);
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--tm-accent-dark);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.tm-order-ask:hover,
+.tm-order-ask:focus-visible {
+    background: var(--tm-accent-soft);
+    border-color: rgba(0, 129, 72, 0.32);
+    color: var(--tm-accent-dark);
+}
+
+.tm-order-ask .tm-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+    .tm-order-ask {
+        width: 34px;
+        height: 34px;
+        min-height: 0;
+        padding: 0;
+    }
+
+    .tm-order-ask__label {
+        display: none;
+    }
+}

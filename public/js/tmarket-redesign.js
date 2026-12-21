@@ -8,6 +8,15 @@
         const root = document.querySelector('.tm-redesign');
         if (!root) return;
 
+        // «Задать вопрос» в шапке заказа — ссылка внутри summary, не переключаем details.
+        root.querySelectorAll('.tm-order-ask').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (link.href) window.location.href = link.href;
+            });
+        });
+
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
         function money(amount) {

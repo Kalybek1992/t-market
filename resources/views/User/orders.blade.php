@@ -130,7 +130,7 @@
     ])
 
     <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v=1.9.4">
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261231a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261232a">
 
     <div class="tm-redesign tm-page-orders">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -191,6 +191,12 @@
                                     $groupTitle = $isCartGroup
                                         ? $groupItemsCount . ' ' . plural_ru($groupItemsCount, 'товар', 'товара', 'товаров') . ' в заказе'
                                         : ($firstItem->product_name ?? 'Товар');
+                                    $orderQuestionUrl = ($isSingleProductOrder && $firstItem)
+                                        ? support_question_url($firstItem, $groupAnchor)
+                                        : support_question_url(null, $groupAnchor);
+                                    $orderQuestionAria = ($isSingleProductOrder && $firstItem)
+                                        ? 'Задать вопрос по товару'
+                                        : 'Задать вопрос по заказу';
                                 @endphp
 
                                 <details class="tm-order-detail" id="order-{{ $groupAnchor }}" data-status="{{ $statusInfo['class'] }}" data-source="{{ $isCartGroup ? 'cart' : 'product' }}">
@@ -203,6 +209,13 @@
                                                 @if($isCartGroup)
                                                     <span class="tm-tag tm-order-detail__source">Из корзины</span>
                                                 @endif
+                                                <a class="tm-order-ask"
+                                                   href="{{ $orderQuestionUrl }}"
+                                                   aria-label="{{ $orderQuestionAria }}"
+                                                   title="{{ $orderQuestionAria }}">
+                                                    @include('Partials.icon', ['name' => 'support', 'size' => 15])
+                                                    <span class="tm-order-ask__label">Задать вопрос</span>
+                                                </a>
                                             </p>
                                             <span class="tm-order-detail__name">{{ $groupTitle }}</span>
                                             <p class="tm-order-detail__meta">
@@ -271,8 +284,8 @@
                                                             </div>
                                                         @endif
                                                     </div>
-                                                    <div class="tm-order-product__actions">
-                                                        @if($groupStatus >= 3 && !$itemReview)
+                                                    @if($groupStatus >= 3 && !$itemReview)
+                                                        <div class="tm-order-product__actions">
                                                             <button type="button"
                                                                     class="tm-btn tm-btn--primary tm-btn--sm tm-order-review-btn"
                                                                     data-review-open
@@ -285,12 +298,8 @@
                                                                 @include('Partials.icon', ['name' => 'star', 'size' => 15])
                                                                 Оставить отзыв
                                                             </button>
-                                                        @endif
-                                                        <a class="tm-btn tm-btn--secondary tm-btn--sm tm-order-product__ask" href="{{ support_question_url($item, $groupAnchor) }}">
-                                                            <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'support', 'size' => 15])</span>
-                                                            Задать вопрос
-                                                        </a>
-                                                    </div>
+                                                        </div>
+                                                    @endif
                                                 </div>
                                             @endforeach
                                         </div>
@@ -380,8 +389,8 @@
                                                 @include('Partials.icon', ['name' => 'shield-check'])
                                                 {{ $statusInfo['note'] }}
                                             </span>
-                                            <div class="tm-order-detail__actions">
-                                                @if($groupStatus >= 3 && $isSingleProductOrder && $firstItem)
+                                            @if($groupStatus >= 3 && $isSingleProductOrder && $firstItem)
+                                                <div class="tm-order-detail__actions">
                                                     @if($singleItemReview)
                                                         <span class="tm-order-review-status">
                                                             @for($star = 1; $star <= 5; $star++)
@@ -415,19 +424,8 @@
                                                             Оставить отзыв
                                                         </button>
                                                     @endif
-                                                @endif
-                                                @if($isSingleProductOrder && $firstItem)
-                                                    <a href="{{ support_question_url($firstItem, $groupAnchor) }}" class="tm-link tm-order-detail__ask">
-                                                        @include('Partials.icon', ['name' => 'support', 'size' => 15])
-                                                        Задать вопрос по товару
-                                                    </a>
-                                                @else
-                                                    <a href="{{ url('/support') }}?order_id={{ $groupAnchor }}" class="tm-link">
-                                                        Вопрос по заказу
-                                                        @include('Partials.icon', ['name' => 'arrow-right'])
-                                                    </a>
-                                                @endif
-                                            </div>
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
                                 </details>
@@ -549,6 +547,6 @@
 
     <script src="{{ asset('vendor/leaflet/leaflet.js') }}?v=1.9.4" defer></script>
     <script src="{{ asset('js/tmarket-pickup-map.js') }}?v=20261224a" defer></script>
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261231a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261232a" defer></script>
     <script src="{{ asset('js/tmarket-reviews.js') }}?v=20261229a" defer></script>
 @endsection
