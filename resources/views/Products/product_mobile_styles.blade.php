@@ -72,30 +72,32 @@
             bottom: 0;
             left: 12px;
             z-index: 4;
-            min-width: 72px;
-            height: 34px;
-            padding: 4px 12px;
+            width: 53px;
+            height: 23px;
+            padding: 2px 8px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 4px;
             border: 1px solid #cfd8dc;
             border-bottom: 0;
-            border-top-left-radius: 10px;
-            border-top-right-radius: 10px;
+            border-top-left-radius: 6px;
+            border-top-right-radius: 6px;
             background: #ffffff;
-            color: #f0ac2f;
-            font-size: 17px;
-            font-weight: 700;
+            color: rgba(240, 172, 47, 1);
+            font-size: 14px;
+            font-weight: 500;
             line-height: 1;
             text-decoration: none;
-            box-shadow: 0 -4px 14px rgba(18, 58, 40, 0.08);
             box-sizing: border-box;
         }
-        .pm-image-rating img {
+        .product-mobile .gallery-main .pm-image-rating img {
             display: block;
-            width: 18px;
-            height: 18px;
+            flex: 0 0 14px;
+            width: 14px;
+            height: 14px;
+            max-width: 14px;
+            max-height: 14px;
             object-fit: contain;
         }
         .pm-image-rating:focus-visible {
@@ -281,7 +283,7 @@
         }
         .pm-price {
             color: #16211c;
-            font-size: 28px;
+            font-size: clamp(21px, 2.2vw + 12px, 27px);
             font-weight: 800;
             line-height: 1;
             letter-spacing: -0.03em;

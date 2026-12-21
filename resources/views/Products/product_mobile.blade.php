@@ -107,9 +107,6 @@
 
     <section class="pm-card pm-info-card" aria-labelledby="pm-product-title">
         <h1 class="pm-title" id="pm-product-title">{{ $product->name }}</h1>
-        <div class="pm-meta-row">
-            <span>Артикул: {{ (int) $product->id }}</span>
-        </div>
 
         <div class="pm-price-row">
             <div>
