@@ -12,17 +12,12 @@ class FavoritesController extends Controller
 {
     public function index(Request $request)
     {
-        if (BuyerUsers::$user) {
-            return app(CabinetController::class)->renderCabinet($request, 'favorites');
+        $userId = (int) (BuyerUsers::$user->id ?? 0);
+        if ($userId <= 0) {
+            return redirect('/login');
         }
 
-        $fingerprint = sha1((string) $request->userAgent());
-        $products = FavoritesLM::getFavorites($fingerprint, 100);
-
-        return view('Favorites.favorites', [
-            'products' => $products,
-            'favorites_count' => count($products),
-        ]);
+        return app(CabinetController::class)->renderCabinet($request, 'favorites');
     }
 
     public function toggle(Request $request)
@@ -30,6 +25,11 @@ class FavoritesController extends Controller
         $request->validate([
             'product_id' => 'required|integer',
         ]);
+
+        $userId = (int) (BuyerUsers::$user->id ?? 0);
+        if ($userId <= 0) {
+            return response()->json(['error' => 'auth_required'], 401);
+        }
 
         $productId = (int) $request->input('product_id');
 
@@ -43,10 +43,7 @@ class FavoritesController extends Controller
             return response()->json(['error' => 'product_not_found'], 404);
         }
 
-        $fingerprint = sha1((string) $request->userAgent());
-        $userId = BuyerUsers::$user->id ?? null;
-
-        $result = FavoritesLM::toggle($fingerprint, $productId, $userId);
+        $result = FavoritesLM::toggle($userId, $productId);
 
         return response()->json($result);
     }

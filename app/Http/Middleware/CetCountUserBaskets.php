@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Project\LogicPdoModel\BasketsLM;
 use App\Project\LogicPdoModel\FavoritesLM;
+use App\Project\Models\BuyerUsers;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,9 +40,11 @@ class CetCountUserBaskets
         //Log:
         //info('product_categories:', [$fingerprint]);
 
+        $favoriteUserId = (int) (BuyerUsers::$user->id ?? 0);
+
         view()->share('basket_quantity', $quantity);
-        view()->share('favorites_count', FavoritesLM::count($fingerprint));
-        view()->share('favorite_ids', FavoritesLM::getProductIds($fingerprint));
+        view()->share('favorites_count', FavoritesLM::count($favoriteUserId));
+        view()->share('favorite_ids', FavoritesLM::getProductIds($favoriteUserId));
         view()->share('cart_product_ids', $cartProductIds);
 
         return $next($request);

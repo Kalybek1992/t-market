@@ -67,7 +67,7 @@ class CabinetService
         }
 
         try {
-            $favorites = FavoritesLM::getFavorites($basketId, 100);
+            $favorites = $userId > 0 ? FavoritesLM::getFavorites($userId, 100) : [];
         } catch (\Throwable $e) {
             $favorites = [];
         }

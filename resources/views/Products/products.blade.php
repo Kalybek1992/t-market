@@ -1390,9 +1390,15 @@
                         },
                         body: JSON.stringify({ product_id: Number(productId) })
                     })
-                        .then(response => response.json())
+                        .then(response => {
+                            if (response.status === 401) {
+                                window.location.href = '/login';
+                                return null;
+                            }
+                            return response.json();
+                        })
                         .then(data => {
-                            if (data.favorited === undefined) return;
+                            if (!data || data.favorited === undefined) return;
                             syncFavoriteButtons(productId, data.favorited);
 
                             const badge = document.getElementById('favorites-count');

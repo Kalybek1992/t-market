@@ -995,9 +995,15 @@
                     },
                     body: JSON.stringify({ product_id: productId })
                 })
-                    .then(response => response.json())
+                    .then(response => {
+                        if (response.status === 401) {
+                            window.location.href = '/login';
+                            return null;
+                        }
+                        return response.json();
+                    })
                     .then(data => {
-                        if (data.favorited === undefined) return;
+                        if (!data || data.favorited === undefined) return;
                         document.querySelectorAll('[data-favorite-product]').forEach(btn => {
                             btn.classList.toggle('active', data.favorited);
                             btn.setAttribute('aria-pressed', data.favorited ? 'true' : 'false');
