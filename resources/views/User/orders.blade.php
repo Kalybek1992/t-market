@@ -48,7 +48,7 @@
 
         $filterLabels = [
             'all' => 'Все',
-            'processed' => 'Обработаны',
+            'processed' => 'В обработке',
             'paid' => 'Оплачены',
             'transit' => 'В пути',
             'pickup' => 'В пункте выдачи',
@@ -227,14 +227,25 @@
                                                 <span class="tm-order-detail__label">Адрес доставки</span>
                                                 <span class="tm-order-detail__value">{{ $recipientAddress }}</span>
                                             </div>
-                                            <div>
-                                                <span class="tm-order-detail__label">К оплате после обработки заказа</span>
-                                                <span class="tm-order-detail__value">{{ number_format($groupTotal, 0, ',', ' ') }} KGS</span>
-                                            </div>
-                                            <div>
-                                                <span class="tm-order-detail__label">Способ оплаты</span>
-                                                <span class="tm-order-detail__value">Оплата после обработки заказа</span>
-                                            </div>
+                                            @if($groupStatus >= 1)
+                                                <div>
+                                                    <span class="tm-order-detail__label">Оплачено</span>
+                                                    <span class="tm-order-detail__value">{{ number_format($groupTotal, 0, ',', ' ') }} KGS</span>
+                                                </div>
+                                                <div>
+                                                    <span class="tm-order-detail__label">Оплата</span>
+                                                    <span class="tm-order-detail__value">После обработки заказа</span>
+                                                </div>
+                                            @else
+                                                <div>
+                                                    <span class="tm-order-detail__label">К оплате после обработки заказа</span>
+                                                    <span class="tm-order-detail__value">{{ number_format($groupTotal, 0, ',', ' ') }} KGS</span>
+                                                </div>
+                                                <div>
+                                                    <span class="tm-order-detail__label">Способ оплаты</span>
+                                                    <span class="tm-order-detail__value">Оплата после обработки заказа</span>
+                                                </div>
+                                            @endif
                                             <div>
                                                 <span class="tm-order-detail__label">Источник заказа</span>
                                                 <span class="tm-order-detail__value">{{ $isCartGroup ? 'Корзина' : 'Страница товара' }}</span>
@@ -243,7 +254,7 @@
                                         <div class="tm-order-detail__footer">
                                             <span class="tm-payment-note">
                                                 @include('Partials.icon', ['name' => 'shield-check'])
-                                                Заказ подтверждается менеджером в Telegram
+                                                {{ $statusInfo['note'] }}
                                             </span>
                                             <a href="{{ url('/support') }}?order_id={{ $groupAnchor }}" class="tm-link">
                                                 Вопрос по заказу

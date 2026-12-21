@@ -409,17 +409,37 @@ if (!function_exists('format_display_phone')) {
 
 if (!function_exists('order_status_meta')) {
     /**
-     * Четыре статуса заказа: обработан → оплачен → в пути → в пункте выдачи.
+     * Четыре статуса заказа: в обработке → оплачен → в пути → в пункте выдачи.
      *
-     * @return array{class:string,label:string,icon:string}
+     * @return array{class:string,label:string,icon:string,note:string}
      */
     function order_status_meta(int $status): array
     {
         $map = [
-            0 => ['class' => 'processed', 'label' => 'Заказ обработан', 'icon' => 'check-circle'],
-            1 => ['class' => 'paid', 'label' => 'Заказ оплачен', 'icon' => 'wallet'],
-            2 => ['class' => 'transit', 'label' => 'Заказ в пути', 'icon' => 'plane'],
-            3 => ['class' => 'pickup', 'label' => 'Заказ в пункте выдачи', 'icon' => 'package'],
+            0 => [
+                'class' => 'processed',
+                'label' => 'Заказ в обработке',
+                'icon' => 'clock',
+                'note' => 'Заказ подтверждается менеджером в Telegram',
+            ],
+            1 => [
+                'class' => 'paid',
+                'label' => 'Заказ оплачен',
+                'icon' => 'wallet',
+                'note' => 'Оплата подтверждена, заказ готовится к отправке',
+            ],
+            2 => [
+                'class' => 'transit',
+                'label' => 'Заказ в пути',
+                'icon' => 'plane',
+                'note' => 'Заказ в пути в пункт выдачи',
+            ],
+            3 => [
+                'class' => 'pickup',
+                'label' => 'Заказ в пункте выдачи',
+                'icon' => 'package',
+                'note' => 'Заказ ожидает вас в пункте выдачи',
+            ],
         ];
 
         return $map[$status] ?? $map[0];
