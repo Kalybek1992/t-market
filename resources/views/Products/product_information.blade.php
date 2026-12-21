@@ -553,8 +553,25 @@
                 });
             };
 
+            const handleWheel = (event) => {
+                if (isVertical()) return;
+                const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+                if (maxScroll <= 2) return;
+                const rawDelta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+                if (!rawDelta) return;
+                let delta = rawDelta;
+                if (event.deltaMode === 1) delta *= 16;
+                else if (event.deltaMode === 2) delta *= scroller.clientWidth;
+                const atStart = scroller.scrollLeft <= 1 && delta < 0;
+                const atEnd = scroller.scrollLeft >= maxScroll - 1 && delta > 0;
+                if (atStart || atEnd) return;
+                event.preventDefault();
+                scroller.scrollLeft += delta;
+            };
+
             prev.addEventListener('click', () => scrollThumbs(-1));
             next.addEventListener('click', () => scrollThumbs(1));
+            shell.addEventListener('wheel', handleWheel, { passive: false });
             scroller.addEventListener('scroll', updateArrows, { passive: true });
             window.addEventListener('resize', updateArrows);
             if (typeof ResizeObserver === 'function') {
@@ -1503,55 +1520,40 @@
 
         .gallery-thumbs-shell {
             grid-area: thumbs;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
             width: 104px;
-            height: 524px;
             margin: 0;
-            box-sizing: border-box;
         }
 
         .gallery-thumbs {
-            flex: 1 1 auto;
-            min-height: 0;
             flex-direction: column;
             gap: 10px;
             width: 104px;
-            height: auto;
             margin: 0;
             padding: 1px;
-            max-height: none;
+            max-height: 524px;
             box-sizing: border-box;
             overflow-x: hidden;
             overflow-y: auto;
         }
 
         .gallery-thumbs-arrow {
-            position: static;
-            flex: 0 0 28px;
+            left: 50%;
+            right: auto;
             width: 28px;
             height: 28px;
-            margin: 0;
+            margin-left: -14px;
+            margin-top: 0;
             transform: rotate(90deg);
         }
 
         .gallery-thumbs-arrow--prev {
-            order: -1;
+            top: 2px;
+            bottom: auto;
         }
 
-        .gallery-thumbs-arrow--next {
-            order: 1;
-        }
-
-        .gallery-thumbs-arrow--prev,
         .gallery-thumbs-arrow--next {
             top: auto;
-            right: auto;
-            bottom: auto;
-            left: auto;
-            margin: 0;
+            bottom: 2px;
         }
 
         .gallery-thumb {
