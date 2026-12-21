@@ -1350,7 +1350,7 @@
 
     /* Круглый счётчик (badge) */
     .user__badge {
-        display: flex;
+        display: none;
         position: absolute;
         top: 26px;
         right: 6px;
