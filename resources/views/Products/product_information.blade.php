@@ -1529,7 +1529,7 @@
             gap: 10px;
             width: 104px;
             margin: 0;
-            padding: 1px;
+            padding: 3px;
             max-height: 524px;
             box-sizing: border-box;
             overflow-x: hidden;
@@ -1558,8 +1558,8 @@
 
         .gallery-thumb {
             flex: 0 0 auto;
-            width: 104px;
-            height: 104px;
+            width: 98px;
+            height: 98px;
             aspect-ratio: 1 / 1;
             margin: 0;
         }
