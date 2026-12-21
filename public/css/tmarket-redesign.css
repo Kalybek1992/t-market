@@ -3952,14 +3952,60 @@
     line-height: 1.35;
 }
 
+.tm-cart-more {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 0 0 auto;
+}
+
+.tm-cart-more[open] {
+    flex-basis: 100%;
+    order: 10;
+}
+
+.tm-cart-chip--more {
+    list-style: none;
+    cursor: pointer;
+    border-color: rgba(0, 129, 72, 0.24);
+    background: var(--tm-accent-soft);
+    color: var(--tm-accent-dark);
+    font-weight: 600;
+    user-select: none;
+}
+
+.tm-cart-chip--more::-webkit-details-marker {
+    display: none;
+}
+
+.tm-cart-chip--more:hover,
+.tm-cart-chip--more:focus-visible {
+    border-color: rgba(0, 129, 72, 0.45);
+}
+
+.tm-cart-more__open,
+.tm-cart-more[open] .tm-cart-more__closed {
+    display: none;
+}
+
+.tm-cart-more[open] .tm-cart-more__open {
+    display: inline;
+}
+
+.tm-cart-more__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
 .tm-cart-item__desc {
     display: -webkit-box;
     overflow: hidden;
-    margin: 8px 0 10px !important;
+    margin: 6px 0 8px !important;
     color: var(--tm-muted);
     font-size: 12.5px;
     line-height: 1.5;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
 }
 
@@ -4047,6 +4093,71 @@
 
 .tm-cart-summary .tm-panel-head {
     margin-bottom: 16px;
+}
+
+.tm-cart-recipient {
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--tm-line);
+    border-radius: 14px;
+    background: var(--tm-surface-soft);
+}
+
+.tm-cart-recipient__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.tm-cart-recipient__label {
+    color: var(--tm-ink);
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.tm-cart-recipient__edit {
+    color: var(--tm-accent-dark);
+    font-size: 12px;
+    font-weight: 550;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.tm-cart-recipient__edit:hover,
+.tm-cart-recipient__edit:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.tm-cart-recipient__list {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+}
+
+.tm-cart-recipient__list > div {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+}
+
+.tm-cart-recipient__list dt {
+    color: var(--tm-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.tm-cart-recipient__list dd {
+    margin: 0;
+    color: var(--tm-ink-2);
+    font-size: 12.5px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
 }
 
 .tm-cart-delivery-note {

@@ -13,11 +13,21 @@
         // $deliveryDistrict = $isAuthed ? trim((string) ($user->districts_name ?? '')) : '';
         $deliveryCost = 0;
         $deliveryDistrict = '';
+
+        $recipientName = $isAuthed ? trim((string) ($user->name ?? '')) : '';
+        $recipientPhone = $isAuthed ? format_display_phone($user->phone ?? '') : '';
+        $recipientRegion = $isAuthed ? trim((string) ($user->regions_name ?? '')) : '';
+        $recipientDistrict = $isAuthed ? trim((string) ($user->districts_name ?? '')) : '';
+        $recipientAddressLine = $isAuthed ? trim((string) ($user->address ?? '')) : '';
+        $recipientAddress = implode(', ', array_filter(
+            [$recipientRegion, $recipientDistrict, $recipientAddressLine],
+            static fn ($part) => $part !== ''
+        ));
     @endphp
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Корзина']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261225a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261226a">
 
     <div class="tm-redesign tm-page-cart"
          data-cart-root
@@ -112,13 +122,31 @@
                                                 </div>
 
                                                 @if($attrs)
+                                                    @php
+                                                        $attrChips = [];
+                                                        foreach ($attrs as $attrName => $attrValue) {
+                                                            $attrChips[] = trim($attrName . ': ' . (is_array($attrValue) ? implode(', ', $attrValue) : $attrValue));
+                                                        }
+                                                        $headAttrs = array_slice($attrChips, 0, 3);
+                                                        $moreAttrs = array_slice($attrChips, 3);
+                                                    @endphp
                                                     <div class="tm-cart-item__attrs">
-                                                        @foreach($attrs as $attrName => $attrValue)
-                                                            <span class="tm-cart-chip">
-                                                                {{ $attrName }}:
-                                                                {{ is_array($attrValue) ? implode(', ', $attrValue) : $attrValue }}
-                                                            </span>
+                                                        @foreach($headAttrs as $chip)
+                                                            <span class="tm-cart-chip">{{ $chip }}</span>
                                                         @endforeach
+                                                        @if($moreAttrs)
+                                                            <details class="tm-cart-more">
+                                                                <summary class="tm-cart-chip tm-cart-chip--more">
+                                                                    <span class="tm-cart-more__closed">Ещё {{ count($moreAttrs) }}</span>
+                                                                    <span class="tm-cart-more__open">Свернуть</span>
+                                                                </summary>
+                                                                <span class="tm-cart-more__list">
+                                                                    @foreach($moreAttrs as $chip)
+                                                                        <span class="tm-cart-chip">{{ $chip }}</span>
+                                                                    @endforeach
+                                                                </span>
+                                                            </details>
+                                                        @endif
                                                     </div>
                                                 @endif
 
@@ -175,6 +203,29 @@
                                         <p>Остался один шаг до оформления</p>
                                     </div>
                                 </div>
+
+                                @if($isAuthed)
+                                    <div class="tm-cart-recipient">
+                                        <div class="tm-cart-recipient__head">
+                                            <span class="tm-cart-recipient__label">Получатель</span>
+                                            <a href="{{ url('/profile') }}" class="tm-cart-recipient__edit">Изменить в профиле</a>
+                                        </div>
+                                        <dl class="tm-cart-recipient__list">
+                                            <div>
+                                                <dt>Имя</dt>
+                                                <dd>{{ $recipientName !== '' ? $recipientName : 'Не указано' }}</dd>
+                                            </div>
+                                            <div>
+                                                <dt>Телефон</dt>
+                                                <dd>{{ $recipientPhone !== '' ? $recipientPhone : 'Не указан' }}</dd>
+                                            </div>
+                                            <div>
+                                                <dt>Адрес</dt>
+                                                <dd>{{ $recipientAddress !== '' ? $recipientAddress : 'Не указан' }}</dd>
+                                            </div>
+                                        </dl>
+                                    </div>
+                                @endif
 
                                 <dl class="tm-summary-list">
                                     <div>
