@@ -2371,30 +2371,44 @@
 </div>
 
 <!-- Нижнее меню (мобильное) -->
-<nav class="bottom-menu-mob" aria-label="Мобильная навигация">
+@php
+    $bottomMenuRouteActive = '';
+    if (request()->is('/')) {
+        $bottomMenuRouteActive = 'home';
+    } elseif (request()->is('catalog') || request()->is('catalog/*') || request()->is('products/catalog')) {
+        $bottomMenuRouteActive = 'catalog';
+    } elseif (request()->is('cart') || request()->is('user/UserBasket')) {
+        $bottomMenuRouteActive = 'cart';
+    } elseif (request()->is('favorites')) {
+        $bottomMenuRouteActive = 'favorites';
+    } elseif (request()->is('profile') || request()->is('profile/*') || request()->is('user/userProfile') || request()->is('orders') || request()->is('notifications')) {
+        $bottomMenuRouteActive = 'profile';
+    }
+@endphp
+<nav class="bottom-menu-mob" aria-label="Мобильная навигация" data-bottom-menu-route="{{ $bottomMenuRouteActive }}">
     <ul class="bottom-menu-list">
-        <li class="bottom-menu-item {{ request()->is('/') ? 'active' : '' }}">
-            <a href="{{ url('/') }}" class="icon-wrapper" aria-label="Главная">
+        <li class="bottom-menu-item {{ $bottomMenuRouteActive === 'home' ? 'active' : '' }}" data-bottom-menu="home">
+            <a href="{{ url('/') }}" class="icon-wrapper" aria-label="Главная" @if($bottomMenuRouteActive === 'home') aria-current="page" @endif>
                 <img src="/icon/home-btn.svg" alt="Главная">
             </a>
         </li>
-        <li class="bottom-menu-item" id="mobileCatalogToggle">
-            <div class="icon-wrapper" role="button" tabindex="0" aria-label="Каталог">
+        <li class="bottom-menu-item {{ $bottomMenuRouteActive === 'catalog' ? 'active' : '' }}" id="mobileCatalogToggle" data-bottom-menu="catalog">
+            <div class="icon-wrapper" role="button" tabindex="0" aria-label="Каталог" @if($bottomMenuRouteActive === 'catalog') aria-current="page" @endif>
                 <img src="/icon/catalog-header-mob.svg" alt="Каталог">
             </div>
         </li>
-        <li class="bottom-menu-item {{ request()->is('cart') || request()->is('user/UserBasket') ? 'active' : '' }}">
-            <a href="{{ url('/cart') }}" class="icon-wrapper" aria-label="Корзина">
+        <li class="bottom-menu-item {{ $bottomMenuRouteActive === 'cart' ? 'active' : '' }}" data-bottom-menu="cart">
+            <a href="{{ url('/cart') }}" class="icon-wrapper" aria-label="Корзина" @if($bottomMenuRouteActive === 'cart') aria-current="page" @endif>
                 <img src="/icon/header-basket.svg" alt="Корзина">
             </a>
         </li>
-        <li class="bottom-menu-item {{ request()->is('favorites') ? 'active' : '' }}">
-            <a href="{{ url('/favorites') }}" class="icon-wrapper" aria-label="Избранное">
+        <li class="bottom-menu-item {{ $bottomMenuRouteActive === 'favorites' ? 'active' : '' }}" data-bottom-menu="favorites">
+            <a href="{{ url('/favorites') }}" class="icon-wrapper" aria-label="Избранное" @if($bottomMenuRouteActive === 'favorites') aria-current="page" @endif>
                 <img src="/icon/header-favorite.svg" alt="Избранное">
             </a>
         </li>
-        <li class="bottom-menu-item {{ request()->is('profile') || request()->is('profile/*') || request()->is('user/userProfile') || request()->is('orders') || request()->is('notifications') ? 'active' : '' }}">
-            <a href="{{ url('/profile') }}" class="icon-wrapper" aria-label="Профиль">
+        <li class="bottom-menu-item {{ $bottomMenuRouteActive === 'profile' ? 'active' : '' }}" data-bottom-menu="profile">
+            <a href="{{ url('/profile') }}" class="icon-wrapper" aria-label="Профиль" @if($bottomMenuRouteActive === 'profile') aria-current="page" @endif>
                 <img src="/icon/user-auth.svg" alt="Профиль">
             </a>
         </li>
@@ -3799,6 +3813,30 @@
         let mobileCatalogData = [];
         let mobileCatalogState = { level: 0, category: null, subcategory: null };
 
+        const bottomMenuNav = document.querySelector('.bottom-menu-mob');
+        const bottomMenuItems = Array.from(document.querySelectorAll('.bottom-menu-item[data-bottom-menu]'));
+        const bottomMenuRouteActive = bottomMenuNav ? (bottomMenuNav.dataset.bottomMenuRoute || '') : '';
+
+        function setBottomMenuActive(key) {
+            bottomMenuItems.forEach(item => {
+                const isActive = item.dataset.bottomMenu === key;
+                item.classList.toggle('active', isActive);
+                const wrapper = item.querySelector('.icon-wrapper');
+                if (wrapper) {
+                    if (isActive) wrapper.setAttribute('aria-current', 'page');
+                    else wrapper.removeAttribute('aria-current');
+                }
+            });
+        }
+
+        function syncBottomMenuActive() {
+            const catalogOpen = !!(mobileCatalogOverlay && mobileCatalogOverlay.classList.contains('active'));
+            setBottomMenuActive(catalogOpen ? 'catalog' : bottomMenuRouteActive);
+        }
+
+        syncBottomMenuActive();
+        window.addEventListener('pageshow', syncBottomMenuActive);
+
         function createMobileCatalogElement(tag, classNames = [], text = '', attrs = {}) {
             const element = document.createElement(tag);
             classNames.forEach(className => element.classList.add(className));
@@ -4008,7 +4046,7 @@
 
             mobileCatalogOverlay.classList.add('active');
             mobileCatalogOverlay.setAttribute('aria-hidden', 'false');
-            mobileCatalogToggle.classList.add('active');
+            syncBottomMenuActive();
             document.body.classList.add('mobile-catalog-open', 'no-scroll');
 
             if (mobileCatalogSearch) mobileCatalogSearch.value = '';
@@ -4042,7 +4080,7 @@
             if (!mobileCatalogOverlay) return;
             mobileCatalogOverlay.classList.remove('active');
             mobileCatalogOverlay.setAttribute('aria-hidden', 'true');
-            mobileCatalogToggle.classList.remove('active');
+            syncBottomMenuActive();
             document.body.classList.remove('mobile-catalog-open');
             if (!searchWindow?.classList.contains('active') && !catalogModal?.classList.contains('active')) {
                 document.body.classList.remove('no-scroll');
