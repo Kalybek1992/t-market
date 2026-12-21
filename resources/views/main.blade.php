@@ -48,8 +48,8 @@
 
     <link rel="icon" type="image/png" sizes="32x32" href="/icon/logo-test.png">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-legacy-compat.css') }}?v=20261255a">
+    <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}?v=1.11.3">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <style>
         :root {
@@ -4207,6 +4207,5 @@
 
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
