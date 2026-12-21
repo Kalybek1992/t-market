@@ -10,15 +10,15 @@ class ReviewCommentsController extends Controller
 {
     private int $perPage = 20;
 
-    public function index(Request $request, int $productId, int $reviewIndex)
+    public function index(Request $request, int $productId, int $reviewId)
     {
-        $this->resolveReview($productId, $reviewIndex);
+        $this->resolveReview($productId, $reviewId);
 
         $page = max(1, (int) $request->query('page', 1));
 
         $all = DB::table('product_review_comments')
             ->where('product_id', $productId)
-            ->where('review_index', $reviewIndex)
+            ->where('review_id', $reviewId)
             ->orderBy('created_at')
             ->orderBy('id')
             ->get();
@@ -46,7 +46,8 @@ class ReviewCommentsController extends Controller
         );
 
         return response()->json([
-            'review_index' => $reviewIndex,
+            'review_index' => $reviewId,
+            'review_id' => $reviewId,
             'page' => $page,
             'per_page' => $this->perPage,
             'total' => count($all),
@@ -55,9 +56,9 @@ class ReviewCommentsController extends Controller
         ]);
     }
 
-    public function store(Request $request, int $productId, int $reviewIndex)
+    public function store(Request $request, int $productId, int $reviewId)
     {
-        $this->resolveReview($productId, $reviewIndex);
+        $this->resolveReview($productId, $reviewId);
 
         $user = BuyerUsers::$user ?? null;
         if (!$user) {
@@ -91,7 +92,7 @@ class ReviewCommentsController extends Controller
             $parent = DB::table('product_review_comments')
                 ->where('id', $parentId)
                 ->where('product_id', $productId)
-                ->where('review_index', $reviewIndex)
+                ->where('review_id', $reviewId)
                 ->first();
 
             if (!$parent) {
@@ -104,7 +105,8 @@ class ReviewCommentsController extends Controller
         $createdAt = time();
         $id = DB::table('product_review_comments')->insertGetId([
             'product_id' => $productId,
-            'review_index' => $reviewIndex,
+            'review_index' => 0,
+            'review_id' => $reviewId,
             'parent_id' => $parentId,
             'author_name' => $author,
             'text' => $text,
@@ -113,7 +115,7 @@ class ReviewCommentsController extends Controller
 
         $total = DB::table('product_review_comments')
             ->where('product_id', $productId)
-            ->where('review_index', $reviewIndex)
+            ->where('review_id', $reviewId)
             ->count();
 
         return response()->json([
@@ -130,9 +132,9 @@ class ReviewCommentsController extends Controller
         ], 201);
     }
 
-    public function vote(Request $request, int $productId, int $reviewIndex)
+    public function vote(Request $request, int $productId, int $reviewId)
     {
-        $review = $this->resolveReview($productId, $reviewIndex);
+        $review = $this->resolveReview($productId, $reviewId);
 
         $user = BuyerUsers::$user ?? null;
         if (!$user || !(int) ($user->id ?? 0)) {
@@ -156,7 +158,7 @@ class ReviewCommentsController extends Controller
 
         $existing = DB::table('product_review_votes')
             ->where('product_id', $productId)
-            ->where('review_index', $reviewIndex)
+            ->where('review_id', $reviewId)
             ->where('user_id', $userId)
             ->first();
 
@@ -177,7 +179,8 @@ class ReviewCommentsController extends Controller
         } else {
             DB::table('product_review_votes')->insert([
                 'product_id' => $productId,
-                'review_index' => $reviewIndex,
+                'review_index' => 0,
+                'review_id' => $reviewId,
                 'user_id' => $userId,
                 'vote' => $desiredVote,
                 'created_at' => $now,
@@ -188,7 +191,7 @@ class ReviewCommentsController extends Controller
 
         $stats = DB::table('product_review_votes')
             ->where('product_id', $productId)
-            ->where('review_index', $reviewIndex)
+            ->where('review_id', $reviewId)
             ->selectRaw('SUM(CASE WHEN vote = 1 THEN 1 ELSE 0 END) AS likes, SUM(CASE WHEN vote = -1 THEN 1 ELSE 0 END) AS dislikes')
             ->first();
 
@@ -222,19 +225,29 @@ class ReviewCommentsController extends Controller
         return 'Покупатель';
     }
 
-    private function resolveReview(int $productId, int $reviewIndex): array
+    private function resolveReview(int $productId, int $reviewId): array
     {
-        $productExists = DB::table('products')->where('id', $productId)->exists();
-        if (!$productExists) {
+        if ($reviewId <= 0 || $productId <= 0) {
             abort(404);
         }
 
-        $reviews = product_reviews($productId);
-        if ($reviewIndex < 0 || !array_key_exists($reviewIndex, $reviews)) {
+        $review = DB::table('product_reviews')
+            ->where('id', $reviewId)
+            ->where('product_id', $productId)
+            ->first();
+
+        if (!$review) {
             abort(404);
         }
 
-        return $reviews[$reviewIndex];
+        return [
+            'id' => (int) $review->id,
+            'author' => (string) ($review->author_name ?? 'Покупатель'),
+            'rating' => (int) ($review->rating ?? 5),
+            'text' => (string) ($review->text ?? ''),
+            'likes' => (int) ($review->base_likes ?? 0),
+            'dislikes' => (int) ($review->base_dislikes ?? 0),
+        ];
     }
 
     private function formatComment(object $row, array $children): array

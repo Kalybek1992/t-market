@@ -45,15 +45,15 @@
                 <div class="product-reviews-list">
                     @forelse($detailReviews as $review)
                         @php
-                            $commentsCount = $detailCommentCounts[$loop->index] ?? 0;
-                            $reviewVote = $detailVotes[$loop->index] ?? ['likes' => 0, 'dislikes' => 0, 'user_vote' => 0];
+                            $commentsCount = $detailCommentCounts[$review['id']] ?? 0;
+                            $reviewVote = $detailVotes[$review['id']] ?? ['likes' => 0, 'dislikes' => 0, 'user_vote' => 0];
                             $reviewLikes = (int) ($review['likes'] ?? 0) + (int) ($reviewVote['likes'] ?? 0);
                             $reviewDislikes = (int) ($review['dislikes'] ?? 0) + (int) ($reviewVote['dislikes'] ?? 0);
                             $reviewUserVote = (int) ($reviewVote['user_vote'] ?? 0);
                         @endphp
                         <article class="product-review-item"
                                  data-review-item
-                                 data-review-index="{{ $loop->index }}"
+                                 data-review-index="{{ $review['id'] }}"
                                  data-comment-count="{{ $commentsCount }}">
                             <div class="product-review-head">
                                 <div class="product-review-avatar">{{ $review['initial'] }}</div>
@@ -71,7 +71,7 @@
                                 <button type="button"
                                         class="review-action review-action--like{{ $reviewUserVote === 1 ? ' is-active' : '' }}"
                                         data-review-vote="1"
-                                        data-review-index="{{ $loop->index }}"
+                                        data-review-index="{{ $review['id'] }}"
                                         aria-label="Нравится"
                                         aria-pressed="{{ $reviewUserVote === 1 ? 'true' : 'false' }}">
                                     <img src="{{ $reviewUserVote === 1 ? '/icon/like-active.svg' : '/icon/like.svg' }}" alt="" width="15" height="15" data-vote-icon>
@@ -80,7 +80,7 @@
                                 <button type="button"
                                         class="review-action review-action--dislike{{ $reviewUserVote === -1 ? ' is-active' : '' }}"
                                         data-review-vote="-1"
-                                        data-review-index="{{ $loop->index }}"
+                                        data-review-index="{{ $review['id'] }}"
                                         aria-label="Не нравится"
                                         aria-pressed="{{ $reviewUserVote === -1 ? 'true' : 'false' }}">
                                     <img src="{{ $reviewUserVote === -1 ? '/icon/dislike-active.svg' : '/icon/dislike.svg' }}" alt="" width="15" height="15" data-vote-icon>
@@ -90,7 +90,7 @@
                                         class="review-action-link review-comments-toggle"
                                         data-review-comments-toggle
                                         aria-expanded="false"
-                                        aria-controls="review-comments-{{ $loop->index }}">
+                                        aria-controls="review-comments-{{ $review['id'] }}">
                                     <span data-review-comments-count @if($commentsCount === 0) hidden @endif>{{ $commentsCount }}</span>
                                     <span data-review-comments-word @if($commentsCount === 0) hidden @endif>{{ plural_ru($commentsCount, 'комментарий', 'комментария', 'комментариев') }}</span>
                                     <span data-review-comments-label @if($commentsCount > 0) hidden @endif>Комментарии</span>
@@ -123,7 +123,7 @@
                             @endif
 
                             <div class="review-comments"
-                                 id="review-comments-{{ $loop->index }}"
+                                 id="review-comments-{{ $review['id'] }}"
                                  data-review-comments
                                  hidden>
                                 <div class="review-comments__head">
@@ -178,7 +178,7 @@
                             </div>
                         </article>
                     @empty
-                        <p class="text-muted mb-0">Отзывов пока нет. Оформите заказ и поделитесь впечатлением о товаре с нашим менеджером.</p>
+                        <p class="text-muted mb-0">Отзывов пока нет. Оформите заказ — после поступления в пункт выдачи можно будет оставить оценку и комментарий в разделе «Мои заказы».</p>
                     @endforelse
                 </div>
             </div>

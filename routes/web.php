@@ -10,6 +10,7 @@ use App\Http\Controllers\ProductsOrderController;
 use App\Http\Controllers\ProductsShopController;
 use App\Http\Controllers\RegistrationUser;
 use App\Http\Controllers\ReviewCommentsController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\UserProfileController;
@@ -50,15 +51,18 @@ Route::post('/products/confirmOrderBasket', [ProductsOrderController::class, 'co
 Route::get('/product/productOrderPage', [ProductsController::class, 'productOrderPage']);
 Route::post('/products/scrollProductsType', [ProductsController::class, 'scrollProductsType']);
 
+// Отзывы покупателей (после поступления заказа в пункт выдачи)
+Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+
 // Комментарии к отзывам товара
-Route::get('/reviews/{productId}/{reviewIndex}/comments', [ReviewCommentsController::class, 'index'])
-    ->whereNumber(['productId', 'reviewIndex'])
+Route::get('/reviews/{productId}/{reviewId}/comments', [ReviewCommentsController::class, 'index'])
+    ->whereNumber(['productId', 'reviewId'])
     ->name('reviews.comments.index');
-Route::post('/reviews/{productId}/{reviewIndex}/comments', [ReviewCommentsController::class, 'store'])
-    ->whereNumber(['productId', 'reviewIndex'])
+Route::post('/reviews/{productId}/{reviewId}/comments', [ReviewCommentsController::class, 'store'])
+    ->whereNumber(['productId', 'reviewId'])
     ->name('reviews.comments.store');
-Route::post('/reviews/{productId}/{reviewIndex}/vote', [ReviewCommentsController::class, 'vote'])
-    ->whereNumber(['productId', 'reviewIndex'])
+Route::post('/reviews/{productId}/{reviewId}/vote', [ReviewCommentsController::class, 'vote'])
+    ->whereNumber(['productId', 'reviewId'])
     ->name('reviews.votes.store');
 Route::get('/product/{id}/{slug?}', [ProductsController::class, 'productShow'])
     ->whereNumber('id')

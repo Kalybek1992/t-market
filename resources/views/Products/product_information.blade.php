@@ -154,7 +154,7 @@
                             </div>
                             <div class="review-text-main">{{ $previewReview['text'] }}</div>
                         @else
-                            <div class="review-text-main">Отзывов пока нет. Оформите заказ и поделитесь впечатлением о товаре с нашим менеджером.</div>
+                            <div class="review-text-main">Отзывов пока нет. Оформите заказ — после поступления в пункт выдачи можно будет оставить отзыв в разделе «Мои заказы».</div>
                         @endif
                     </div>
                 </a>

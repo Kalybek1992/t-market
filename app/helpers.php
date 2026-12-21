@@ -104,6 +104,10 @@ if (!function_exists('plural_ru')) {
 }
 
 if (!function_exists('product_reviews')) {
+    /**
+     * Отзывы товара из БД (реальные + перенесённые демо-отзывы),
+     * новые отзывы показываются первыми.
+     */
     function product_reviews(int $productId): array
     {
         static $cache = [];
@@ -112,45 +116,31 @@ if (!function_exists('product_reviews')) {
             return $cache[$productId];
         }
 
-        $counts = [3, 4, 2, 1];
-        $count = $counts[($productId - 1) % count($counts)];
-
-        $authors = [
-            'Айбек Т.', 'Алина К.', 'Нурсултан А.', 'Гульнара С.',
-            'Эрмек Ж.', 'Мария В.', 'Данияр О.', 'Асель М.',
-            'Тимур Б.', 'Жанара К.', 'Руслан И.', 'Назгуль Э.',
-        ];
-
-        $texts = [
-            'Товар пришёл вовремя, упаковка целая. Качество полностью соответствует описанию.',
-            'Заказал в Бишкеке — доставили быстро, всё проверил. Покупкой доволен.',
-            'Хорошее соотношение цены и качества. Магазин отвечал быстро, спасибо за помощь.',
-            'Пользуюсь уже неделю, впечатления только положительные. Рекомендую к покупке.',
-            'Пришло немного позже, чем ожидал, но само качество хорошее, претензий нет.',
-            'Все характеристики совпадают с карточкой товара. Заказ пришёл быстро — удобно.',
-            'Отличный вариант за свои деньги. Упаковали аккуратно, ничего не повредилось.',
-            'Брал в подарок, получатель остался доволен. Спасибо менеджеру за оперативный ответ.',
-            'Внешний вид и качество порадовали, буду заказывать здесь ещё.',
-            'Доставка заняла пару дней, менеджер предупредил заранее. Товар как на фото.',
-        ];
+        $rows = [];
+        try {
+            $rows = \Illuminate\Support\Facades\DB::table('product_reviews')
+                ->where('product_id', $productId)
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->get()
+                ->all();
+        } catch (\Throwable $e) {
+            $rows = [];
+        }
 
         $reviews = [];
-        $now = time();
-        for ($i = 0; $i < $count; $i++) {
-            $author = $authors[($productId * 3 + $i * 5) % count($authors)];
-            $text = $texts[($productId * 2 + $i * 3) % count($texts)];
-            $rating = (($productId + $i) % 5 === 0) ? 4 : 5;
-            $daysAgo = 1 + $i * 4 + (($productId + $i) % 3);
-
+        foreach ($rows as $row) {
+            $author = trim((string) ($row->author_name ?? '')) ?: 'Покупатель';
             $reviews[] = [
+                'id' => (int) $row->id,
                 'author' => $author,
                 'initial' => mb_strtoupper(mb_substr($author, 0, 1)),
-                'date' => date('d.m.Y', $now - $daysAgo * 86400),
-                'rating' => $rating,
-                'text' => $text,
-                'likes' => 18 + (($productId * 7 + $i * 11) % 140),
-                'dislikes' => ($productId + $i * 3) % 9,
-                'comments' => 1 + (($productId + $i * 5) % 4),
+                'date' => date('d.m.Y', (int) ($row->created_at ?? time())),
+                'rating' => max(1, min(5, (int) ($row->rating ?? 5))),
+                'text' => (string) ($row->text ?? ''),
+                'likes' => (int) ($row->base_likes ?? 0),
+                'dislikes' => (int) ($row->base_dislikes ?? 0),
+                'is_demo' => (bool) ($row->is_demo ?? false),
             ];
         }
 
@@ -162,8 +152,39 @@ if (!function_exists('product_rating_breakdown')) {
     function product_rating_breakdown(int $productId, float $rating): array
     {
         $productId = max(1, $productId);
-        $rating = max(0, min(5, $rating));
 
+        $counts = [];
+        $total = 0;
+        try {
+            $rows = \Illuminate\Support\Facades\DB::table('product_reviews')
+                ->where('product_id', $productId)
+                ->selectRaw('rating, COUNT(*) as aggregate')
+                ->groupBy('rating')
+                ->pluck('aggregate', 'rating')
+                ->all();
+
+            foreach ($rows as $star => $count) {
+                $star = max(1, min(5, (int) $star));
+                $counts[$star] = ($counts[$star] ?? 0) + (int) $count;
+                $total += (int) $count;
+            }
+        } catch (\Throwable $e) {
+            $total = 0;
+        }
+
+        if ($total > 0) {
+            $percentages = [];
+            foreach ([4, 3, 2, 1] as $star) {
+                $percentages[$star] = (int) round((($counts[$star] ?? 0) * 100) / $total);
+            }
+            $others = $percentages[4] + $percentages[3] + $percentages[2] + $percentages[1];
+            $percentages[5] = max(0, 100 - $others);
+
+            return [5 => $percentages[5], 4 => $percentages[4], 3 => $percentages[3], 2 => $percentages[2], 1 => $percentages[1]];
+        }
+
+        // Fallback, если у товара ещё нет записей отзывов.
+        $rating = max(0, min(5, $rating));
         $weights = [
             5 => 26 + (int) round($rating * 10) + ($productId % 4),
             4 => 18 + (($productId * 3) % 7),
@@ -191,14 +212,15 @@ if (!function_exists('product_review_votes')) {
         try {
             $rows = \Illuminate\Support\Facades\DB::table('product_review_votes')
                 ->where('product_id', $productId)
-                ->get(['review_index', 'user_id', 'vote']);
+                ->whereNotNull('review_id')
+                ->get(['review_id', 'user_id', 'vote']);
         } catch (\Throwable $e) {
             return [];
         }
 
         $state = [];
         foreach ($rows as $row) {
-            $index = (int) $row->review_index;
+            $index = (int) $row->review_id;
             if (!isset($state[$index])) {
                 $state[$index] = ['likes' => 0, 'dislikes' => 0, 'user_vote' => 0];
             }
@@ -259,10 +281,11 @@ if (!function_exists('product_review_comment_counts')) {
 
         try {
             $rows = \Illuminate\Support\Facades\DB::table('product_review_comments')
-                ->selectRaw('review_index, COUNT(*) as aggregate')
+                ->selectRaw('review_id, COUNT(*) as aggregate')
                 ->where('product_id', $productId)
-                ->groupBy('review_index')
-                ->pluck('aggregate', 'review_index')
+                ->whereNotNull('review_id')
+                ->groupBy('review_id')
+                ->pluck('aggregate', 'review_id')
                 ->all();
         } catch (\Throwable $e) {
             $rows = [];

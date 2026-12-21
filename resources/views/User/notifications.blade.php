@@ -13,7 +13,7 @@
         ],
     ])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261228a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261229a">
 
     <div class="tm-redesign tm-page-notifications">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
