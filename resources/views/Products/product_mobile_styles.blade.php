@@ -49,6 +49,25 @@
             height: 100%;
             object-fit: cover;
         }
+        .product-mobile .gallery-main > img[hidden],
+        .product-mobile .gallery-video[hidden] {
+            display: none !important;
+        }
+        .product-mobile .gallery-video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 0;
+            background: #0f1512;
+        }
+        .product-mobile .gallery-main.is-video .gallery-zoom {
+            display: none;
+        }
+        .product-mobile .gallery-thumb--video .gallery-thumb__play svg {
+            width: 26px;
+            height: 26px;
+            padding: 6px;
+        }
         .pm-gallery-counter {
             position: absolute;
             top: 12px;

@@ -62,6 +62,11 @@
                 thumb.addEventListener('click', function () {
                     counter.textContent = (index + 1) + ' / ' + thumbs.length;
                 });
+                thumb.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        counter.textContent = (index + 1) + ' / ' + thumbs.length;
+                    }
+                });
             });
         }
 

@@ -2,13 +2,16 @@
     $mobileHasVariants = count($variantAttributesMobile ?? []) > 0;
     $mobileInStock = (int) ($product->quantity ?? 0) > 0;
     $mobileImagesCount = count($productImages ?? []);
+    $mobileVideoUrl = trim((string) ($product->video_url ?? ''));
+    $mobileHasVideo = $mobileVideoUrl !== '';
+    $mobileMediaCount = $mobileImagesCount + ($mobileHasVideo ? 1 : 0);
     $mobileInCart = !empty($isInCart ?? false);
 @endphp
 
 <div class="product-mobile" data-stock="{{ (int) ($product->quantity ?? 0) }}">
     <div class="gallery pm-gallery">
         <div class="gallery-main pm-gallery-main">
-            <span class="pm-gallery-counter" id="pmGalleryCounter">1 / {{ max(1, $mobileImagesCount) }}</span>
+            <span class="pm-gallery-counter" id="pmGalleryCounter">1 / {{ max(1, $mobileMediaCount) }}</span>
             <img id="mobileProductImage"
                  src="{{ $productImages[0] }}"
                  alt="{{ $product->name }}"
@@ -18,6 +21,18 @@
                  data-lightbox-group="product-{{ (int) $product->id }}"
                  data-lightbox-caption="{{ $product->name }}"
                  data-lightbox-trigger>
+            @if($mobileHasVideo)
+                <video id="mobileProductVideo"
+                       class="gallery-video pm-gallery-video"
+                       controls
+                       playsinline
+                       preload="metadata"
+                       poster="{{ $productImages[0] }}"
+                       hidden>
+                    <source src="{{ $mobileVideoUrl }}">
+                    Ваш браузер не поддерживает воспроизведение видео.
+                </video>
+            @endif
             <button class="pm-heart-btn {{ $isFavorite ? 'active' : '' }}"
                     type="button"
                     aria-label="В избранное"
@@ -48,6 +63,19 @@
                     <img src="{{ $image }}" alt="">
                 </div>
             @endforeach
+            @if($mobileHasVideo)
+                <div class="gallery-thumb gallery-thumb--video"
+                     data-video="{{ $mobileVideoUrl }}"
+                     role="button"
+                     tabindex="0"
+                     aria-label="Видео товара: {{ $product->name }}"
+                     aria-pressed="false">
+                    <img src="{{ $productImages[0] }}" alt="">
+                    <span class="gallery-thumb__play" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"/></svg>
+                    </span>
+                </div>
+            @endif
         </div>
     </div>
 

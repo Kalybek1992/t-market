@@ -4,6 +4,8 @@
         $productImages = ['/image/TestProductImg/product-test.png'];
     }
     $productRating = $product->rating ?? 0;
+    $productVideoUrl = trim((string) ($product->video_url ?? ''));
+    $hasProductVideo = $productVideoUrl !== '';
     $decodedAttributes = json_decode($product->attributes ?? '{}', true);
     if (!is_array($decodedAttributes)) {
         $decodedAttributes = [];
@@ -47,6 +49,18 @@
                              data-lightbox-group="product-{{ (int) $product->id }}"
                              data-lightbox-caption="{{ $product->name }}"
                              data-lightbox-trigger>
+                        @if($hasProductVideo)
+                            <video id="mainProductVideo"
+                                   class="gallery-video"
+                                   controls
+                                   playsinline
+                                   preload="metadata"
+                                   poster="{{ $productImages[0] }}"
+                                   hidden>
+                                <source src="{{ $productVideoUrl }}">
+                                Ваш браузер не поддерживает воспроизведение видео.
+                            </video>
+                        @endif
                         <button type="button"
                                 class="gallery-zoom"
                                 data-lightbox-group="product-{{ (int) $product->id }}"
@@ -72,6 +86,19 @@
                                 <img src="{{ $image }}" alt="{{ $product->name }}">
                             </div>
                         @endforeach
+                        @if($hasProductVideo)
+                            <div class="gallery-thumb gallery-thumb--video"
+                                 data-video="{{ $productVideoUrl }}"
+                                 role="button"
+                                 tabindex="0"
+                                 aria-label="Видео товара: {{ $product->name }}"
+                                 aria-pressed="false">
+                                <img src="{{ $productImages[0] }}" alt="">
+                                <span class="gallery-thumb__play" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"/></svg>
+                                </span>
+                            </div>
+                        @endif
                     </div>
                 </div>
 
@@ -197,6 +224,10 @@
         const quantityInput = document.getElementById('productQuantityInput');
         const mainImage = document.getElementById('mainProductImage');
         const mobileImage = document.getElementById('mobileProductImage');
+        const mainVideo = document.getElementById('mainProductVideo');
+        const mobileVideo = document.getElementById('mobileProductVideo');
+        const mainGalleryMain = mainImage ? mainImage.closest('.gallery-main') : null;
+        const mobileGalleryMain = mobileImage ? mobileImage.closest('.gallery-main') : null;
 
         function getQuantity() {
             if (!quantityInput) return 1;
@@ -214,12 +245,54 @@
         });
 
         function getThumbImage(thumb) {
-            if (!thumb) return '';
+            if (!thumb || thumb.dataset.video) return '';
             return thumb.dataset.image || thumb.querySelector('img')?.getAttribute('src') || '';
+        }
+
+        function pauseGalleryVideos() {
+            [mainVideo, mobileVideo].forEach(video => {
+                if (!video) return;
+                try { video.pause(); } catch (error) {}
+            });
+        }
+
+        function setGalleryVideoState(active) {
+            [mainImage, mobileImage].forEach(image => {
+                if (image) image.hidden = active;
+            });
+            [mainVideo, mobileVideo].forEach(video => {
+                if (video) video.hidden = !active;
+            });
+            [mainGalleryMain, mobileGalleryMain].forEach(wrap => {
+                if (wrap) wrap.classList.toggle('is-video', active);
+            });
+        }
+
+        function activateGalleryVideo(videoUrl) {
+            if (!videoUrl) return;
+            pauseGalleryVideos();
+            setGalleryVideoState(true);
+            document.querySelectorAll('.gallery-thumb').forEach(thumb => {
+                const isActive = !!thumb.dataset.video && thumb.dataset.video === videoUrl;
+                thumb.classList.toggle('active', isActive);
+                thumb.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+            const isRendered = (el) => !!(el && el.getClientRects().length > 0);
+            const activeVideo = (isRendered(mobileGalleryMain) && mobileVideo)
+                ? mobileVideo
+                : ((isRendered(mainGalleryMain) && mainVideo) ? mainVideo : (mainVideo || mobileVideo));
+            if (activeVideo && typeof activeVideo.play === 'function') {
+                try {
+                    const playPromise = activeVideo.play();
+                    if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
+                } catch (error) {}
+            }
         }
 
         function activateGalleryImage(image) {
             if (!image) return;
+            pauseGalleryVideos();
+            setGalleryVideoState(false);
             if (mainImage) mainImage.src = image;
             if (mobileImage) mobileImage.src = image;
             document.querySelectorAll('.gallery-thumb').forEach(thumb => {
@@ -231,7 +304,11 @@
 
         document.querySelectorAll('.gallery-thumb').forEach(thumb => {
             const selectThumb = function () {
-                activateGalleryImage(getThumbImage(thumb));
+                if (thumb.dataset.video) {
+                    activateGalleryVideo(thumb.dataset.video);
+                } else {
+                    activateGalleryImage(getThumbImage(thumb));
+                }
             };
             thumb.addEventListener('click', selectThumb);
             thumb.addEventListener('keydown', function (event) {
@@ -744,6 +821,51 @@
     .gallery-main img:focus-visible {
         outline: 3px solid #14955C;
         outline-offset: -3px;
+    }
+
+    .gallery-main img[hidden],
+    .gallery-video[hidden] {
+        display: none !important;
+    }
+
+    .gallery-video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 12px;
+        background: #0f1512;
+    }
+
+    .gallery-main.is-video .gallery-zoom {
+        display: none;
+    }
+
+    .gallery-thumb--video {
+        position: relative;
+    }
+
+    .gallery-thumb--video > img {
+        filter: brightness(0.86);
+    }
+
+    .gallery-thumb__play {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #008148;
+        pointer-events: none;
+    }
+
+    .gallery-thumb__play svg {
+        width: 34px;
+        height: 34px;
+        padding: 7px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
     }
 
     .gallery-zoom {
