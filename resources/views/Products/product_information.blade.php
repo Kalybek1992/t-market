@@ -1503,40 +1503,55 @@
 
         .gallery-thumbs-shell {
             grid-area: thumbs;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
             width: 104px;
+            height: 524px;
             margin: 0;
+            box-sizing: border-box;
         }
 
         .gallery-thumbs {
+            flex: 1 1 auto;
+            min-height: 0;
             flex-direction: column;
             gap: 10px;
             width: 104px;
+            height: auto;
             margin: 0;
             padding: 1px;
-            max-height: 524px;
+            max-height: none;
             box-sizing: border-box;
             overflow-x: hidden;
             overflow-y: auto;
         }
 
         .gallery-thumbs-arrow {
-            left: 50%;
-            right: auto;
+            position: static;
+            flex: 0 0 28px;
             width: 28px;
             height: 28px;
-            margin-left: -14px;
-            margin-top: 0;
+            margin: 0;
             transform: rotate(90deg);
         }
 
         .gallery-thumbs-arrow--prev {
-            top: -6px;
-            bottom: auto;
+            order: -1;
         }
 
         .gallery-thumbs-arrow--next {
+            order: 1;
+        }
+
+        .gallery-thumbs-arrow--prev,
+        .gallery-thumbs-arrow--next {
             top: auto;
-            bottom: -6px;
+            right: auto;
+            bottom: auto;
+            left: auto;
+            margin: 0;
         }
 
         .gallery-thumb {
