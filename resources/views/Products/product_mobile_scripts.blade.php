@@ -70,6 +70,73 @@
             });
         }
 
+        // Свайп по главному фото/видео переключает медиа (фото и видео)
+        const galleryMain = productMobile.querySelector('.gallery-main');
+        if (galleryMain && thumbs.length > 1) {
+            let dragStartX = null;
+            let dragStartY = null;
+            let dragPointerId = null;
+            let suppressClickUntil = 0;
+
+            const currentMediaIndex = function () {
+                const index = thumbs.findIndex(function (thumb) {
+                    return thumb.classList.contains('active');
+                });
+                return index >= 0 ? index : 0;
+            };
+
+            const showMediaByIndex = function (index) {
+                const nextIndex = ((index % thumbs.length) + thumbs.length) % thumbs.length;
+                thumbs[nextIndex].click();
+                if (typeof thumbs[nextIndex].scrollIntoView === 'function') {
+                    thumbs[nextIndex].scrollIntoView({
+                        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                        inline: 'center',
+                        block: 'nearest'
+                    });
+                }
+            };
+
+            galleryMain.addEventListener('pointerdown', function (event) {
+                if (event.pointerType !== 'touch') return;
+                const target = event.target;
+                if (target && target.closest && target.closest('button, input, .tm-video-controls, .pm-heart-btn, .gallery-zoom')) {
+                    dragStartX = null;
+                    dragStartY = null;
+                    dragPointerId = null;
+                    return;
+                }
+                dragStartX = event.clientX;
+                dragStartY = event.clientY;
+                dragPointerId = event.pointerId;
+            }, { passive: true });
+
+            galleryMain.addEventListener('pointerup', function (event) {
+                if (dragStartX === null || event.pointerId !== dragPointerId) return;
+                const deltaX = event.clientX - dragStartX;
+                const deltaY = event.clientY - dragStartY;
+                dragStartX = null;
+                dragStartY = null;
+                dragPointerId = null;
+                if (Math.abs(deltaX) < 40 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return;
+                suppressClickUntil = Date.now() + 400;
+                showMediaByIndex(currentMediaIndex() + (deltaX < 0 ? 1 : -1));
+            }, { passive: true });
+
+            galleryMain.addEventListener('pointercancel', function () {
+                dragStartX = null;
+                dragStartY = null;
+                dragPointerId = null;
+            }, { passive: true });
+
+            galleryMain.addEventListener('click', function (event) {
+                if (Date.now() < suppressClickUntil) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+            }, true);
+        }
+
         const buybar = document.getElementById('pmBuybar');
         const inlineBuy = productMobile.querySelector('.pm-buy-row');
         const anchorNav = document.querySelector('.pm-anchor-nav');

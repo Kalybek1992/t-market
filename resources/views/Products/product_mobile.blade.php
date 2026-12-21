@@ -34,10 +34,10 @@
             @if($mobileHasVideo)
                 <video id="mobileProductVideo"
                        class="gallery-video pm-gallery-video"
-                       controls
                        playsinline
                        preload="metadata"
                        poster="{{ $mobileVideoPoster }}"
+                       aria-label="Видео товара: {{ $product->name }}"
                        hidden>
                     <source src="{{ $mobileVideoUrls[0] }}">
                     Ваш браузер не поддерживает воспроизведение видео.

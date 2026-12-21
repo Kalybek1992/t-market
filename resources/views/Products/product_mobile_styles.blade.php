@@ -43,6 +43,9 @@
             border: 1px solid #e6ede9;
             border-radius: 22px;
             background: #fff;
+            touch-action: pan-y;
+            -webkit-user-select: none;
+            user-select: none;
         }
         .product-mobile .gallery-main > img {
             width: 100%;
@@ -67,6 +70,30 @@
             width: 26px;
             height: 26px;
             padding: 6px;
+        }
+        .product-mobile .tm-video-big-play {
+            width: 58px;
+            height: 58px;
+        }
+        .product-mobile .tm-video-big-play svg {
+            width: 24px;
+            height: 24px;
+        }
+        .product-mobile .tm-video-bar {
+            gap: 6px;
+            padding: 22px 8px 8px;
+        }
+        .product-mobile .tm-video-btn {
+            width: 32px;
+            height: 32px;
+        }
+        .product-mobile .tm-video-btn svg {
+            width: 17px;
+            height: 17px;
+        }
+        .product-mobile .tm-video-time {
+            min-width: 66px;
+            font-size: 10px;
         }
         .pm-gallery-counter {
             position: absolute;

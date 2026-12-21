@@ -62,10 +62,10 @@
                         @if($hasProductVideo)
                             <video id="mainProductVideo"
                                    class="gallery-video"
-                                   controls
                                    playsinline
                                    preload="metadata"
                                    poster="{{ $productVideoPoster }}"
+                                   aria-label="Видео товара: {{ $product->name }}"
                                    hidden>
                                 <source src="{{ $productVideoUrls[0] }}">
                                 Ваш браузер не поддерживает воспроизведение видео.
@@ -346,6 +346,166 @@
                 }
             });
         });
+
+        function formatVideoTime(seconds) {
+            if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+            const total = Math.floor(seconds);
+            const minutes = Math.floor(total / 60);
+            const secs = total % 60;
+            return minutes + ':' + String(secs).padStart(2, '0');
+        }
+
+        function createGalleryVideoControls(video) {
+            if (!video || video.dataset.playerReady === '1') return;
+            video.dataset.playerReady = '1';
+            video.removeAttribute('controls');
+            video.controls = false;
+            const host = video.closest('.gallery-main');
+            if (!host) return;
+
+            const icons = {
+                play: '<svg class="tm-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"/></svg>',
+                pause: '<svg class="tm-icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>',
+                volumeOn: '<svg class="tm-icon-volume-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/></svg>',
+                volumeOff: '<svg class="tm-icon-volume-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z" fill="currentColor" stroke="none"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>',
+                fullscreen: '<svg class="tm-icon-fullscreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></svg>'
+            };
+
+            const controls = document.createElement('div');
+            controls.className = 'tm-video-controls is-paused';
+            controls.innerHTML =
+                '<button type="button" class="tm-video-big-play" data-video-toggle aria-label="Воспроизвести видео">' + icons.play + '</button>' +
+                '<div class="tm-video-bar">' +
+                    '<button type="button" class="tm-video-btn" data-video-toggle aria-label="Воспроизвести видео">' + icons.play + icons.pause + '</button>' +
+                    '<span class="tm-video-time" data-video-time>0:00 / 0:00</span>' +
+                    '<input type="range" class="tm-video-progress" data-video-progress min="0" max="1000" step="1" value="0" aria-label="Перемотка видео">' +
+                    '<button type="button" class="tm-video-btn" data-video-mute aria-label="Выключить звук" aria-pressed="false">' + icons.volumeOn + icons.volumeOff + '</button>' +
+                    '<button type="button" class="tm-video-btn" data-video-fullscreen aria-label="На весь экран">' + icons.fullscreen + '</button>' +
+                '</div>';
+            host.appendChild(controls);
+
+            const toggleButtons = controls.querySelectorAll('[data-video-toggle]');
+            const timeEl = controls.querySelector('[data-video-time]');
+            const progress = controls.querySelector('[data-video-progress]');
+            const muteBtn = controls.querySelector('[data-video-mute]');
+            const fullscreenBtn = controls.querySelector('[data-video-fullscreen]');
+
+            const syncPlayState = () => {
+                const paused = video.paused || video.ended;
+                controls.classList.toggle('is-paused', paused);
+                controls.classList.toggle('is-playing', !paused);
+                toggleButtons.forEach(button => {
+                    button.setAttribute('aria-label', paused ? 'Воспроизвести видео' : 'Пауза');
+                });
+            };
+
+            const syncMuteState = () => {
+                const muted = video.muted || video.volume === 0;
+                controls.classList.toggle('is-muted', muted);
+                muteBtn.setAttribute('aria-label', muted ? 'Включить звук' : 'Выключить звук');
+                muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+            };
+
+            const syncTime = () => {
+                const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+                const current = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+                const percent = duration > 0 ? Math.min(100, Math.max(0, (current / duration) * 100)) : 0;
+                if (document.activeElement !== progress) {
+                    progress.value = String(Math.round(percent * 10));
+                }
+                progress.style.setProperty('--tm-video-progress', percent.toFixed(2) + '%');
+                timeEl.textContent = formatVideoTime(current) + ' / ' + formatVideoTime(duration);
+            };
+
+            const syncFullscreenState = () => {
+                const active = document.fullscreenElement === host || document.webkitFullscreenElement === host;
+                fullscreenBtn.setAttribute('aria-label', active ? 'Выйти из полноэкранного режима' : 'На весь экран');
+            };
+
+            const togglePlay = (event) => {
+                if (event) event.stopPropagation();
+                if (video.paused || video.ended) {
+                    try {
+                        const playPromise = video.play();
+                        if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
+                    } catch (error) {}
+                } else {
+                    video.pause();
+                }
+            };
+
+            const toggleFullscreen = (event) => {
+                if (event) event.stopPropagation();
+                const current = document.fullscreenElement || document.webkitFullscreenElement;
+                if (current) {
+                    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+                    if (exit) {
+                        try {
+                            const result = exit.call(document);
+                            if (result && typeof result.catch === 'function') result.catch(() => {});
+                        } catch (error) {}
+                    }
+                    return;
+                }
+                const request = host.requestFullscreen || host.webkitRequestFullscreen;
+                if (request) {
+                    try {
+                        const result = request.call(host);
+                        if (result && typeof result.catch === 'function') {
+                            result.catch(() => {
+                                if (typeof video.webkitEnterFullscreen === 'function') {
+                                    video.webkitEnterFullscreen();
+                                }
+                            });
+                        }
+                        return;
+                    } catch (error) {}
+                }
+                if (typeof video.webkitEnterFullscreen === 'function') {
+                    video.webkitEnterFullscreen();
+                }
+            };
+
+            toggleButtons.forEach(button => button.addEventListener('click', togglePlay));
+            video.addEventListener('click', togglePlay);
+
+            muteBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                const willMute = !(video.muted || video.volume === 0);
+                video.muted = willMute;
+                if (!willMute && video.volume === 0) video.volume = 1;
+            });
+
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+            progress.addEventListener('input', () => {
+                const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+                if (duration > 0) {
+                    video.currentTime = (Number(progress.value) / 1000) * duration;
+                }
+                const percent = Number(progress.value) / 10;
+                progress.style.setProperty('--tm-video-progress', percent.toFixed(2) + '%');
+                timeEl.textContent = formatVideoTime(video.currentTime) + ' / ' + formatVideoTime(duration);
+            });
+            progress.addEventListener('change', syncTime);
+            progress.addEventListener('blur', syncTime);
+
+            ['play', 'playing', 'pause', 'ended', 'emptied', 'loadstart'].forEach(eventName => {
+                video.addEventListener(eventName, syncPlayState);
+            });
+            ['timeupdate', 'loadedmetadata', 'durationchange', 'seeked', 'canplay'].forEach(eventName => {
+                video.addEventListener(eventName, syncTime);
+            });
+            video.addEventListener('volumechange', syncMuteState);
+            document.addEventListener('fullscreenchange', syncFullscreenState);
+            document.addEventListener('webkitfullscreenchange', syncFullscreenState);
+
+            syncPlayState();
+            syncMuteState();
+            syncTime();
+        }
+
+        [mainVideo, mobileVideo].forEach(createGalleryVideoControls);
 
         function getSelectedAttributes() {
             const attributes = {};
@@ -865,10 +1025,218 @@
         object-fit: contain;
         border-radius: 12px;
         background: #0f1512;
+        cursor: pointer;
     }
 
     .gallery-main.is-video .gallery-zoom {
         display: none;
+    }
+
+    /* Кастомный видеоплеер */
+    .gallery-main:not(.is-video) .tm-video-controls {
+        display: none;
+    }
+
+    .tm-video-controls {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        pointer-events: none;
+        font-family: inherit;
+    }
+
+    .tm-video-big-play {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 68px;
+        height: 68px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.94);
+        color: #008148;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        pointer-events: auto;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+        transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .tm-video-big-play:hover {
+        background: #ffffff;
+        transform: translate(-50%, -50%) scale(1.05);
+    }
+
+    .tm-video-big-play:active {
+        transform: translate(-50%, -50%) scale(0.97);
+    }
+
+    .tm-video-big-play svg {
+        display: block;
+        width: 28px;
+        height: 28px;
+    }
+
+    .tm-video-controls.is-playing .tm-video-big-play {
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+
+    .tm-video-bar {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 28px 12px 10px;
+        color: #ffffff;
+        background: linear-gradient(to top, rgba(8, 12, 10, 0.84), rgba(8, 12, 10, 0.42) 60%, rgba(8, 12, 10, 0));
+    }
+
+    .tm-video-btn {
+        flex: 0 0 auto;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .tm-video-btn:hover {
+        background: rgba(255, 255, 255, 0.16);
+    }
+
+    .tm-video-btn:active {
+        transform: scale(0.94);
+    }
+
+    .tm-video-btn svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+    }
+
+    .tm-video-btn:focus-visible,
+    .tm-video-big-play:focus-visible,
+    .tm-video-progress:focus-visible {
+        outline: 2px solid #7ee2b0;
+        outline-offset: 2px;
+    }
+
+    .tm-video-btn .tm-icon-pause {
+        display: none;
+    }
+
+    .tm-video-controls.is-playing .tm-video-bar .tm-icon-play {
+        display: none;
+    }
+
+    .tm-video-controls.is-playing .tm-video-bar .tm-icon-pause {
+        display: block;
+    }
+
+    .tm-video-btn .tm-icon-volume-off {
+        display: none;
+    }
+
+    .tm-video-controls.is-muted .tm-video-btn .tm-icon-volume-on {
+        display: none;
+    }
+
+    .tm-video-controls.is-muted .tm-video-btn .tm-icon-volume-off {
+        display: block;
+    }
+
+    .tm-video-time {
+        flex: 0 0 auto;
+        min-width: 74px;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 11px;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .tm-video-progress {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 18px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        appearance: none;
+        -webkit-appearance: none;
+        accent-color: #2fb979;
+        cursor: pointer;
+    }
+
+    .tm-video-progress::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: 99px;
+        background: linear-gradient(
+            to right,
+            #47d695 0%,
+            #47d695 var(--tm-video-progress, 0%),
+            rgba(255, 255, 255, 0.35) var(--tm-video-progress, 0%),
+            rgba(255, 255, 255, 0.35) 100%
+        );
+    }
+
+    .tm-video-progress::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 12px;
+        height: 12px;
+        margin-top: -4px;
+        border: 2px solid #ffffff;
+        border-radius: 50%;
+        background: #14955c;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .tm-video-progress::-moz-range-track {
+        height: 4px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.35);
+    }
+
+    .tm-video-progress::-moz-range-progress {
+        height: 4px;
+        border-radius: 99px;
+        background: #47d695;
+    }
+
+    .tm-video-progress::-moz-range-thumb {
+        width: 12px;
+        height: 12px;
+        border: 2px solid #ffffff;
+        border-radius: 50%;
+        background: #14955c;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .gallery-main:fullscreen {
+        border-radius: 0;
+        background: #0f1512;
+    }
+
+    .gallery-main:fullscreen .gallery-video {
+        border-radius: 0;
     }
 
     .gallery-thumb--video {
