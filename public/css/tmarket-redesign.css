@@ -5408,7 +5408,7 @@
 
 .tm-cabinet-head {
     position: relative;
-    z-index: 20;
+    z-index: 1000;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -5736,11 +5736,11 @@
     .tm-profile-mobile-menu-wrap {
         display: block;
         flex-shrink: 0;
-        z-index: 40;
+        z-index: 1010;
     }
 
     .tm-profile-menu-dropdown {
-        z-index: 60;
+        z-index: 1020;
         width: min(260px, calc(100vw - 44px));
     }
 
