@@ -83,34 +83,42 @@
                     </div>
 
                     <!-- Топ картинок слайдер снизу -->
-                    <div class="gallery-thumbs">
-                        @foreach($productImages as $index => $image)
-                            <div class="gallery-thumb {{ $index === 0 ? 'active' : '' }}"
-                                 data-image="{{ $image }}"
-                                 data-lightbox-group="product-{{ (int) $product->id }}"
-                                 data-lightbox-caption="{{ $product->name }}"
-                                 role="button"
-                                 tabindex="0"
-                                 aria-label="Фото {{ $loop->iteration }} из {{ count($productImages) }}"
-                                 aria-pressed="{{ $index === 0 ? 'true' : 'false' }}">
-                                <img src="{{ $image }}" alt="{{ $product->name }}">
-                            </div>
-                        @endforeach
-                        @if($hasProductVideo)
-                            @foreach($productVideoUrls as $videoIndex => $videoUrl)
-                                <div class="gallery-thumb gallery-thumb--video"
-                                     data-video="{{ $videoUrl }}"
+                    <div class="gallery-thumbs-shell">
+                        <div class="gallery-thumbs">
+                            @foreach($productImages as $index => $image)
+                                <div class="gallery-thumb {{ $index === 0 ? 'active' : '' }}"
+                                     data-image="{{ $image }}"
+                                     data-lightbox-group="product-{{ (int) $product->id }}"
+                                     data-lightbox-caption="{{ $product->name }}"
                                      role="button"
                                      tabindex="0"
-                                     aria-label="Видео {{ $loop->iteration }} из {{ count($productVideoUrls) }}: {{ $product->name }}"
-                                     aria-pressed="false">
-                                    <img src="{{ $productVideoPoster }}" alt="">
-                                    <span class="gallery-thumb__play" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"/></svg>
-                                    </span>
+                                     aria-label="Фото {{ $loop->iteration }} из {{ count($productImages) }}"
+                                     aria-pressed="{{ $index === 0 ? 'true' : 'false' }}">
+                                    <img src="{{ $image }}" alt="{{ $product->name }}">
                                 </div>
                             @endforeach
-                        @endif
+                            @if($hasProductVideo)
+                                @foreach($productVideoUrls as $videoIndex => $videoUrl)
+                                    <div class="gallery-thumb gallery-thumb--video"
+                                         data-video="{{ $videoUrl }}"
+                                         role="button"
+                                         tabindex="0"
+                                         aria-label="Видео {{ $loop->iteration }} из {{ count($productVideoUrls) }}: {{ $product->name }}"
+                                         aria-pressed="false">
+                                        <img src="{{ $productVideoPoster }}" alt="">
+                                        <span class="gallery-thumb__play" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"/></svg>
+                                        </span>
+                                    </div>
+                                @endforeach
+                            @endif
+                        </div>
+                        <button type="button" class="gallery-thumbs-arrow gallery-thumbs-arrow--prev" aria-label="Показать предыдущие миниатюры" hidden>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                        </button>
+                        <button type="button" class="gallery-thumbs-arrow gallery-thumbs-arrow--next" aria-label="Показать следующие миниатюры" hidden>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                        </button>
                     </div>
                 </div>
 
@@ -506,6 +514,60 @@
         }
 
         [mainVideo, mobileVideo].forEach(createGalleryVideoControls);
+
+        function initThumbScroller(shell) {
+            if (!shell || shell.dataset.thumbsScrollerReady === '1') return;
+            shell.dataset.thumbsScrollerReady = '1';
+            const scroller = shell.querySelector('.gallery-thumbs');
+            const prev = shell.querySelector('.gallery-thumbs-arrow--prev');
+            const next = shell.querySelector('.gallery-thumbs-arrow--next');
+            if (!scroller || !prev || !next) return;
+
+            const isVertical = () => window.getComputedStyle(scroller).flexDirection === 'column';
+
+            const updateArrows = () => {
+                const vertical = isVertical();
+                const maxScroll = vertical
+                    ? scroller.scrollHeight - scroller.clientHeight
+                    : scroller.scrollWidth - scroller.clientWidth;
+                const hasOverflow = maxScroll > 2;
+                shell.classList.toggle('has-thumbs-overflow', hasOverflow);
+                if (!hasOverflow) {
+                    prev.hidden = true;
+                    next.hidden = true;
+                    return;
+                }
+                const position = vertical ? scroller.scrollTop : scroller.scrollLeft;
+                prev.hidden = position <= 2;
+                next.hidden = position >= maxScroll - 2;
+            };
+
+            const scrollThumbs = (direction) => {
+                const vertical = isVertical();
+                const viewport = vertical ? scroller.clientHeight : scroller.clientWidth;
+                const amount = Math.max(120, Math.round(viewport * 0.72));
+                scroller.scrollBy({
+                    left: vertical ? 0 : direction * amount,
+                    top: vertical ? direction * amount : 0,
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+                });
+            };
+
+            prev.addEventListener('click', () => scrollThumbs(-1));
+            next.addEventListener('click', () => scrollThumbs(1));
+            scroller.addEventListener('scroll', updateArrows, { passive: true });
+            window.addEventListener('resize', updateArrows);
+            if (typeof ResizeObserver === 'function') {
+                const observer = new ResizeObserver(updateArrows);
+                observer.observe(scroller);
+                Array.from(scroller.children).forEach(child => observer.observe(child));
+            }
+            updateArrows();
+            window.setTimeout(updateArrows, 100);
+            window.setTimeout(updateArrows, 500);
+        }
+
+        document.querySelectorAll('.gallery-thumbs-shell').forEach(initThumbScroller);
 
         function getSelectedAttributes() {
             const attributes = {};
@@ -1306,8 +1368,15 @@
     }
 
     /* Слайдер */
-    .gallery-thumbs {
+    .gallery-thumbs-shell {
+        position: relative;
+        width: 100%;
+        min-width: 0;
         margin: 10px 0 0 0;
+    }
+
+    .gallery-thumbs {
+        margin: 0;
         padding: 1px 0 5px 1px;
         display: flex;
         gap: 13px;
@@ -1320,6 +1389,60 @@
 
     .gallery-thumbs::-webkit-scrollbar {
         display: none;
+    }
+
+    .gallery-thumbs-arrow {
+        position: absolute;
+        z-index: 4;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 1px solid #d7e4dc;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.96);
+        color: #008148;
+        box-shadow: 0 4px 14px rgba(18, 58, 40, 0.22);
+        cursor: pointer;
+        transition: background-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .gallery-thumbs-arrow[hidden] {
+        display: none !important;
+    }
+
+    .gallery-thumbs-arrow:hover {
+        background: #f2faf6;
+        box-shadow: 0 6px 18px rgba(18, 58, 40, 0.28);
+    }
+
+    .gallery-thumbs-arrow:active {
+        background: #e6f4ec;
+    }
+
+    .gallery-thumbs-arrow:focus-visible {
+        outline: 2px solid #008148;
+        outline-offset: 2px;
+    }
+
+    .gallery-thumbs-arrow svg {
+        display: block;
+        width: 16px;
+        height: 16px;
+    }
+
+    .gallery-thumbs-arrow--prev {
+        left: 2px;
+        top: 50%;
+        margin-top: -15px;
+    }
+
+    .gallery-thumbs-arrow--next {
+        right: 2px;
+        top: 50%;
+        margin-top: -15px;
     }
 
     /* Превью */
@@ -1378,8 +1501,13 @@
             min-width: 0;
         }
 
-        .gallery-thumbs {
+        .gallery-thumbs-shell {
             grid-area: thumbs;
+            width: 104px;
+            margin: 0;
+        }
+
+        .gallery-thumbs {
             flex-direction: column;
             gap: 10px;
             width: 104px;
@@ -1389,6 +1517,26 @@
             box-sizing: border-box;
             overflow-x: hidden;
             overflow-y: auto;
+        }
+
+        .gallery-thumbs-arrow {
+            left: 50%;
+            right: auto;
+            width: 28px;
+            height: 28px;
+            margin-left: -14px;
+            margin-top: 0;
+            transform: rotate(90deg);
+        }
+
+        .gallery-thumbs-arrow--prev {
+            top: -6px;
+            bottom: auto;
+        }
+
+        .gallery-thumbs-arrow--next {
+            top: auto;
+            bottom: -6px;
         }
 
         .gallery-thumb {

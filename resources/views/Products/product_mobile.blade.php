@@ -60,34 +60,42 @@
                 </svg>
             </button>
         </div>
-        <div class="gallery-thumbs pm-gallery-thumbs" aria-label="Фотографии товара">
-            @foreach($productImages as $index => $image)
-                <div class="gallery-thumb {{ $index === 0 ? 'active' : '' }}"
-                     data-image="{{ $image }}"
-                     data-lightbox-group="product-{{ (int) $product->id }}"
-                     data-lightbox-caption="{{ $product->name }}"
-                     role="button"
-                     tabindex="0"
-                     aria-label="Фото {{ $loop->iteration }} из {{ $mobileImagesCount }}"
-                     aria-pressed="{{ $index === 0 ? 'true' : 'false' }}">
-                    <img src="{{ $image }}" alt="">
-                </div>
-            @endforeach
-            @if($mobileHasVideo)
-                @foreach($mobileVideoUrls as $videoIndex => $videoUrl)
-                    <div class="gallery-thumb gallery-thumb--video"
-                         data-video="{{ $videoUrl }}"
+        <div class="gallery-thumbs-shell pm-gallery-thumbs-shell">
+            <div class="gallery-thumbs pm-gallery-thumbs" aria-label="Фотографии товара">
+                @foreach($productImages as $index => $image)
+                    <div class="gallery-thumb {{ $index === 0 ? 'active' : '' }}"
+                         data-image="{{ $image }}"
+                         data-lightbox-group="product-{{ (int) $product->id }}"
+                         data-lightbox-caption="{{ $product->name }}"
                          role="button"
                          tabindex="0"
-                         aria-label="Видео {{ $loop->iteration }} из {{ count($mobileVideoUrls) }}: {{ $product->name }}"
-                         aria-pressed="false">
-                        <img src="{{ $mobileVideoPoster }}" alt="">
-                        <span class="gallery-thumb__play" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"/></svg>
-                        </span>
+                         aria-label="Фото {{ $loop->iteration }} из {{ $mobileImagesCount }}"
+                         aria-pressed="{{ $index === 0 ? 'true' : 'false' }}">
+                        <img src="{{ $image }}" alt="">
                     </div>
                 @endforeach
-            @endif
+                @if($mobileHasVideo)
+                    @foreach($mobileVideoUrls as $videoIndex => $videoUrl)
+                        <div class="gallery-thumb gallery-thumb--video"
+                             data-video="{{ $videoUrl }}"
+                             role="button"
+                             tabindex="0"
+                             aria-label="Видео {{ $loop->iteration }} из {{ count($mobileVideoUrls) }}: {{ $product->name }}"
+                             aria-pressed="false">
+                            <img src="{{ $mobileVideoPoster }}" alt="">
+                            <span class="gallery-thumb__play" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"/></svg>
+                            </span>
+                        </div>
+                    @endforeach
+                @endif
+            </div>
+            <button type="button" class="gallery-thumbs-arrow gallery-thumbs-arrow--prev" aria-label="Показать предыдущие фото" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="gallery-thumbs-arrow gallery-thumbs-arrow--next" aria-label="Показать следующие фото" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
         </div>
     </div>
 

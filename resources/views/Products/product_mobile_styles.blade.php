@@ -144,17 +144,31 @@
             width: 40px;
             height: 40px;
         }
+        .product-mobile .gallery-thumbs-shell {
+            margin: 10px 0 0;
+        }
         .product-mobile .gallery-thumbs {
             display: flex;
             gap: 8px;
             width: 100%;
-            margin: 10px 0 0;
+            margin: 0;
             padding: 0 0 2px;
             overflow-x: auto;
             scrollbar-width: none;
         }
         .product-mobile .gallery-thumbs::-webkit-scrollbar {
             display: none;
+        }
+        .product-mobile .gallery-thumbs-arrow {
+            width: 28px;
+            height: 28px;
+            margin-top: -14px;
+        }
+        .product-mobile .gallery-thumbs-arrow--prev {
+            left: 0;
+        }
+        .product-mobile .gallery-thumbs-arrow--next {
+            right: 0;
         }
         .product-mobile .gallery-thumb {
             flex: 0 0 58px;
