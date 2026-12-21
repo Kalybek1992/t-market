@@ -391,17 +391,29 @@
     display: none;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 42px;
-    padding: 0 14px;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 12px;
     border: 1px solid var(--tmcat-line);
     border-radius: 12px;
     background: #ffffff;
     color: var(--tmcat-ink);
     font-size: 13.5px;
     font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
     box-shadow: 0 10px 24px -22px rgba(18, 58, 40, 0.4);
+}
+
+.tmcat-mobile-toggle--icon-only {
+    width: 40px;
+    padding: 0;
+}
+
+.tmcat-mobile-toggle--icon-only .tmcat-mobile-toggle__label {
+    display: none;
 }
 
 .tmcat-mobile-toggle:hover,
@@ -527,17 +539,32 @@
 
 @media (max-width: 600px) {
     .tmcat-main-head {
-        flex-wrap: wrap;
-        align-items: stretch;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: nowrap;
         gap: 10px;
     }
 
     .tmcat-title {
+        flex: 1 1 auto;
+        min-width: 0;
         font-size: 24px;
     }
 
+    .tmcat-title span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
     .tmcat-mobile-toggle {
-        width: 100%;
+        min-height: 38px;
+        padding: 0 11px;
+        font-size: 13px;
+    }
+
+    .tmcat-mobile-toggle--icon-only {
+        width: 38px;
+        padding: 0;
     }
 
     .tmcat-main .products-row {

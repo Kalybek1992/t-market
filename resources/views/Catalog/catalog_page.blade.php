@@ -27,7 +27,7 @@
         $span = $categories_breadcrumbs ? end($categories_breadcrumbs)['name'] : 'Каталог';
     @endphp
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-catalog.css') }}?v=20261249a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-catalog.css') }}?v=20261250a">
 
     <div class="container py-3 tmcat-page" id="col1"
          data-category="{{ $category }}"
@@ -154,13 +154,13 @@
                         @endif
                         <span>{{ $span }}</span>
                     </h2>
-                    <button type="button" class="tmcat-mobile-toggle" data-catalog-sidebar-open aria-controls="tmCatalogSidebar" aria-expanded="false">
+                    <button type="button" class="tmcat-mobile-toggle" data-catalog-sidebar-open aria-controls="tmCatalogSidebar" aria-expanded="false" aria-label="Фильтры">
                         <span class="tmcat-mobile-toggle__icon" aria-hidden="true">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M4 6h16M4 12h16M4 18h16"/>
                             </svg>
                         </span>
-                        <span>Меню и фильтры</span>
+                        <span class="tmcat-mobile-toggle__label">Фильтры</span>
                         @if($hasActiveFilters)
                             <span class="tmcat-mobile-toggle__dot" aria-hidden="true"></span>
                         @endif
@@ -226,7 +226,7 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/tmarket-catalog.js') }}?v=20261244a" defer></script>
+    <script src="{{ asset('js/tmarket-catalog.js') }}?v=20261250a" defer></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
