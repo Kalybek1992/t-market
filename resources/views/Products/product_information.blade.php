@@ -906,9 +906,13 @@
                     } catch (error) {
                         data = null;
                     }
-                    return { ok: response.ok, data: data || {} };
+                    return { ok: response.ok, status: response.status, data: data || {} };
                 })
                 .then(result => {
+                    if (result.status === 401) {
+                        window.location.href = '/login';
+                        return;
+                    }
                     if (!result.ok || result.data.error) {
                         if (result.data.message) showCartToast(result.data.message);
                         return;
@@ -938,9 +942,15 @@
                 },
                 body: JSON.stringify({ product_id: productId })
             })
-                .then(response => response.json())
+                .then(response => {
+                    if (response.status === 401) {
+                        window.location.href = '/login';
+                        return null;
+                    }
+                    return response.json();
+                })
                 .then(data => {
-                    if (!data.success) return;
+                    if (!data || !data.success) return;
                     updateBasketBadge(data.quantity ?? 0);
                     setCartState(false);
                     showCartToast('Товар удалён из корзины');

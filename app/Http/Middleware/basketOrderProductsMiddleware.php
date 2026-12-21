@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Project\LogicPdoModel\BasketsLM;
 use App\Project\Models\Baskets;
+use App\Project\Models\BuyerUsers;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,7 +19,9 @@ class basketOrderProductsMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         $fingerprint = sha1($request->userAgent());
-        $products = BasketsLM::getBasketProducts($fingerprint);
+        $userId = (int) (BuyerUsers::$user->id ?? 0);
+        $basket = $userId > 0 ? BasketsLM::findUserBasket($userId, $fingerprint) : null;
+        $products = $basket ? BasketsLM::getBasketProducts($basket->basket_id) : [];
         Baskets::$products = $products;
 
         return $next($request);

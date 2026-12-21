@@ -140,6 +140,9 @@ class ProductsOrderController extends Controller
     public function confirmOrderBasket(Request $request)
     {
         $check_user = BuyerUsers::$user;
+        if (!$check_user || empty($check_user->id)) {
+            return response()->json(['error' => 'auth_required'], 401);
+        }
         $basket = Baskets::$bascet;
         $time = time();
 

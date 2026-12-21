@@ -17,31 +17,14 @@ use Illuminate\Support\Facades\DB;
 
 class BasketController extends Controller
 {
-    public function userBasket(Request $request): \Illuminate\Contracts\View\View|\Illuminate\Contracts\View\Factory|\Illuminate\Foundation\Application
+    public function userBasket(Request $request): \Illuminate\Http\RedirectResponse|\Illuminate\Contracts\View\View|\Illuminate\Contracts\View\Factory|\Illuminate\Foundation\Application
     {
-        if (BuyerUsers::$user) {
-            return app(CabinetController::class)->renderCabinet($request, 'cart');
+        $userId = (int) (BuyerUsers::$user->id ?? 0);
+        if ($userId <= 0) {
+            return redirect('/login');
         }
 
-        $products = Baskets::$products;
-        $user = BuyerUsers::$user;
-        $total_amount = 0;
-        $products_count = 0;
-
-        foreach ($products as $product) {
-            $total_amount = $total_amount + ($product->price * $product->quantity);
-            $products_count = $products_count + $product->quantity;
-        }
-
-        //Log:
-        //info('token:', [$products]);
-
-        return view('Basket.basket_user', [
-            'products' => $products,
-            'total_amount' => $total_amount,
-            'products_count' => $products_count,
-            'user' => $user,
-        ]);
+        return app(CabinetController::class)->renderCabinet($request, 'cart');
     }
 
     public function userBasketScroll(Request $request): \Illuminate\Http\JsonResponse
@@ -49,24 +32,15 @@ class BasketController extends Controller
         $request->validate([
             'page' => 'required|integer'
         ]);
-        $basket_id = sha1($request->userAgent());;
 
-
-        $page = $request->input('page', 1);
-        $next_page_url = '/userBasketScroll/scroll?page=' . ($page + 1);
+        $page = (int) $request->input('page', 1);
         $offset = $page * 8;
+        $next_page_url = '/userBasketScroll/scroll?page=' . ($page + 1);
 
-        $products = BasketsLM::getBasketProducts($basket_id, $offset);
-        $total_amount = 0;
-        $products_count = 0;
-
-        foreach ($products as $product) {
-            $total_amount = $total_amount + ($product->price * $product->quantity);
-            $products_count = $products_count + $product->quantity;
-        }
-
-        //Log:
-        //info('token:', [$products]);
+        $userId = (int) (BuyerUsers::$user->id ?? 0);
+        $fingerprint = sha1((string) $request->userAgent());
+        $basket = $userId > 0 ? BasketsLM::findUserBasket($userId, $fingerprint) : null;
+        $products = $basket ? BasketsLM::getBasketProducts($basket->basket_id, $offset) : [];
 
         return response()->json([
             'html' => view('Basket.basket_user_scroll',
@@ -83,14 +57,21 @@ class BasketController extends Controller
      */
     public function getCartCount(Request $request): \Illuminate\Http\JsonResponse
     {
-        $basket_id = sha1($request->userAgent());;
-        $basket = BasketsLM::getSumProduct($basket_id);
-
-        if ($basket->quantity) {
-            return response()->json(['count' => $basket->quantity]);
+        $userId = (int) (BuyerUsers::$user->id ?? 0);
+        if ($userId <= 0) {
+            return response()->json(['count' => 0]);
         }
 
-        return response()->json(['count' => 0]);
+        $fingerprint = sha1((string) $request->userAgent());
+        $basket = BasketsLM::findUserBasket($userId, $fingerprint);
+        if (!$basket) {
+            return response()->json(['count' => 0]);
+        }
+
+        $basketSum = BasketsLM::getSumProduct($basket->basket_id);
+        $count = is_object($basketSum) ? (int) ($basketSum->quantity ?? 0) : 0;
+
+        return response()->json(['count' => $count]);
     }
 
     /**
@@ -104,11 +85,16 @@ class BasketController extends Controller
             'attributes' => 'sometimes|required|json',
         ]);
 
-        $basket_id = sha1($request->userAgent());
+        $userId = (int) (BuyerUsers::$user->id ?? 0);
+        if ($userId <= 0) {
+            return response()->json(['error' => 'auth_required'], 401);
+        }
+
+        $fingerprint = sha1((string) $request->userAgent());
         $product_id = $request->input('product_id');
         $quantity = $request->input('quantity');
         $attributes = $request->input('attributes') ?? NULL;
-        $basket = BasketsLM::getBasketId($basket_id);
+        $basket = BasketsLM::getOrCreateUserBasket($userId, $fingerprint);
 
         //Log:
         //info('token:', [$attributes]);
@@ -122,13 +108,7 @@ class BasketController extends Controller
         }
 
         if (!$basket) {
-            BasketsLM::setNowBasket([
-                'basket_id' => $basket_id,
-                'created_at' => time(),
-                'updated_at' => time(),
-            ]);
-
-            $basket = BasketsLM::getBasketId($basket_id);
+            return response()->json(['error' => 'basket_create_failed'], 500);
         }
 
         $product = CartItemsLM::getProductId($basket->id, $product_id);
@@ -165,25 +145,29 @@ class BasketController extends Controller
             );
         }
 
-        $basket = BasketsLM::getSumProduct($basket_id);
-        return response()->json(['quantity' => $basket->quantity]);
+        $basketSum = BasketsLM::getSumProduct($basket->basket_id);
+        $totalQuantity = is_object($basketSum) ? (int) ($basketSum->quantity ?? 0) : 0;
+        return response()->json(['quantity' => $totalQuantity]);
     }
 
 
     public function remove(Request $request): \Illuminate\Http\JsonResponse
     {
-        $basket_id = sha1($request->userAgent());;
+        $userId = (int) (BuyerUsers::$user->id ?? 0);
+        if ($userId <= 0) {
+            return response()->json(['error' => 'auth_required'], 401);
+        }
 
         $request->validate([
             'product_id' => 'required|integer',
         ]);
 
+        $fingerprint = sha1((string) $request->userAgent());
         $product_id = $request->input('product_id');
-        $basket = BasketsLM::getBasketId($basket_id);
+        $basket = BasketsLM::findUserBasket($userId, $fingerprint);
 
-
-        if (!$basket_id || !$basket) {
-            return response()->json(['error' => 'basket_id is null']);
+        if (!$basket) {
+            return response()->json(['error' => 'basket_not_found']);
         }
 
         $result_remove = CartItemsLM::removeBasketProduct($product_id, $basket->id);
@@ -192,14 +176,14 @@ class BasketController extends Controller
             return response()->json(['success' => false]);
         }
 
-        $basketSum = BasketsLM::getSumProduct($basket_id);
+        $basketSum = BasketsLM::getSumProduct($basket->basket_id);
 
         //Log:
         //info('token:', [$result_remove]);
 
         return response()->json([
             'success' => true,
-            'quantity' => (int) ($basketSum->quantity ?? 0),
+            'quantity' => is_object($basketSum) ? (int) ($basketSum->quantity ?? 0) : 0,
         ]);
     }
 
@@ -210,10 +194,15 @@ class BasketController extends Controller
             'quantity' => 'required|integer|min:1',
         ]);
 
-        $basket_id = sha1($request->userAgent());
+        $userId = (int) (BuyerUsers::$user->id ?? 0);
+        if ($userId <= 0) {
+            return response()->json(['error' => 'auth_required'], 401);
+        }
+
+        $fingerprint = sha1((string) $request->userAgent());
         $product_id = $request->input('product_id');
         $quantity = $request->input('quantity');
-        $basket = BasketsLM::getBasketId($basket_id);
+        $basket = BasketsLM::findUserBasket($userId, $fingerprint);
 
         if (!$basket) {
             return response()->json(['error' => 'basket_not_found'], 404);
@@ -255,8 +244,13 @@ class BasketController extends Controller
 
     public function clearCart(Request $request): \Illuminate\Http\JsonResponse
     {
-        $basket_id = sha1($request->userAgent());
-        $basket = BasketsLM::getBasketId($basket_id);
+        $userId = (int) (BuyerUsers::$user->id ?? 0);
+        if ($userId <= 0) {
+            return response()->json(['error' => 'auth_required'], 401);
+        }
+
+        $fingerprint = sha1((string) $request->userAgent());
+        $basket = BasketsLM::findUserBasket($userId, $fingerprint);
 
         if ($basket) {
             CartItemsLM::clearBasket($basket->id);

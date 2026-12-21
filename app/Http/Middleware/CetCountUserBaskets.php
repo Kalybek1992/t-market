@@ -21,20 +21,26 @@ class CetCountUserBaskets
     public function handle(Request $request, Closure $next): Response
     {
         $fingerprint = sha1($request->userAgent());
+        $userId = (int) (BuyerUsers::$user->id ?? 0);
+        $basket = $userId > 0 ? BasketsLM::findUserBasket($userId, $fingerprint) : null;
+        $basketKey = $basket->basket_id ?? null;
 
-        $basket = BasketsLM::getSumProduct($fingerprint);
-        $quantity = $basket->quantity ?? 0;
-
+        $quantity = 0;
         $cartProductIds = [];
-        try {
-            $cartProductIds = DB::table('cart_items')
-                ->join('baskets', 'baskets.id', '=', 'cart_items.basket_id')
-                ->where('baskets.basket_id', $fingerprint)
-                ->pluck('cart_items.product_id')
-                ->map(static fn ($id) => (int) $id)
-                ->all();
-        } catch (\Throwable $e) {
-            $cartProductIds = [];
+        if ($basketKey) {
+            $basketSum = BasketsLM::getSumProduct($basketKey);
+            $quantity = is_object($basketSum) ? (int) ($basketSum->quantity ?? 0) : 0;
+
+            try {
+                $cartProductIds = DB::table('cart_items')
+                    ->join('baskets', 'baskets.id', '=', 'cart_items.basket_id')
+                    ->where('baskets.basket_id', $basketKey)
+                    ->pluck('cart_items.product_id')
+                    ->map(static fn ($id) => (int) $id)
+                    ->all();
+            } catch (\Throwable $e) {
+                $cartProductIds = [];
+            }
         }
 
         //Log:

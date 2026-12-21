@@ -1442,8 +1442,15 @@
                         },
                         body: JSON.stringify(payload)
                     })
-                        .then(response => response.json())
+                        .then(response => {
+                            if (response.status === 401) {
+                                window.location.href = '/login';
+                                return null;
+                            }
+                            return response.json();
+                        })
                         .then(data => {
+                            if (!data) return;
                             if (isInCart) {
                                 if (!data.success) return;
                                 syncBasketButtons(productId, false);

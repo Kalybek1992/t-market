@@ -53,11 +53,12 @@ class CabinetService
         $notificationsData = self::buildNotificationsData($userId);
         $supportData = app(SupportController::class)->buildSupportData($request, $user);
 
-        $basketId = sha1((string) ($request->userAgent() ?? ''));
-        $products = Baskets::$products;
-        if (!is_array($products)) {
+        $fingerprint = sha1((string) ($request->userAgent() ?? ''));
+        $userBasket = $userId > 0 ? BasketsLM::findUserBasket($userId, $fingerprint) : null;
+        $products = [];
+        if ($userBasket) {
             try {
-                $products = BasketsLM::getBasketProducts($basketId);
+                $products = BasketsLM::getBasketProducts($userBasket->basket_id);
             } catch (\Throwable $e) {
                 $products = [];
             }

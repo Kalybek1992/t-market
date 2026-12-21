@@ -147,6 +147,7 @@
         }
         header.navbar:not(.mob) .header-lang {
             margin-right: 0 !important;
+            margin-left: 18px;
         }
         /* Десктопная шапка: центрируем все элементы по одной оси без JS-сдвигов */
         header.navbar:not(.mob) {

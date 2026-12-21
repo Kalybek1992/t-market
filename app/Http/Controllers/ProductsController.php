@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Base\Core\Logger;
+use App\Project\LogicPdoModel\BasketsLM;
 use App\Project\LogicPdoModel\ProductCategoriesLM;
 use App\Project\LogicPdoModel\ProductsLM;
+use App\Project\Models\BuyerUsers;
 use App\Project\Services\SearchHistoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -92,16 +94,19 @@ class ProductsController extends Controller
         $basket_id = $_COOKIE['basket'] ?? null;
         $basket = false;
 
-        // Актуальная корзина привязана к fingerprint (sha1 User-Agent)
+        // Актуальная корзина привязана к аккаунту пользователя
         $isInCart = false;
         try {
-            $cartBasketKey = sha1((string) $request->userAgent());
-            $cartBasketId = DB::table('baskets')->where('basket_id', $cartBasketKey)->value('id');
-            if ($cartBasketId) {
-                $isInCart = DB::table('cart_items')
-                    ->where('basket_id', $cartBasketId)
-                    ->where('product_id', $product_id)
-                    ->exists();
+            $cartUserId = (int) (BuyerUsers::$user->id ?? 0);
+            if ($cartUserId > 0) {
+                $cartFingerprint = sha1((string) $request->userAgent());
+                $userBasket = BasketsLM::findUserBasket($cartUserId, $cartFingerprint);
+                if ($userBasket) {
+                    $isInCart = DB::table('cart_items')
+                        ->where('basket_id', $userBasket->id)
+                        ->where('product_id', $product_id)
+                        ->exists();
+                }
             }
         } catch (\Throwable $e) {
             $isInCart = false;

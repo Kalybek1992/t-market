@@ -9,12 +9,76 @@ use App\Project\Models\Baskets;
 use App\Project\Models\BuyerUsers;
 use App\Project\Models\CartItems;
 use App\Project\Models\Products;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @DESC Validates email unique in users table
  */
 class BasketsLM
 {
+    public const USER_KEY_PREFIX = 'user:';
+
+    public static function userKey(int $userId): string
+    {
+        return self::USER_KEY_PREFIX . $userId;
+    }
+
+    /**
+     * Находит корзину пользователя; если её ещё нет, забирает legacy-корзину
+     * текущего браузера (sha1 User-Agent), чтобы сохранить существующие товары.
+     */
+    public static function findUserBasket(int $userId, ?string $legacyFingerprint = null): ?object
+    {
+        if ($userId <= 0) {
+            return null;
+        }
+
+        $key = self::userKey($userId);
+        $basket = self::getBasketId($key);
+        if ($basket) {
+            return $basket;
+        }
+
+        if ($legacyFingerprint) {
+            $legacy = self::getBasketId($legacyFingerprint);
+            if ($legacy) {
+                try {
+                    DB::table('baskets')
+                        ->where('id', $legacy->id)
+                        ->update([
+                            'basket_id' => $key,
+                            'updated_at' => time(),
+                        ]);
+                    $legacy->basket_id = $key;
+                    return $legacy;
+                } catch (\Throwable $e) {
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public static function getOrCreateUserBasket(int $userId, ?string $legacyFingerprint = null): ?object
+    {
+        $basket = self::findUserBasket($userId, $legacyFingerprint);
+        if ($basket) {
+            return $basket;
+        }
+
+        if ($userId <= 0) {
+            return null;
+        }
+
+        $key = self::userKey($userId);
+        self::setNowBasket([
+            'basket_id' => $key,
+            'created_at' => time(),
+            'updated_at' => time(),
+        ]);
+
+        return self::getBasketId($key);
+    }
     /**
      * @param string $email
      * @return array|null
