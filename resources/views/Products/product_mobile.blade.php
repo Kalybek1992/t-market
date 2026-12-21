@@ -89,7 +89,7 @@
 
         <div class="pm-seller-line">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M9 20v-6h6v6"/></svg>
-            Продавец: <a href="{{ url('/shops/' . $seller['id']) }}">{{ $seller['name'] }}</a>
+            Магазин: <a href="{{ url('/shops/' . $seller['id']) }}">{{ $seller['name'] }}</a>
         </div>
     </section>
 </div>

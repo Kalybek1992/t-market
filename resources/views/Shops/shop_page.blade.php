@@ -13,7 +13,7 @@
                 <img src="/image/Shops/shop-{{ $shop->id }}.jpg" alt="{{ $shop->shop_name }}" class="shop-hero-image" onerror="this.onerror=null;this.src='/image/Shops/shop.png';">
                 <div>
                     <h1 class="page-title mb-1"><i class="bi bi-shop"></i> {{ $shop->shop_name }}</h1>
-                    <p class="page-subtitle">Товары продавца на T-MARKET с доставкой по Кыргызстану.</p>
+                    <p class="page-subtitle">Товары магазина на T-MARKET с доставкой по Кыргызстану.</p>
                 </div>
             </div>
             <span class="badge rounded-pill fs-6 px-3 py-2" style="background:#e6f4ec;color:#008148;">

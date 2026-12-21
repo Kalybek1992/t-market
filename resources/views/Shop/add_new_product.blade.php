@@ -1,7 +1,7 @@
 @extends('main')
 
 @section('title', 'Добавить товар — ' . $user_shop->shop_name . ' | T-MARKET')
-@section('meta_description', 'Кабинет продавца T-MARKET: добавление нового товара с фотографиями, ценой и характеристиками.')
+@section('meta_description', 'Магазин T-MARKET: добавление нового товара с фотографиями, ценой и характеристиками.')
 @section('robots', 'noindex, nofollow')
 
 @section('content')

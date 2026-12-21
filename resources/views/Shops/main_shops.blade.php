@@ -1,6 +1,6 @@
 ﻿<div class="shops-section-head">
     <h2 class="shops-section-title">Магазины</h2>
-    <span class="shops-section-note">Проверенные продавцы T-MARKET</span>
+    <span class="shops-section-note">Официальные магазины T-MARKET</span>
 </div>
 <div class="shops-wrapper">
     <div class="shops-scroll">

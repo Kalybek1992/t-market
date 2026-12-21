@@ -132,7 +132,7 @@
                                 <div class="tm-order-item__info">
                                     <a class="tm-order-item__name" href="{{ $productUrl }}">{{ $product->name ?? 'Товар' }}</a>
                                     <p class="tm-order-item__attrs">{{ $attributeSummary }}</p>
-                                    <p class="tm-order-item__seller">Продавец: <strong>{{ $sellerName }}</strong></p>
+                                    <p class="tm-order-item__seller">Магазин: <strong>{{ $sellerName }}</strong></p>
 
                                     <div class="tm-qty" data-qty role="group" aria-label="Количество товара">
                                         <button type="button" class="tm-qty__btn" data-qty-dec aria-label="Уменьшить количество">

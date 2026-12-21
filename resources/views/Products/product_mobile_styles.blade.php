@@ -627,7 +627,7 @@
             max-width: none;
         }
 
-        /* Доставка и продавец (прямой потомок .row) */
+        /* Доставка и магазин (прямой потомок .row) */
         .pm-delivery-section {
             display: block;
             width: auto;

@@ -8,7 +8,7 @@
             <span class="pm-section__icon" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
             </span>
-            Доставка и продавец
+            Доставка и магазин
         </h2>
     </div>
     <div class="pm-info-list">
@@ -31,7 +31,7 @@
         </span>
         <span>
             <span class="pm-shop-card__name">{{ $pmSeller['name'] }}</span>
-            <span class="pm-shop-card__meta">Перейти в магазин продавца</span>
+            <span class="pm-shop-card__meta">Перейти в магазин</span>
         </span>
         <svg class="pm-shop-card__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </a>
