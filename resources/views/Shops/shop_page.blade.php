@@ -218,6 +218,7 @@
         }
         .tm-shop-sort {
             position: relative;
+            z-index: 3000;
             min-width: 0;
         }
         .tm-shop-sort__toggle {
@@ -278,7 +279,7 @@
             position: absolute;
             top: calc(100% + 6px);
             right: 0;
-            z-index: 40;
+            z-index: 3000;
             display: grid;
             gap: 2px;
             min-width: 220px;
