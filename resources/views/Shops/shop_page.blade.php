@@ -56,7 +56,7 @@
         <div class="tm-shop-results-head">
             <div class="tm-shop-results-title">
                 <h2>Товары магазина</h2>
-                <p>Показано {{ count($products) }} из {{ $totalShopProducts }} товаров</p>
+                <p data-shop-count>Показано {{ count($products) }} из {{ $totalShopProducts }} товаров</p>
             </div>
             <details class="tm-shop-sort" data-shop-sort>
                 <summary class="tm-shop-sort__toggle">
@@ -89,7 +89,13 @@
             </div>
         @else
             <div class="tm-shop-grid">
-                @include('Products.products', ['products' => $products, 'productsTitle' => ''])
+                @include('Products.products', ['products' => $products, 'productsTitle' => '', 'hasMore' => !empty($hasMore)])
+            </div>
+            <div class="catalog-load-more-wrap" data-shop-more-wrap @if(empty($hasMore)) hidden @endif>
+                <button type="button" class="catalog-load-more-btn" data-shop-more>
+                    <span class="catalog-load-more-spinner" aria-hidden="true"></span>
+                    <span data-shop-more-label>Показать ещё</span>
+                </button>
             </div>
         @endif
     </div>
@@ -425,6 +431,33 @@
     </style>
 
     <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('details.tm-shop-sort[open]').forEach(function (details) {
+                details.removeAttribute('open');
+            });
+
+            if (typeof window.tmInitProductGridPager === 'function') {
+                const totalShopProducts = {{ $totalShopProducts }};
+                window.tmInitProductGridPager({
+                    endpoint: '/products/scrollShop',
+                    rowSelector: '.tm-shop-grid .products-row',
+                    wrapSelector: '[data-shop-more-wrap]',
+                    buttonSelector: '[data-shop-more]',
+                    labelSelector: '[data-shop-more-label]',
+                    payload: () => ({
+                        shop_id: {{ (int) $shop->id }},
+                        sort: @json($currentSort)
+                    }),
+                    onLoaded: function (data, row) {
+                        if (!data || !data.html) return;
+                        const countEl = document.querySelector('[data-shop-count]');
+                        if (!countEl) return;
+                        const loaded = row.querySelectorAll('.product-card').length;
+                        countEl.textContent = 'Показано ' + loaded + ' из ' + totalShopProducts + ' товаров';
+                    }
+                });
+            }
+        });
         document.addEventListener('click', function (event) {
             document.querySelectorAll('details.tm-shop-sort[open]').forEach(function (details) {
                 if (!details.contains(event.target)) {

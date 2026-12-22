@@ -1195,6 +1195,11 @@
                         } else {
                             updateProductFillers();
                         }
+                        if (typeof options.onLoaded === 'function') {
+                            try {
+                                options.onLoaded(data, row);
+                            } catch (error) {}
+                        }
                     })
                     .catch(() => {
                         if (label) label.textContent = 'Не удалось загрузить. Попробуйте ещё раз';

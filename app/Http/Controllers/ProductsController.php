@@ -523,10 +523,75 @@ class ProductsController extends Controller
             $sort = 'popular';
         }
 
+        $products = $this->shopProductsQuery($id, $sort)->limit(41)->get()->all();
+        $hasMore = count($products) > 40;
+        if ($hasMore) {
+            $products = array_slice($products, 0, 40);
+        }
+        $totalShopProducts = DB::table('products')->where('shop_id', $id)->count();
+
+        return view('Shops.shop_page', [
+            'shop' => $shop,
+            'products' => $products,
+            'hasMore' => $hasMore,
+            'filters' => [
+                'sort' => $sort,
+            ],
+            'sortOptions' => $sortOptions,
+            'totalShopProducts' => $totalShopProducts,
+        ]);
+    }
+
+    public function scrollShop(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $request->validate([
+            'shop_id' => 'required|integer',
+            'offset' => 'nullable|integer|min:0',
+            'limit' => 'nullable|integer|min:1|max:40',
+            'sort' => 'nullable|string|in:popular,new,price_asc,price_desc,rating,default',
+        ]);
+
+        $shopId = (int) $request->input('shop_id');
+        $sort = (string) $request->input('sort', 'popular');
+        if (!in_array($sort, ['popular', 'new', 'price_asc', 'price_desc', 'rating', 'default'], true)) {
+            $sort = 'popular';
+        }
+
+        $limit = max(1, min(40, (int) $request->input('limit', 24)));
+        $offset = max(0, (int) $request->input('offset', 0));
+
+        $products = $this->shopProductsQuery($shopId, $sort)
+            ->offset($offset)
+            ->limit($limit + 1)
+            ->get()
+            ->all();
+
+        $hasMore = count($products) > $limit;
+        if ($hasMore) {
+            $products = array_slice($products, 0, $limit);
+        }
+
+        if (!$products) {
+            return response()->json([
+                'html' => '',
+                'hasMore' => false,
+                'nextPageUrl' => null,
+            ]);
+        }
+
+        return response()->json([
+            'html' => $this->renderProductGridChunk($products, $offset, $request),
+            'hasMore' => $hasMore,
+            'nextPageUrl' => $hasMore ? '/shops/' . $shopId . '?sort=' . rawurlencode($sort) : null,
+        ]);
+    }
+
+    private function shopProductsQuery(int $shopId, string $sort)
+    {
         $query = DB::table('products as p')
             ->leftJoin('product_ratings as pr', 'pr.product_id', '=', 'p.id')
             ->leftJoin('product_images as pi', 'pi.product_id', '=', 'p.id')
-            ->where('p.shop_id', $id)
+            ->where('p.shop_id', $shopId)
             ->select([
                 'p.*',
                 'pi.image_urls as image_urls',
@@ -552,18 +617,7 @@ class ProductsController extends Controller
             })->orderByRaw('COALESCE(sales.sold_qty, 0) DESC')->orderByDesc('p.id');
         }
 
-        $products = $query->limit(120)->get()->all();
-        $totalShopProducts = DB::table('products')->where('shop_id', $id)->count();
-
-        return view('Shops.shop_page', [
-            'shop' => $shop,
-            'products' => $products,
-            'filters' => [
-                'sort' => $sort,
-            ],
-            'sortOptions' => $sortOptions,
-            'totalShopProducts' => $totalShopProducts,
-        ]);
+        return $query;
     }
 
     public function catalogShow(Request $request, string $categorySlug, ?string $subcategorySlug = null, ?string $typeSlug = null)
