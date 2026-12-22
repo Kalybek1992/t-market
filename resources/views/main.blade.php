@@ -4334,6 +4334,8 @@
 
 </script>
 
+<link rel="stylesheet" href="{{ asset('css/tmarket-a11y.css') }}?v=20261222a">
+
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const dropdowns = Array.from(document.querySelectorAll('[data-lang-dropdown]'));

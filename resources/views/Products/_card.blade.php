@@ -19,7 +19,7 @@
             <img class="heart-img" src="{{ $isFavorite ? '/icon/pressed-heart.svg' : '/icon/unpressed-heart.svg' }}" alt="Избранное">
         </button>
 
-        <a href="{{ $productUrl }}" class="image-slider">
+        <a href="{{ $productUrl }}" class="image-slider" aria-label="{{ $product->name }}">
             @foreach(array_slice($decodedImages, 0, 5) as $index => $image)
                 <img src="{{ $image }}"
                      class="product-img {{ $index !== 0 ? 'head' : '' }}"
@@ -72,7 +72,7 @@
             <img class="heart-img" src="{{ $isFavorite ? '/icon/pressed-heart.svg' : '/icon/unpressed-heart.svg' }}" alt="Избранное">
         </button>
 
-        <a href="{{ $productUrl }}" class="image-slider">
+        <a href="{{ $productUrl }}" class="image-slider" aria-label="{{ $product->name }}">
             @foreach(array_slice($decodedImages, 0, 5) as $index => $image)
                 <img src="{{ $image }}"
                      class="product-img {{ $index !== 0 ? 'head' : '' }}"
