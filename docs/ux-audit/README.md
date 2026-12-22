@@ -332,7 +332,7 @@
 | Логика 9 | **Открыто** | `Shop/addProduct` требует серверной валидации полей/файлов, транзакции и нормальной обработки ошибок (`id = max + 1` и т.п.). |
 | Логика 10 | **Частично** | Форма поддержки, контекст товара/заказа и Telegram работают; на сервере проверяется только наличие `phone`/`message` (middleware), нет ограничения длины/частоты, обращение не сохраняется и не имеет номера. |
 | Логика 11 | **Частично** | В интерфейсе покупателя пять статусов (`0` обработан, `1` оплачен, `2` в пути, `3` в пункте выдачи, `4` отменён) с иконками, фильтрами и таймлайном; покупатель может отменить заказ до отправки (`0`/`1`). Админ-страницы/кнопок смены статуса всё ещё нет (отложено). |
-| Логика 14 | **Открыто** | Legacy-маршруты (`/products/catalog`, `/users/UsersBasketOrders`, `/product/productsOrderBuy` и др.) всё ещё присутствуют; нужно проверить их поведение и заменить на осмысленные редиректы/404. |
+| Логика 14 | **Закрыто (22.12.2026)** | Legacy-маршруты переведены на осмысленные `301`-редиректы на канонические URL (`/products/catalog` → `/catalog` или `/catalog/{slug}`, `/product/productsOrderBuy` → `/checkout/product`, `/users/UsersBasketOrders` → `/orders`, `/user/UserBasket` → `/cart`, `/user/userProfile` → `/profile/settings`, `/user/authorization` → `/login`, `/registration` → `/register`, `/products/searchPage` → `/search`); невалидные параметры дают `404`, старые POST-эндпоинты скролла удалены (`404`). См. раздел 16. |
 
 ### 11.2. Актуальные расхождения после последних правок
 
@@ -606,3 +606,16 @@
 - Локализация: в KY кнопки/фильтры/таймлайн/диалог отмены/результат повтора отображаются по-кыргызски (`Буйрутманы жокко чыгарсызбы?`, `Буйрутма № 24`, `Жокко чыгарылды` и т.д.).
 - Вёрстка: 1440 — `scrollWidth = 1440`, таймлайн 4 шага в ряд, кнопки в футере в одну строку (`38px`, зона нажатия 44px); 390 — `scrollX = 0`, диалог отмены и таймлайн без переполнений, JS-ошибок нет.
 - Данные восстановлены: временные заказы 23/24 и их история удалены, корзина пользователя 1 — исходные 3 позиции (4 шт.), остаток товара 1 — `12`, заказ № 18 — статус `3`, счётчики `orders = 15`, `order_status_history = 15`, AUTO_INCREMENT возвращены.
+
+## 16. Логика 14 — legacy-маршруты (22.12.2026)
+
+### Внедрено
+- **Каталог:** `GET /products/catalog` теперь всегда отдаёт `301`: без `category` — на `/catalog` (с сохранением `sort`/`min_price`/`max_price`), с валидным `category` — на `/catalog/{slug}[/{subcategory}[/{type}]]` с сохранением фильтров; нечисловой или несуществующий `category` — `404` (вместо `302` на главную через ошибку валидации).
+- **Оформление заказа:** `GET /product/productsOrderBuy` без middleware отдаёт `301` на `/checkout/product?...` с сохранением query (`product_id`, `quantity`, `attributes`); без `product_id` — `301` на `/catalog`.
+- **Страница товара:** `GET /product/productOrderPage` с валидным `product_id` по-прежнему `301` на канонический `/product/{id}/{slug}`; без `product_id` — `301` на `/catalog`; нечисловой/несуществующий `product_id` — `404`.
+- **Заказы:** `GET /users/UsersBasketOrders` (включая старые query `order_id`/`user_id`) — `301` на `/orders`; кнопка «Открыть заказ» в Telegram для заказа из корзины (`OrderSendMassageLM`) теперь ведёт на `/orders`. Старый `POST /users/usersBasketOrdersScroll` удалён (`404`).
+- **Дубликаты разделов:** `GET /user/UserBasket` → `301 /cart`, `GET /user/userProfile` → `301 /profile/settings`, `GET /user/authorization` → `301 /login`, `GET /registration` → `301 /register`, `GET /products/searchPage` → `301 /search` с сохранением query. `POST /user/userBasketScroll` удалён (`404`, корзина загружает все позиции). Убраны устаревшие проверки legacy-путей в `main.blade.php` и `tmarket-redesign.js`; активный JSON-эндпоинт `/products/categories` сохранён.
+
+### Проверка
+- `curl` (гость): `/products/catalog` → `301 /catalog`; `?sort=price_asc` → `301 /catalog?sort=price_asc`; `?category=1` → `301 /catalog/electronics`; `?category=1&sort=price_asc` → `301 /catalog/electronics?sort=price_asc`; `?category=abc` и `?category=999999` → `404`; `/products/searchPage?query=test` → `301 /search?query=test`; `/product/productOrderPage` → `301 /catalog`; `?product_id=1` → `301 /product/1/nova-smartfon-classic-101`; `?product_id=999999` → `404`; `/product/productsOrderBuy` → `301 /catalog`; `?product_id=1&quantity=1` → `301 /checkout/product?product_id=1&quantity=1`; `/users/UsersBasketOrders` и старые query → `301 /orders`; `/user/UserBasket` → `301 /cart`; `/user/userProfile` → `301 /profile/settings`; `/user/authorization` → `301 /login`; `/registration` → `301 /register`; `POST /users/usersBasketOrdersScroll` и `/user/userBasketScroll` → `404`.
+- Авторизованный пользователь 1: переход по legacy-ссылкам с `-L` завершается `200` на `/checkout/product?product_id=1&quantity=1`, `/orders`, `/cart`, `/profile/settings`; канонические `/catalog`, `/catalog/electronics?sort=price_asc`, `/register`, `/login`, `/search?query=test`, `/products/categories` отвечают `200`, JS/SQL-ошибок нет.

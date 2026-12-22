@@ -92,10 +92,10 @@
                 const path = normalizePath(pathname);
                 if (path === '/profile' || path === '/orders') return 'orders';
                 if (path === '/notifications') return 'notifications';
-                if (path === '/cart' || path === '/user/UserBasket') return 'cart';
+                if (path === '/cart') return 'cart';
                 if (path === '/favorites') return 'favorites';
                 if (path === '/support') return 'support';
-                if (path === '/profile/settings' || path === '/user/userProfile') return 'settings';
+                if (path === '/profile/settings') return 'settings';
                 return null;
             };
             const syncCabinetMenu = (tab) => {

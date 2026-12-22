@@ -39,14 +39,13 @@ Route::post('/products/searchHistory/forget', [ProductsController::class, 'forge
 Route::get('/search', [ProductsController::class, 'searchResult'])->name('search');
 Route::post('/products/productsSearch', [ProductsController::class, 'productsSearch']);
 Route::post('/products/productsSearchScroll', [ProductsController::class, 'productsSearchScroll']);
-Route::get('/products/searchPage', [ProductsController::class, 'searchResult']);
+Route::get('/products/searchPage', [ProductsController::class, 'legacySearchRedirect']);
 Route::post('/products/scrollSearch', [ProductsController::class, 'scrollSearch']);
 Route::get('/products/categories', [ProductsController::class, 'categories']);
 Route::post('/products/scrollCatalog', [ProductsController::class, 'scrollCatalog']);
 
 // TODO Product page (static routes before dynamic product route)
-Route::get('/product/productsOrderBuy', [ProductsOrderController::class, 'productsOrder'])
-    ->middleware('productOrderMiddleware')
+Route::get('/product/productsOrderBuy', [ProductsOrderController::class, 'legacyCheckoutRedirect'])
     ->name('checkout.product');
 Route::get('/checkout/product', [ProductsOrderController::class, 'productsOrder'])
     ->middleware('productOrderMiddleware')
@@ -89,12 +88,12 @@ Route::view('/terms', 'Pages.terms')->name('terms');
 // TODO RegistrationUser
 Route::get('/registration/getDistricts', [RegistrationUser::class, 'getDistricts']);
 Route::get('/register', [RegistrationUser::class, 'registration'])->name('register');
-Route::get('/registration', [RegistrationUser::class, 'registration']);
+Route::redirect('/registration', '/register', 301);
 Route::post('/registration/registerUser', [RegistrationUser::class, 'registerUser']);
 
 // TODO Authorization
 Route::get('/login', [Authorization::class, 'authorization'])->name('login');
-Route::get('/user/authorization', [Authorization::class, 'authorization']);
+Route::redirect('/user/authorization', '/login', 301);
 Route::post('/user/checkAuth', [Authorization::class, 'checkAuth']);
 Route::post('/user/login', [Authorization::class, 'login']);
 Route::get('/logout', [Authorization::class, 'logout'])->name('logout');
@@ -112,15 +111,11 @@ Route::post('/favorites/toggle', [FavoritesController::class, 'toggle'])->name('
 Route::get('/cart', [BasketController::class, 'userBasket'])
     ->middleware('userBasketMiddleware')
     ->name('cart');
-Route::get('/user/UserBasket', [BasketController::class, 'userBasket'])
-    ->middleware('userBasketMiddleware');
+Route::redirect('/user/UserBasket', '/cart', 301);
 
-Route::get('/users/UsersBasketOrders', [BasketController::class, 'usersBasketOrders'])
-    ->middleware('userBasketOrderAdminMiddleware');
+Route::redirect('/users/UsersBasketOrders', '/orders', 301);
 
-Route::post('/users/usersBasketOrdersScroll', [BasketController::class, 'usersBasketOrdersScroll']);
 Route::post('/user/getCartCount', [BasketController::class, 'getCartCount']);
-Route::post('/user/userBasketScroll', [BasketController::class, 'userBasketScroll']);
 Route::post('/user/addCart', [BasketController::class, 'addCart']);
 Route::post('/user/removeCart', [BasketController::class, 'remove']);
 Route::post('/user/updateCountCart', [BasketController::class, 'updateCountCart']);
@@ -134,8 +129,7 @@ Route::get('/profile', [UserProfileController::class, 'orders'])
 Route::get('/profile/settings', [UserProfileController::class, 'userProfile'])
     ->middleware('userProfile')
     ->name('profile.settings');
-Route::get('/user/userProfile', [UserProfileController::class, 'userProfile'])
-    ->middleware('userProfile');
+Route::redirect('/user/userProfile', '/profile/settings', 301);
 Route::get('/orders', [UserProfileController::class, 'orders'])
     ->middleware('userProfile')
     ->name('orders');

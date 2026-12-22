@@ -2503,13 +2503,13 @@
     $bottomMenuRouteActive = '';
     if (request()->is('/')) {
         $bottomMenuRouteActive = 'home';
-    } elseif (request()->is('catalog') || request()->is('catalog/*') || request()->is('products/catalog')) {
+    } elseif (request()->is('catalog') || request()->is('catalog/*')) {
         $bottomMenuRouteActive = 'catalog';
-    } elseif (request()->is('cart') || request()->is('user/UserBasket')) {
+    } elseif (request()->is('cart')) {
         $bottomMenuRouteActive = 'cart';
     } elseif (request()->is('favorites')) {
         $bottomMenuRouteActive = 'favorites';
-    } elseif (request()->is('profile') || request()->is('profile/*') || request()->is('user/userProfile') || request()->is('orders') || request()->is('notifications')) {
+    } elseif (request()->is('profile') || request()->is('profile/*') || request()->is('orders') || request()->is('notifications')) {
         $bottomMenuRouteActive = 'profile';
     }
 @endphp

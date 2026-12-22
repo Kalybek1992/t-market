@@ -75,11 +75,16 @@ class ProductsController extends Controller
 
     public function productOrderPage(Request $request)
     {
-        $request->validate([
-            'product_id' => 'required|integer',
-        ]);
+        $rawProductId = $request->input('product_id');
+        if ($rawProductId === null || $rawProductId === '') {
+            return redirect('/catalog', 301);
+        }
 
-        $product_id = (int) $request->input('product_id');
+        if (!is_numeric($rawProductId)) {
+            abort(404);
+        }
+
+        $product_id = (int) $rawProductId;
         $product = ProductsLM::getProductId($product_id);
 
         if (!$product) {
@@ -87,6 +92,13 @@ class ProductsController extends Controller
         }
 
         return redirect(product_path($product), 301);
+    }
+
+    public function legacySearchRedirect(Request $request)
+    {
+        $queryString = $request->getQueryString();
+
+        return redirect('/search' . ($queryString ? '?' . $queryString : ''), 301);
     }
 
     private function renderProductPage(Request $request, int $product_id, object $product)
@@ -805,15 +817,20 @@ class ProductsController extends Controller
 
     public function catalog(Request $request)
     {
-        $request->validate([
-            'category' => 'required|integer',
-            'subcategory' => 'nullable|integer',
-            'type' => 'nullable|integer'
-        ]);
+        $rawCategory = $request->input('category');
+        $categoryId = is_numeric($rawCategory) ? (int) $rawCategory : 0;
 
-        $categoryId = (int) $request->input('category');
-        $subcategoryId = (int) ($request->input('subcategory') ?? 0);
-        $typeId = (int) ($request->input('type') ?? 0);
+        $legacyFilters = $request->only(['sort', 'min_price', 'max_price']);
+        $legacyFilters = array_filter($legacyFilters, static fn ($value) => $value !== null && $value !== '');
+        $filterQuery = $legacyFilters ? '?' . http_build_query($legacyFilters) : '';
+
+        if ($rawCategory === null || $rawCategory === '') {
+            return redirect('/catalog' . $filterQuery, 301);
+        }
+
+        if ($categoryId <= 0) {
+            abort(404);
+        }
 
         $category = DB::table('product_categories')->where('id', $categoryId)->first();
 
@@ -822,6 +839,13 @@ class ProductsController extends Controller
         }
 
         $path = '/catalog/' . rawurlencode($category->slug ?: (string) $category->id);
+
+        $subcategoryId = is_numeric($request->input('subcategory'))
+            ? (int) $request->input('subcategory')
+            : 0;
+        $typeId = is_numeric($request->input('type'))
+            ? (int) $request->input('type')
+            : 0;
 
         if ($subcategoryId) {
             $subcategory = DB::table('subcategories')->where('id', $subcategoryId)->first();
@@ -836,7 +860,7 @@ class ProductsController extends Controller
             }
         }
 
-        return redirect($path, 301);
+        return redirect($path . $filterQuery, 301);
     }
 
     private const CATALOG_SORTS = ['default', 'new', 'price_asc', 'price_desc', 'popular', 'random'];

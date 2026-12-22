@@ -113,7 +113,7 @@ class OrderSendMassageLM
         // $sum_prise_payment = number_format($prise + $user->prise_delivery, 0, ',', ' ');
         $sum_prise_payment = $prise;
 
-        $link_product = url('/users/UsersBasketOrders?order_id=' . $order_id . '&user_id=' . ($user->id ?? 0));
+        $link_product = url('/orders');
 
         $orderRows = [];
         try {

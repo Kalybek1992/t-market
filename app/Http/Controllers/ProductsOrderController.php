@@ -16,6 +16,18 @@ use Illuminate\Support\Facades\Log;
 
 class ProductsOrderController extends Controller
 {
+    public function legacyCheckoutRedirect(Request $request)
+    {
+        $rawProductId = $request->input('product_id');
+        if ($rawProductId === null || $rawProductId === '') {
+            return redirect('/catalog', 301);
+        }
+
+        $queryString = $request->getQueryString();
+
+        return redirect('/checkout/product' . ($queryString ? '?' . $queryString : ''), 301);
+    }
+
     public function productsOrder(Request $request)
     {
         $quantity = max(1, (int) $request->input('quantity', 1));
