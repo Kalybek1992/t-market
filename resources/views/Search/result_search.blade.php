@@ -3,6 +3,7 @@
 @section('title', 'Поиск: ' . $query . ' — T-MARKET Кыргызстан')
 @section('meta_description', 'Результаты поиска по запросу «' . $query . '» в интернет-магазине T-MARKET. Доставка по всей территории Кыргызстана.')
 @section('canonical', url('/search'))
+@section('robots', 'noindex, follow')
 
 @section('content')
     <div class="container pt-3 page-shell">

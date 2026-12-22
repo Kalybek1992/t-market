@@ -2,6 +2,7 @@
 
 @section('title', 'Каталог товаров — T-MARKET Кыргызстан')
 @section('meta_description', 'Каталог T-MARKET: электроника, одежда, обувь, товары для дома, красоты, детей и авто. Доставка по всем регионам Кыргызстана, оплата после обработки заказа.')
+@section('canonical', url('/catalog'))
 
 @section('content')
     <div class="container py-4 page-shell">
@@ -22,7 +23,7 @@
                 <div class="catalog-category-box">
                     <div class="catalog-category-head">
                         <a class="catalog-category-card" href="{{ url($category['url'] ?? '/catalog') }}">
-                            <img src="/icon/catalog/{{ $category['svg'] ?? '' }}" alt="{{ $category['name'] }}" loading="lazy">
+                            <img src="/icon/catalog/{{ $category['svg'] ?? '' }}" alt="{{ $category['name'] }}" width="24" height="24" loading="lazy">
                             <span>{{ $category['name'] }}</span>
                         </a>
                         @if(!empty($category['subcategories']))

@@ -27,6 +27,7 @@
             <div class="tm-shop-hero__cover">
                 <img src="/image/Shops/shop-{{ $shop->id }}.jpg"
                      alt="{{ $shop->shop_name }}"
+                     width="800" height="500"
                      onerror="this.onerror=null;this.src='/image/Shops/shop.png';">
             </div>
             <div class="tm-shop-hero__body">

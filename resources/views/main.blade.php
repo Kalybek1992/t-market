@@ -6,15 +6,23 @@
     <title>@yield('title', 'T-MARKET — интернет-магазин товаров в Кыргызстане')</title>
     <meta name="description" content="@yield('meta_description', 'T-MARKET — интернет-магазин в Кыргызстане: электроника, одежда, товары для дома, красоты и детей. Доставка до пункта выдачи по областям КР.')">
     <meta name="robots" content="@yield('robots', 'index, follow')">
-    <link rel="canonical" href="@yield('canonical', url()->current())">
+    @php
+        $tmCanonicalUrl = trim($__env->yieldContent('canonical', url()->current()));
+    @endphp
+    @if($tmCanonicalUrl !== '')
+        <link rel="canonical" href="{{ $tmCanonicalUrl }}">
+    @endif
     <meta property="og:site_name" content="T-MARKET">
     <meta property="og:locale" content="{{ ($current_locale ?? 'ru') === 'ky' ? 'ky_KG' : 'ru_RU' }}">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="@yield('title', 'T-MARKET — интернет-магазин товаров в Кыргызстане')">
     <meta property="og:description" content="@yield('meta_description', 'T-MARKET — интернет-магазин в Кыргызстане: электроника, одежда, товары для дома, красоты и детей. Доставка до пункта выдачи по областям КР.')">
-    <meta property="og:url" content="@yield('canonical', url()->current())">
+    <meta property="og:url" content="{{ $tmCanonicalUrl !== '' ? $tmCanonicalUrl : url()->current() }}">
     <meta property="og:image" content="@yield('og_image', url('/icon/logo-test.png'))">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('title', 'T-MARKET — интернет-магазин товаров в Кыргызстане')">
+    <meta name="twitter:description" content="@yield('meta_description', 'T-MARKET — интернет-магазин в Кыргызстане: электроника, одежда, товары для дома, красоты и детей. Доставка до пункта выдачи по областям КР.')">
+    <meta name="twitter:image" content="@yield('og_image', url('/icon/logo-test.png'))">
     <meta name="theme-color" content="#008148">
     <script type="application/ld+json">
         {
@@ -35,7 +43,13 @@
             "@type": "Organization",
             "name": "T-MARKET",
             "url": "{{ url('/') }}",
+            "logo": "{{ url('/icon/logo-test.png') }}",
             "areaServed": "KG",
+            "sameAs": [
+                "https://www.instagram.com/kalybek538",
+                "https://t.me/Kali6789",
+                "https://youtube.com/@anaruzakbaeva-z7b"
+            ],
             "contactPoint": {
                 "@type": "ContactPoint",
                 "telephone": "+996558558899",
@@ -888,20 +902,20 @@
 
         <div class="header-top">
             <div class="header-catalog">
-                <button id="catalog" class="user__icon-img">
-                    <img id="catalog-img" src="/icon/catalog-header.svg">
+                <button id="catalog" class="user__icon-img" type="button" aria-label="Каталог">
+                    <img id="catalog-img" src="/icon/catalog-header.svg" alt="" width="24" height="24">
                 </button>
             </div>
 
             <div class="header-search">
-                <input type="text" class="search-input" autocomplete="off" placeholder="Поиск">
+                <input type="text" class="search-input" autocomplete="off" placeholder="Поиск" aria-label="Поиск">
                 <div class="icon-x none">
-                    <img src="/icon/header-search-close.svg">
+                    <img src="/icon/header-search-close.svg" alt="" width="16" height="16">
                 </div>
 
-                <a class="search-btn">
-                    <img src="/icon/header-search-btn.svg">
-                </a>
+                <button type="button" class="search-btn" aria-label="Найти">
+                    <img src="/icon/header-search-btn.svg" alt="" width="17" height="17">
+                </button>
                 <!-- Выпадающий список -->
                 <div class="search-dropdown" id="search-dropdown"></div>
             </div>
@@ -912,7 +926,7 @@
         <div class="header-icons">
             <a class="header-user" href="{{ url('/cart') }}" aria-label="Корзина" title="Корзина">
                 <div class="user__icon-img">
-                    <img src="/icon/header-basket.svg" alt="Корзина">
+                    <img src="/icon/header-basket.svg" alt="Корзина" width="24" height="24">
                     <div id="basket-count" class="user__badge {{ ($basket_quantity ?? 0) > 0 ? 'active' : '' }}">
                         {{ $basket_quantity ?? 0 }}
                     </div>
@@ -921,7 +935,7 @@
 
             <a class="header-user" href="{{ url('/favorites') }}" aria-label="Избранное" title="Избранное">
                 <div class="user__icon-img">
-                    <img src="/icon/header-favorite.svg" alt="Избранное">
+                    <img src="/icon/header-favorite.svg" alt="Избранное" width="24" height="24">
                     <div id="favorites-count" class="user__badge {{ ($favorites_count ?? 0) > 0 ? 'active' : '' }}">
                         {{ $favorites_count ?? 0 }}
                     </div>
@@ -930,14 +944,14 @@
 
             <a class="header-user" href="{{ url('/notifications') }}" aria-label="Уведомления" title="Уведомления">
                 <div class="user__icon-img">
-                    <img src="/icon/header-notification.svg" alt="Уведомления">
+                    <img src="/icon/header-notification.svg" alt="Уведомления" width="24" height="24">
                     <span class="user__badge notifications-badge {{ $tmUnreadNotifications > 0 ? 'active' : '' }}" data-notifications-badge>{{ $tmUnreadNotifications }}</span>
                 </div>
             </a>
 
             <a class="header-user" href="{{ url('/profile') }}" aria-label="Личный кабинет" title="Личный кабинет">
                 <div class="user__icon-img">
-                    <img src="/icon/user-auth.svg" alt="Профиль">
+                    <img src="/icon/user-auth.svg" alt="Профиль" width="24" height="24">
                 </div>
             </a>
         </div>
@@ -978,7 +992,7 @@
 
         <a class="header-user mob-notification-link" href="{{ url('/notifications') }}" aria-label="Уведомления" title="Уведомления">
             <span class="mob-notification-icon">
-                <img src="/icon/header-notification.svg" alt="Уведомления">
+                <img src="/icon/header-notification.svg" alt="Уведомления" width="24" height="24">
                 <span class="user__badge notifications-badge {{ $tmUnreadNotifications > 0 ? 'active' : '' }}" data-notifications-badge>{{ $tmUnreadNotifications }}</span>
             </span>
         </a>
@@ -1008,10 +1022,10 @@
     </div>
 
     <div class="header-search" id="mobileHeaderSearch">
-        <input type="text" class="search-input" id="search-input-mob" autocomplete="off" placeholder="Поиск" readonly>
-        <a class="search-btn" role="button" aria-label="Открыть поиск">
-            <img src="/icon/header-search-btn.svg" alt="">
-        </a>
+        <input type="text" class="search-input" id="search-input-mob" autocomplete="off" placeholder="Поиск" aria-label="Поиск" readonly>
+        <button type="button" class="search-btn" aria-label="Открыть поиск">
+            <img src="/icon/header-search-btn.svg" alt="" width="17" height="17">
+        </button>
     </div>
 </header>
 
@@ -1019,15 +1033,15 @@
 <div class="search-window-mob" id="mobileSearchWindow" aria-hidden="true">
     <div class="mob-search-engine">
         <div class="header-search">
-            <input type="text" class="search-input" id="search-input-overlay-mob" autocomplete="off" placeholder="Название товара">
-            <a class="search-btn" role="button" aria-label="Найти">
-                <img src="/icon/header-search-btn.svg" alt="">
-            </a>
+            <input type="text" class="search-input" id="search-input-overlay-mob" autocomplete="off" placeholder="Название товара" aria-label="Поиск товаров">
+            <button type="button" class="search-btn" aria-label="Найти">
+                <img src="/icon/header-search-btn.svg" alt="" width="17" height="17">
+            </button>
             <!-- Выпадающий список -->
             <div class="search-dropdown" id="search-dropdown-mob"></div>
         </div>
         <button type="button" class="icon-x-mob" id="con-x-mob" aria-label="Закрыть поиск">
-            <img src="/icon/header-search-close-mob.svg" alt="">
+            <img src="/icon/header-search-close-mob.svg" alt="" width="20" height="20">
         </button>
     </div>
 </div>
@@ -2444,7 +2458,7 @@
                        data-category-index="{{ $key }}"
                        role="tab"
                        aria-selected="{{ $key === $catalogActiveIndex ? 'true' : 'false' }}">
-                        <img src="/icon/catalog/{{ $cate['svg'] ?? '' }}" alt="" class="catalog-cat-icon">
+                        <img src="/icon/catalog/{{ $cate['svg'] ?? '' }}" alt="" class="catalog-cat-icon" width="24" height="24">
                         <span class="catalog-cat-name">{{ $cate['name'] }}</span>
                         <i class="bi bi-chevron-right catalog-cat-chevron" aria-hidden="true"></i>
                     </a>
@@ -2495,7 +2509,7 @@
 
 <!-- Иконка помощника -->
 <div class="chat-assistant">
-    <img src="/icon/chat-header.svg" alt="Помощник">
+    <img src="/icon/chat-header.svg" alt="Помощник" width="24" height="24">
 </div>
 
 <!-- Нижнее меню (мобильное) -->
@@ -2517,27 +2531,27 @@
     <ul class="bottom-menu-list">
         <li class="bottom-menu-item {{ $bottomMenuRouteActive === 'home' ? 'active' : '' }}" data-bottom-menu="home">
             <a href="{{ url('/') }}" class="icon-wrapper" aria-label="Главная" @if($bottomMenuRouteActive === 'home') aria-current="page" @endif>
-                <img src="/icon/home-btn.svg" alt="Главная">
+                <img src="/icon/home-btn.svg" alt="Главная" width="24" height="24">
             </a>
         </li>
         <li class="bottom-menu-item {{ $bottomMenuRouteActive === 'catalog' ? 'active' : '' }}" id="mobileCatalogToggle" data-bottom-menu="catalog">
             <div class="icon-wrapper" role="button" tabindex="0" aria-label="Каталог" @if($bottomMenuRouteActive === 'catalog') aria-current="page" @endif>
-                <img src="/icon/catalog-header-mob.svg" alt="Каталог">
+                <img src="/icon/catalog-header-mob.svg" alt="Каталог" width="24" height="24">
             </div>
         </li>
         <li class="bottom-menu-item {{ $bottomMenuRouteActive === 'cart' ? 'active' : '' }}" data-bottom-menu="cart">
             <a href="{{ url('/cart') }}" class="icon-wrapper" aria-label="Корзина" @if($bottomMenuRouteActive === 'cart') aria-current="page" @endif>
-                <img src="/icon/header-basket.svg" alt="Корзина">
+                <img src="/icon/header-basket.svg" alt="Корзина" width="24" height="24">
             </a>
         </li>
         <li class="bottom-menu-item {{ $bottomMenuRouteActive === 'favorites' ? 'active' : '' }}" data-bottom-menu="favorites">
             <a href="{{ url('/favorites') }}" class="icon-wrapper" aria-label="Избранное" @if($bottomMenuRouteActive === 'favorites') aria-current="page" @endif>
-                <img src="/icon/header-favorite.svg" alt="Избранное">
+                <img src="/icon/header-favorite.svg" alt="Избранное" width="24" height="24">
             </a>
         </li>
         <li class="bottom-menu-item {{ $bottomMenuRouteActive === 'profile' ? 'active' : '' }}" data-bottom-menu="profile">
             <a href="{{ url('/profile') }}" class="icon-wrapper" aria-label="Профиль" @if($bottomMenuRouteActive === 'profile') aria-current="page" @endif>
-                <img src="/icon/user-auth.svg" alt="Профиль">
+                <img src="/icon/user-auth.svg" alt="Профиль" width="24" height="24">
             </a>
         </li>
     </ul>
@@ -2547,8 +2561,8 @@
     <div class="mobile-catalog-panel">
         <div class="mobile-catalog-top">
             <div class="mobile-catalog-search">
-                <input type="text" id="mobileCatalogSearch" class="mobile-catalog-search-input" autocomplete="off" placeholder="Поиск в категории">
-                <img src="/icon/header-search-btn.svg" alt="" class="mobile-catalog-search-icon">
+                <input type="text" id="mobileCatalogSearch" class="mobile-catalog-search-input" autocomplete="off" placeholder="Поиск в категории" aria-label="Поиск в категории">
+                <img src="/icon/header-search-btn.svg" alt="" class="mobile-catalog-search-icon" width="17" height="17">
             </div>
             <div id="mobileCatalogTitle" class="mobile-catalog-title">Каталог</div>
             <div id="mobileCatalogBreadcrumb" class="mobile-catalog-breadcrumb" hidden>
@@ -2944,15 +2958,15 @@
         </div>
 
         <div class="download-offer">
-            <a href="#" aria-label="T-MARKET в App Store — скоро" title="Скоро в App Store">
+            <a aria-label="T-MARKET в App Store — скоро" title="Скоро в App Store" aria-disabled="true">
                 <div class="app-store">
-                    <img src="/icon/app-store.svg" alt="App Store">
+                    <img src="/icon/app-store.svg" alt="App Store" width="76" height="21">
                 </div>
             </a>
 
-            <a href="#" aria-label="T-MARKET в Google Play — скоро" title="Скоро в Google Play">
+            <a aria-label="T-MARKET в Google Play — скоро" title="Скоро в Google Play" aria-disabled="true">
                 <div class="google-play">
-                    <img src="/icon/google-play.svg" alt="Google Play">
+                    <img src="/icon/google-play.svg" alt="Google Play" width="82" height="19">
                 </div>
             </a>
         </div>
@@ -2990,25 +3004,25 @@
         <!-- Кнопка Telegram -->
         <a class="telegram-btn" href="https://t.me/Kali6789">
             Написать в Телеграм
-            <img src="/icon/forward.svg" alt="Forward">
+            <img src="/icon/forward.svg" alt="Forward" width="24" height="24">
         </a>
 
         <div class="social-media">
             <a href="https://www.instagram.com/kalybek538?igsh=NG5xZnltMDF6cnRr&utm_source=ig_contact_invite" target="_blank" rel="noopener" aria-label="T-MARKET в Instagram" title="Instagram">
                 <div class="Instagram">
-                    <img src="/icon/instagram.svg" alt="Instagram">
+                    <img src="/icon/instagram.svg" alt="Instagram" width="24" height="24">
                 </div>
             </a>
 
             <a href="https://t.me/Kali6789" target="_blank" rel="noopener" aria-label="T-MARKET в Telegram" title="Telegram">
                 <div class="telegram">
-                    <img src="/icon/telegram.svg" alt="Telegram">
+                    <img src="/icon/telegram.svg" alt="Telegram" width="24" height="24">
                 </div>
             </a>
 
             <a href="https://youtube.com/@anaruzakbaeva-z7b?si=Pf8MK0FlHrmVzef0" target="_blank" rel="noopener" aria-label="T-MARKET на YouTube" title="YouTube">
                 <div class="youtube">
-                    <img src="/icon/youtube.svg" alt="YouTube">
+                    <img src="/icon/youtube.svg" alt="YouTube" width="24" height="24">
                 </div>
             </a>
 

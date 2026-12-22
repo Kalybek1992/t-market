@@ -2,6 +2,8 @@
 
 @section('title', 'Страница не найдена — T-MARKET')
 @section('meta_description', 'Запрошенная страница не найдена. Перейдите в каталог или на главную страницу T-MARKET.')
+@section('robots', 'noindex, follow')
+@section('canonical', '')
 
 @section('content')
     <div class="container py-5 page-shell">

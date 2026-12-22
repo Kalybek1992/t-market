@@ -45,6 +45,7 @@
                         <a class="tm-shop-card__cover" href="{{ $shopUrl }}" aria-label="Открыть магазин {{ $shop->shop_name }}">
                             <img src="/image/Shops/shop-{{ $shop->id }}.jpg"
                                  alt="{{ $shop->shop_name }}"
+                                 width="800" height="500"
                                  loading="lazy"
                                  onerror="this.onerror=null;this.src='/image/Shops/shop.png';">
                         </a>

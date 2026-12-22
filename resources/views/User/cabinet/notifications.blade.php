@@ -1,7 +1,11 @@
 <div class="tm-cabinet-panel tm-page-notifications" data-cabinet-panel="notifications" @if(($activeTab ?? 'orders') !== 'notifications') hidden @endif>
                         <header class="tm-page-head tm-reveal">
                             <div>
-                                <h1 class="tm-display">Уведомления</h1>
+                                @if(($activeTab ?? 'orders') === 'notifications')
+                                    <h1 class="tm-display">Уведомления</h1>
+                                @else
+                                    <h2 class="tm-display">Уведомления</h2>
+                                @endif
                                 <p class="tm-lead">Статусы доставки, выгодные предложения и важные события ваших заказов — всё собрано в одном месте.</p>
                             </div>
                             <div class="tm-page-head__actions">

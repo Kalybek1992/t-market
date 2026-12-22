@@ -121,7 +121,11 @@
 
                         <header class="tm-page-head tm-reveal">
                             <div>
-                                <h1 class="tm-display">Мои заказы</h1>
+                                @if(($activeTab ?? 'orders') === 'orders')
+                                    <h1 class="tm-display">Мои заказы</h1>
+                                @else
+                                    <h2 class="tm-display">Мои заказы</h2>
+                                @endif
                                 <p class="tm-lead">История покупок со статусами, доставкой и суммой к оплате. Раскройте заказ, чтобы увидеть детали.</p>
                             </div>
                         </header>

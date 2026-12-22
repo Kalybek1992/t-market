@@ -51,7 +51,7 @@
 
     <script src="{{ asset('vendor/leaflet/leaflet.js') }}?v=1.9.4" defer></script>
     <script src="{{ asset('js/tmarket-pickup-map.js') }}?v=20261238a" defer></script>
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261260a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261262a" defer></script>
     <script src="{{ asset('js/tmarket-reviews.js') }}?v=20261238a" defer></script>
     <script src="{{ asset('js/tmarket-cart.js') }}?v=20261238a" defer></script>
     <script src="{{ asset('js/tmarket-notifications.js') }}?v=20261238a" defer></script>

@@ -1,7 +1,11 @@
 <div class="tm-cabinet-panel tm-page-favorites" data-cabinet-panel="favorites" @if(($activeTab ?? 'orders') !== 'favorites') hidden @endif>
     <header class="tm-page-head tm-reveal">
         <div>
-            <h1 class="tm-display">Избранное</h1>
+            @if(($activeTab ?? 'orders') === 'favorites')
+                <h1 class="tm-display">Избранное</h1>
+            @else
+                <h2 class="tm-display">Избранное</h2>
+            @endif
             <p class="tm-lead">Товары, которые вы отметили сердечком. Можно сразу добавить их в корзину или открыть страницу товара.</p>
         </div>
         @if($favorites)

@@ -9,7 +9,7 @@
     if (!is_array($productAttributesForSeo)) {
         $productAttributesForSeo = [];
     }
-    $seoDescription = \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', strip_tags(product_description($product))), 160);
+    $seoDescription = \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', strip_tags(product_description($product))), 157);
     $productAbsoluteUrl = product_url($product);
     $productSchema = [
         '@context' => 'https://schema.org',

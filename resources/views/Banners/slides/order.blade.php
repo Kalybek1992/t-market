@@ -63,7 +63,7 @@
     <div class="tm-order-mobile tm-only-mobile" aria-hidden="true">
         <div class="tm-order-card">
             <div class="tm-order-card__thumb">
-                <img src="/image/products/product-1.jpg" alt="" loading="eager" decoding="async">
+                <img src="/image/products/product-1.jpg" alt="" width="200" height="200" loading="eager" decoding="async">
             </div>
             <div class="tm-order-card__body">
                 <div class="tm-order-card__kicker">Онлайн-заказ</div>

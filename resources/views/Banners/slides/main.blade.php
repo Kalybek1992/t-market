@@ -26,13 +26,13 @@
 
     <div class="tm-main-mobile tm-only-mobile" aria-hidden="true">
         <figure class="tm-main-tile tm-main-tile--audio">
-            <img src="/image/products/product-3.jpg" alt="" loading="eager" decoding="async">
+            <img src="/image/products/product-3.jpg" alt="" width="420" height="420" loading="eager" decoding="async">
         </figure>
         <figure class="tm-main-tile tm-main-tile--phone">
-            <img src="/image/products/product-1.jpg" alt="" loading="eager" decoding="async">
+            <img src="/image/products/product-1.jpg" alt="" width="300" height="300" loading="eager" decoding="async">
         </figure>
         <figure class="tm-main-tile tm-main-tile--shoes">
-            <img src="/image/products/product-9.jpg" alt="" loading="eager" decoding="async">
+            <img src="/image/products/product-9.jpg" alt="" width="280" height="280" loading="eager" decoding="async">
         </figure>
     </div>
 </div>

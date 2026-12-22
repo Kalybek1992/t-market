@@ -26,19 +26,19 @@
 
     <div class="tm-assort-grid tm-assort-grid--mobile tm-only-mobile" aria-hidden="true">
         <figure class="tm-assort-card tm-assort-card--audio">
-            <img src="/image/products/product-3.jpg" alt="" loading="eager" decoding="async">
+            <img src="/image/products/product-3.jpg" alt="" width="400" height="400" loading="eager" decoding="async">
             <figcaption>Электроника</figcaption>
         </figure>
         <figure class="tm-assort-card tm-assort-card--clothes">
-            <img src="/image/products/product-5.jpg" alt="" loading="eager" decoding="async">
+            <img src="/image/products/product-5.jpg" alt="" width="400" height="400" loading="eager" decoding="async">
             <figcaption>Одежда</figcaption>
         </figure>
         <figure class="tm-assort-card tm-assort-card--accessories">
-            <img src="/image/products/product-48.jpg" alt="" loading="eager" decoding="async">
+            <img src="/image/products/product-48.jpg" alt="" width="400" height="400" loading="eager" decoding="async">
             <figcaption>Аксессуары</figcaption>
         </figure>
         <figure class="tm-assort-card tm-assort-card--home">
-            <img src="/image/products/product-13.jpg" alt="" loading="eager" decoding="async">
+            <img src="/image/products/product-13.jpg" alt="" width="400" height="400" loading="eager" decoding="async">
             <figcaption>Для дома</figcaption>
         </figure>
     </div>

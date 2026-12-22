@@ -10,7 +10,7 @@
                 <div class="shops-item-wrapper">
                     <a href="{{ url('/shops/' . $shop->id) }}">
                         <div class="shops-item">
-                            <img class="shops-img" src="/image/Shops/shop-{{ $shop->id }}.jpg" alt="{{ $shop->shop_name }}" onerror="this.onerror=null;this.src='/image/Shops/shop.png';">
+                            <img class="shops-img" src="/image/Shops/shop-{{ $shop->id }}.jpg" alt="{{ $shop->shop_name }}" width="800" height="500" onerror="this.onerror=null;this.src='/image/Shops/shop.png';">
                         </div>
                         <span class="shops-label">{{ $shop->shop_name }}</span>
                     </a>
@@ -19,7 +19,7 @@
                 <div class="shops-item-wrapper">
                     <a href="{{ url('/catalog') }}">
                         <div class="shops-item">
-                            <img class="shops-img" src="/image/Shops/shop.png" alt="T-MARKET">
+                            <img class="shops-img" src="/image/Shops/shop.png" alt="T-MARKET" width="380" height="120">
                         </div>
                         <span class="shops-label">T-MARKET</span>
                     </a>

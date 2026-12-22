@@ -141,7 +141,7 @@
 
             <div class="tmcat-main">
                 <div class="tmcat-main-head">
-                    <h2 class="similar-products-title tmcat-title">
+                    <h1 class="similar-products-title tmcat-title">
                         @if(!empty($categoryTree['svg']))
                             <span class="tmcat-title__icon"
                                   style="--tmcat-icon: url('/icon/catalog/{{ $categoryTree['svg'] }}');"
@@ -150,7 +150,7 @@
                             <i class="bi bi-tags" aria-hidden="true"></i>
                         @endif
                         <span>{{ $span }}</span>
-                    </h2>
+                    </h1>
                     <button type="button" class="tmcat-mobile-toggle" data-catalog-sidebar-open aria-controls="tmCatalogSidebar" aria-expanded="false" aria-label="Фильтры">
                         <span class="tmcat-mobile-toggle__icon" aria-hidden="true">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

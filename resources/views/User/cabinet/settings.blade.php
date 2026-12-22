@@ -1,7 +1,11 @@
 <div class="tm-cabinet-panel tm-page-settings" data-cabinet-panel="settings" @if(($activeTab ?? 'orders') !== 'settings') hidden @endif>
                                 <header class="tm-page-head tm-reveal">
                                     <div>
-                                        <h1 class="tm-display">Настройки профиля</h1>
+                                        @if(($activeTab ?? 'orders') === 'settings')
+                                            <h1 class="tm-display">Настройки профиля</h1>
+                                        @else
+                                            <h2 class="tm-display">Настройки профиля</h2>
+                                        @endif
                                         <p class="tm-lead">Имя, телефон, пароль и адрес доставки — изменения сразу применяются при оформлении заказов.</p>
                                     </div>
                                 </header>

@@ -69,7 +69,7 @@
                        rel="noopener"
                        data-lightbox-group="product-{{ (int) ($product->id ?? 0) }}"
                        data-lightbox-caption="{{ $product->name }}">
-                        <img src="{{ $photo }}" alt="{{ $product->name }}" loading="lazy">
+                        <img src="{{ $photo }}" alt="{{ $product->name }}" width="96" height="96" loading="lazy">
                     </a>
                 @endforeach
             </div>

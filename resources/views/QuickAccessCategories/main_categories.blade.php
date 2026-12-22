@@ -4,56 +4,56 @@
 
             <a href="{{ url('/collections/men') }}">
                 <div class="category-item">
-                    <img class="categories-img" src="/image/QuickAccessCategories/ForMen.png" alt="Мужчинам">
+                    <img class="categories-img" width="285" height="218" src="/image/QuickAccessCategories/ForMen.png" alt="Мужчинам">
                     <span class="category-label">Мужчинам</span>
                 </div>
             </a>
 
             <a href="{{ url('/collections/women') }}">
                 <div class="category-item">
-                    <img class="categories-img" src="/image/QuickAccessCategories/ForWomen.png" alt="Женщинам">
+                    <img class="categories-img" width="285" height="218" src="/image/QuickAccessCategories/ForWomen.png" alt="Женщинам">
                     <span class="category-label">Женщинам</span>
                 </div>
             </a>
 
             <a href="{{ url('/collections/children') }}">
                 <div class="category-item">
-                    <img class="categories-img" src="/image/QuickAccessCategories/ForChildren.png" alt="Детям">
+                    <img class="categories-img" width="285" height="218" src="/image/QuickAccessCategories/ForChildren.png" alt="Детям">
                     <span class="category-label">Детям</span>
                 </div>
             </a>
 
             <a href="{{ url('/collections/school') }}">
                 <div class="category-item">
-                    <img class="categories-img" src="/image/QuickAccessCategories/School.png" alt="Школа">
+                    <img class="categories-img" width="285" height="218" src="/image/QuickAccessCategories/School.png" alt="Школа">
                     <span class="category-label">Школа</span>
                 </div>
             </a>
 
             <a href="{{ url('/collections/construction') }}">
                 <div class="category-item">
-                    <img class="categories-img" src="/image/QuickAccessCategories/Construction.png" alt="Стройка">
+                    <img class="categories-img" width="285" height="218" src="/image/QuickAccessCategories/Construction.png" alt="Стройка">
                     <span class="category-label">Стройка</span>
                 </div>
             </a>
 
             <a href="{{ url('/collections/gadgets') }}">
                 <div class="category-item">
-                    <img class="categories-img" src="/image/QuickAccessCategories/Gadgets.png" alt="Гаджеты">
+                    <img class="categories-img" width="285" height="218" src="/image/QuickAccessCategories/Gadgets.png" alt="Гаджеты">
                     <span class="category-label">Гаджеты</span>
                 </div>
             </a>
 
             <a href="{{ url('/collections/auto') }}">
                 <div class="category-item">
-                    <img class="categories-img" src="/image/QuickAccessCategories/ForCarEnthusiasts.png" alt="Автолюбителям">
+                    <img class="categories-img" width="285" height="218" src="/image/QuickAccessCategories/ForCarEnthusiasts.png" alt="Автолюбителям">
                     <span class="category-label">Автолюбителям</span>
                 </div>
             </a>
 
             <a href="{{ url('/collections/gifts') }}">
                 <div class="category-item">
-                    <img class="categories-img" src="/image/QuickAccessCategories/Present.png" alt="Подарки">
+                    <img class="categories-img" width="285" height="218" src="/image/QuickAccessCategories/Present.png" alt="Подарки">
                     <span class="category-label">Подарки</span>
                 </div>
             </a>

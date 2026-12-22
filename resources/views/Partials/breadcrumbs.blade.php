@@ -14,7 +14,7 @@
             </span>
             @foreach($items as $item)
                 <span class="crumb-item">
-                    <img class="crumb-icon" src="/icon/arrow-to-the-right.svg" alt="">
+                    <img class="crumb-icon" src="/icon/arrow-to-the-right.svg" alt="" width="9" height="17">
                     @if(!$loop->last && !empty($item['url']))
                         <a href="{{ $item['url'] }}">
                             <span class="crumb">{{ $item['name'] }}</span>
@@ -30,9 +30,9 @@
     @if($showProductMeta && $product)
         <div class="product-top-right">
             <div class="product-sku">Артикул: {{ $product->id }}</div>
-            <img class="top-icon" src="/icon/midpoint.svg" alt="">
+            <img class="top-icon" src="/icon/midpoint.svg" alt="" width="18" height="18">
             <button type="button" class="product-share" id="shareProductBtn" data-url="{{ product_url($product) }}">
-                <img class="share-icon" src="/icon/share.svg" alt="">
+                <img class="share-icon" src="/icon/share.svg" alt="" width="24" height="24">
                 Поделиться
             </button>
         </div>

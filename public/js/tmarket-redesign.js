@@ -112,6 +112,18 @@
                     else dialog.removeAttribute('open');
                 });
             };
+            const syncCabinetHeadings = (activePanel) => {
+                cabinetPanels.forEach((item) => {
+                    const heading = item.querySelector('.tm-page-head .tm-display');
+                    if (!heading) return;
+                    const desiredTag = item === activePanel ? 'h1' : 'h2';
+                    if (heading.tagName.toLowerCase() === desiredTag) return;
+                    const replacement = document.createElement(desiredTag);
+                    replacement.className = heading.className;
+                    replacement.innerHTML = heading.innerHTML;
+                    heading.replaceWith(replacement);
+                });
+            };
             const activateCabinetTab = (tab, options = {}) => {
                 const panel = cabinetPanels.find((item) => item.dataset.cabinetPanel === tab);
                 if (!panel) return false;
@@ -126,6 +138,7 @@
                 cabinetPanels.forEach((item) => {
                     item.hidden = item !== panel;
                 });
+                syncCabinetHeadings(panel);
                 panel.querySelectorAll('.tm-reveal').forEach((reveal) => reveal.classList.add('is-visible'));
                 syncCabinetMenu(tab);
 

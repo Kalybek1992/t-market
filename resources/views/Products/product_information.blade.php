@@ -52,6 +52,7 @@
                     <div class="gallery-main">
                         <img id="mainProductImage"
                              src="{{ $productImages[0] }}"
+                             width="700" height="700"
                              alt="{{ $product->name }}"
                              role="button"
                              tabindex="0"
@@ -94,7 +95,7 @@
                                      tabindex="0"
                                      aria-label="Фото {{ $loop->iteration }} из {{ count($productImages) }}"
                                      aria-pressed="{{ $index === 0 ? 'true' : 'false' }}">
-                                    <img src="{{ $image }}" alt="{{ $product->name }}">
+                                    <img src="{{ $image }}" alt="{{ $product->name }}" width="104" height="104">
                                 </div>
                             @endforeach
                             @if($hasProductVideo)
@@ -105,7 +106,7 @@
                                          tabindex="0"
                                          aria-label="Видео {{ $loop->iteration }} из {{ count($productVideoUrls) }}: {{ $product->name }}"
                                          aria-pressed="false">
-                                        <img src="{{ $productVideoPoster }}" alt="">
+                                        <img src="{{ $productVideoPoster }}" alt="" width="104" height="104">
                                         <span class="gallery-thumb__play" aria-hidden="true">
                                             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"/></svg>
                                         </span>
@@ -145,7 +146,7 @@
                                 </div>
                                 <div class="product-card-right">
                                     <div class="product-rating">
-                                        <img class="product-rating-img" src="/icon/rating-img.svg" alt="звезда">
+                                        <img class="product-rating-img" src="/icon/rating-img.svg" width="14" height="13" alt="звезда">
                                         {{ number_format($productRating, 1) }}
                                     </div>
                                 </div>
@@ -162,11 +163,11 @@
 
                             <div class="product-actions">
                                 <button class="action-btn action-cart {{ $isInCart ? 'is-in-cart' : '' }}" id="addToCartBtn" type="button" title="{{ $isInCart ? 'Убрать из корзины' : 'Добавить в корзину' }}" aria-label="{{ $isInCart ? 'Убрать из корзины' : 'Добавить в корзину' }}" aria-pressed="{{ $isInCart ? 'true' : 'false' }}">
-                                    <img class="basket-img" src="{{ $isInCart ? '/icon/basket-product-btn-active.svg' : '/icon/basket-product-btn-inactive.svg' }}" alt="В корзину">
+                                    <img class="basket-img" src="{{ $isInCart ? '/icon/basket-product-btn-active.svg' : '/icon/basket-product-btn-inactive.svg' }}" width="24" height="24" alt="В корзину">
                                 </button>
                                 <button class="action-btn action-buy" id="buyNowBtn" type="button">Купить</button>
                                 <button class="action-btn action-favorite {{ $isFavorite ? 'active' : '' }}" type="button" data-favorite-product="{{ $product->id }}" aria-label="В избранное" aria-pressed="{{ $isFavorite ? 'true' : 'false' }}">
-                                    <img class="heart-img" src="{{ $isFavorite ? '/icon/pressed-heart.svg' : '/icon/unpressed-heart.svg' }}" alt="Избранное">
+                                    <img class="heart-img" src="{{ $isFavorite ? '/icon/pressed-heart.svg' : '/icon/unpressed-heart.svg' }}" width="24" height="24" alt="Избранное">
                                 </button>
                             </div>
 
@@ -183,7 +184,7 @@
                 <a href="#reviews-and-description-section" class="product-reviews-link" data-open-product-tab="reviews">
                     <div class="product-reviews">
                         <div class="reviews-preview-title">
-                            <img class="reviews-preview-icon" src="/icon/reviews.svg" alt="" aria-hidden="true">
+                            <img class="reviews-preview-icon" src="/icon/reviews.svg" alt="" aria-hidden="true" width="18" height="15">
                             <span>Отзывы: {{ $productReviewsCount }}</span>
                         </div>
                         @if($productReviews)
@@ -195,7 +196,7 @@
                                 <span class="reviews-preview-date">{{ $previewReview['date'] }}</span>
                                 <span class="reviews-preview-stars">
                                     @for($i = 1; $i <= 5; $i++)
-                                        <img src="{{ $i <= $previewReview['rating'] ? '/icon/star-gold.svg' : '/icon/star-rotten.svg' }}" alt="">
+                                        <img src="{{ $i <= $previewReview['rating'] ? '/icon/star-gold.svg' : '/icon/star-rotten.svg' }}" alt="" width="17" height="15">
                                     @endfor
                                 </span>
                             </div>

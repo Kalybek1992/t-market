@@ -24,6 +24,7 @@
             <span class="pm-gallery-counter" id="pmGalleryCounter">1 / {{ max(1, $mobileMediaCount) }}</span>
             <img id="mobileProductImage"
                  src="{{ $productImages[0] }}"
+                 width="700" height="700"
                  alt="{{ $product->name }}"
                  role="button"
                  tabindex="0"
@@ -46,7 +47,7 @@
             <a class="pm-image-rating"
                href="#reviews-and-description-section"
                aria-label="Рейтинг {{ number_format((float) $productRating, 1) }} из 5">
-                <img src="/icon/rating-img.svg" alt="">
+                <img src="/icon/rating-img.svg" alt="" width="14" height="13">
                 <span>{{ number_format((float) $productRating, 1) }}</span>
             </a>
             <button class="pm-heart-btn {{ $isFavorite ? 'active' : '' }}"
@@ -54,7 +55,7 @@
                     aria-label="В избранное"
                     aria-pressed="{{ $isFavorite ? 'true' : 'false' }}"
                     data-favorite-product="{{ (int) $product->id }}">
-                <img class="heart-img" src="{{ $isFavorite ? '/icon/pressed-heart.svg' : '/icon/unpressed-heart.svg' }}" alt="Избранное">
+                <img class="heart-img" src="{{ $isFavorite ? '/icon/pressed-heart.svg' : '/icon/unpressed-heart.svg' }}" width="24" height="24" alt="Избранное">
             </button>
             <button type="button"
                     class="gallery-zoom"
@@ -77,7 +78,7 @@
                          tabindex="0"
                          aria-label="Фото {{ $loop->iteration }} из {{ $mobileImagesCount }}"
                          aria-pressed="{{ $index === 0 ? 'true' : 'false' }}">
-                        <img src="{{ $image }}" alt="">
+                        <img src="{{ $image }}" alt="" width="104" height="104">
                     </div>
                 @endforeach
                 @if($mobileHasVideo)
@@ -88,7 +89,7 @@
                              tabindex="0"
                              aria-label="Видео {{ $loop->iteration }} из {{ count($mobileVideoUrls) }}: {{ $product->name }}"
                              aria-pressed="false">
-                            <img src="{{ $mobileVideoPoster }}" alt="">
+                            <img src="{{ $mobileVideoPoster }}" alt="" width="104" height="104">
                             <span class="gallery-thumb__play" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z"/></svg>
                             </span>
@@ -127,7 +128,7 @@
                 <button type="button" class="pm-qty-btn" data-mobile-qty="1" aria-label="Увеличить количество">+</button>
             </div>
             <button type="button" class="pm-btn-secondary {{ $mobileInCart ? 'is-in-cart' : '' }}" data-mobile-cart title="{{ $mobileInCart ? 'Убрать из корзины' : 'Добавить в корзину' }}" aria-label="{{ $mobileInCart ? 'Убрать из корзины' : 'Добавить в корзину' }}" aria-pressed="{{ $mobileInCart ? 'true' : 'false' }}">
-                <img src="{{ $mobileInCart ? '/icon/basket-product-btn-active.svg' : '/icon/basket-product-btn-inactive.svg' }}" alt="" aria-hidden="true">
+                <img src="{{ $mobileInCart ? '/icon/basket-product-btn-active.svg' : '/icon/basket-product-btn-inactive.svg' }}" alt="" aria-hidden="true" width="24" height="24">
                 <span data-cart-label>{{ $mobileInCart ? 'В корзине' : 'В корзину' }}</span>
             </button>
             <button type="button" class="pm-btn-primary" data-mobile-buy>Купить</button>
@@ -150,7 +151,7 @@
         @endif
     </div>
     <button type="button" class="pm-buybar__cart {{ $mobileInCart ? 'is-in-cart' : '' }}" data-mobile-cart title="{{ $mobileInCart ? 'Убрать из корзины' : 'Добавить в корзину' }}" aria-label="{{ $mobileInCart ? 'Убрать из корзины' : 'Добавить в корзину' }}" aria-pressed="{{ $mobileInCart ? 'true' : 'false' }}">
-        <img src="{{ $mobileInCart ? '/icon/basket-product-btn-active.svg' : '/icon/basket-product-btn-inactive.svg' }}" alt="" aria-hidden="true">
+        <img src="{{ $mobileInCart ? '/icon/basket-product-btn-active.svg' : '/icon/basket-product-btn-inactive.svg' }}" alt="" aria-hidden="true" width="24" height="24">
     </button>
     <button type="button" class="pm-buybar__buy" data-mobile-buy>
         Купить

@@ -16,7 +16,7 @@
 <div class="product-card">
     <div class="image-card">
         <button class="heart-btn {{ $isFavorite ? 'active' : '' }}" type="button" aria-label="Добавить в избранное" data-product-id="{{ $product->id }}">
-            <img class="heart-img" src="{{ $isFavorite ? '/icon/pressed-heart.svg' : '/icon/unpressed-heart.svg' }}" alt="Избранное">
+            <img class="heart-img" src="{{ $isFavorite ? '/icon/pressed-heart.svg' : '/icon/unpressed-heart.svg' }}" alt="Избранное" width="24" height="24">
         </button>
 
         <a href="{{ $productUrl }}" class="image-slider" aria-label="{{ $product->name }}">
@@ -24,13 +24,14 @@
                 <img src="{{ $image }}"
                      class="product-img {{ $index !== 0 ? 'head' : '' }}"
                      alt="{{ $product->name }}"
+                     width="400" height="400"
                      loading="lazy"
                      data-line-number="{{ $index }}">
             @endforeach
         </a>
 
         <div class="rating-card">
-            <img class="rating-img" src="/icon/rating-img.svg" alt="Рейтинг">
+            <img class="rating-img" src="/icon/rating-img.svg" alt="Рейтинг" width="14" height="13">
             {{ number_format($productRating, 1) }}
         </div>
     </div>
@@ -59,7 +60,7 @@
             </div>
 
             <div class="basket {{ $isInCart ? 'is-in-cart active' : '' }}" data-product-id="{{ $product->id }}" role="button" tabindex="0" aria-label="{{ $isInCart ? 'Убрать из корзины' : 'Добавить в корзину' }}" aria-pressed="{{ $isInCart ? 'true' : 'false' }}">
-                <img class="basket-img" src="{{ $isInCart ? '/icon/basket-product-btn-active.svg' : '/icon/basket-product-btn-inactive.svg' }}" alt="{{ $isInCart ? 'В корзине' : 'В корзину' }}">
+                <img class="basket-img" src="{{ $isInCart ? '/icon/basket-product-btn-active.svg' : '/icon/basket-product-btn-inactive.svg' }}" alt="{{ $isInCart ? 'В корзине' : 'В корзину' }}" width="24" height="24">
             </div>
         </div>
     </div>
@@ -69,7 +70,7 @@
 <div class="product-card-mob">
     <div class="image-card">
         <button class="heart-btn {{ $isFavorite ? 'active' : '' }}" type="button" aria-label="Добавить в избранное" data-product-id="{{ $product->id }}">
-            <img class="heart-img" src="{{ $isFavorite ? '/icon/pressed-heart.svg' : '/icon/unpressed-heart.svg' }}" alt="Избранное">
+            <img class="heart-img" src="{{ $isFavorite ? '/icon/pressed-heart.svg' : '/icon/unpressed-heart.svg' }}" alt="Избранное" width="24" height="24">
         </button>
 
         <a href="{{ $productUrl }}" class="image-slider" aria-label="{{ $product->name }}">
@@ -77,13 +78,14 @@
                 <img src="{{ $image }}"
                      class="product-img {{ $index !== 0 ? 'head' : '' }}"
                      alt="{{ $product->name }}"
+                     width="400" height="400"
                      loading="lazy"
                      data-line-number="{{ $index }}">
             @endforeach
         </a>
 
         <div class="rating-card">
-            <img class="rating-img" src="/icon/rating-img.svg" alt="Рейтинг">
+            <img class="rating-img" src="/icon/rating-img.svg" alt="Рейтинг" width="14" height="13">
             {{ number_format($productRating, 1) }}
         </div>
     </div>
@@ -110,7 +112,7 @@
 
         <!-- Корзина на всю ширину -->
         <div class="basket {{ $isInCart ? 'is-in-cart active' : '' }}" data-product-id="{{ $product->id }}" role="button" tabindex="0" aria-label="{{ $isInCart ? 'Убрать из корзины' : 'Добавить в корзину' }}" aria-pressed="{{ $isInCart ? 'true' : 'false' }}" style="width: 100%; margin: 0;">
-            <img class="basket-img" src="{{ $isInCart ? '/icon/basket-product-btn-active.svg' : '/icon/basket-product-btn-inactive.svg' }}" alt="{{ $isInCart ? 'В корзине' : 'В корзину' }}">
+            <img class="basket-img" src="{{ $isInCart ? '/icon/basket-product-btn-active.svg' : '/icon/basket-product-btn-inactive.svg' }}" alt="{{ $isInCart ? 'В корзине' : 'В корзину' }}" width="24" height="24">
         </div>
 
         <!-- Название магазина -->

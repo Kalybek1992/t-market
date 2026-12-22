@@ -40,7 +40,7 @@
         <div class="reviews-main">
             <div class="product-tab-panel" data-product-panel="reviews">
                 <div class="reviews-list-header">
-                    <img class="reviews-list-header__icon" src="/icon/reviews.svg" alt="" aria-hidden="true">
+                    <img class="reviews-list-header__icon" src="/icon/reviews.svg" alt="" aria-hidden="true" width="18" height="15">
                     <span>Отзывы: {{ $detailReviewsTotal }}</span>
                 </div>
                 <div class="product-reviews-list">

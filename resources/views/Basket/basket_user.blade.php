@@ -108,7 +108,7 @@
                                         @endphp
                                         <article class="tm-cart-item" data-cart-item="{{ $product->id }}">
                                             <a href="{{ product_path($product) }}" class="tm-cart-item__image">
-                                                <img src="{{ $images[0] }}" alt="{{ $product->name }}" loading="lazy">
+                                                <img src="{{ $images[0] }}" alt="{{ $product->name }}" width="104" height="104" loading="lazy">
                                             </a>
                                             <div class="tm-cart-item__body">
                                                 <div class="tm-cart-item__top">

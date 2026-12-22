@@ -23,7 +23,11 @@
 
                         <header class="tm-page-head tm-reveal">
                             <div>
-                                <h1 class="tm-display">Поддержка покупателей</h1>
+                                @if(($activeTab ?? 'orders') === 'support')
+                                    <h1 class="tm-display">Поддержка покупателей</h1>
+                                @else
+                                    <h2 class="tm-display">Поддержка покупателей</h2>
+                                @endif
                                 <p class="tm-lead">Поможем с заказом, доставкой или товаром. Опишите ситуацию — менеджер получит обращение в Telegram и свяжется с вами.</p>
                             </div>
                             <div class="tm-page-head__actions">

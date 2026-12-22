@@ -19,7 +19,7 @@
         <div class="row g-4 align-items-stretch">
             <div class="col-lg-5">
                 <div class="info-card h-100 d-flex align-items-center justify-content-center bg-white">
-                    <img src="/icon/logo-test.png" alt="T-MARKET" class="img-fluid" style="max-height: 260px; object-fit: contain;">
+                    <img src="/icon/logo-test.png" alt="T-MARKET" class="img-fluid" width="819" height="819" style="max-height: 260px; object-fit: contain;">
                 </div>
             </div>
             <div class="col-lg-7">
