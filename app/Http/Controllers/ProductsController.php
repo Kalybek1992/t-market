@@ -509,9 +509,60 @@ class ProductsController extends Controller
             abort(404);
         }
 
+        $sortOptions = [
+            'popular' => 'Сначала популярные',
+            'new' => 'Новинки',
+            'price_asc' => 'Цена ниже',
+            'price_desc' => 'Цена выше',
+            'rating' => 'По рейтингу',
+            'default' => 'По умолчанию',
+        ];
+
+        $sort = (string) $request->query('sort', 'popular');
+        if (!isset($sortOptions[$sort])) {
+            $sort = 'popular';
+        }
+
+        $query = DB::table('products as p')
+            ->leftJoin('product_ratings as pr', 'pr.product_id', '=', 'p.id')
+            ->leftJoin('product_images as pi', 'pi.product_id', '=', 'p.id')
+            ->where('p.shop_id', $id)
+            ->select([
+                'p.*',
+                'pi.image_urls as image_urls',
+                'pr.rating as rating',
+            ]);
+
+        if ($sort === 'new') {
+            $query->orderByDesc('p.created_at')->orderByDesc('p.id');
+        } elseif ($sort === 'price_asc') {
+            $query->orderBy('p.price', 'asc')->orderBy('p.id');
+        } elseif ($sort === 'price_desc') {
+            $query->orderBy('p.price', 'desc')->orderBy('p.id');
+        } elseif ($sort === 'rating') {
+            $query->orderByDesc('pr.rating')->orderByDesc('p.id');
+        } elseif ($sort === 'default') {
+            $query->orderByDesc('p.sort_order')->orderByDesc('p.id');
+        } else {
+            $sales = DB::table('orders')
+                ->selectRaw('product_id, SUM(quantity) as sold_qty')
+                ->groupBy('product_id');
+            $query->leftJoinSub($sales, 'sales', function ($join) {
+                $join->on('sales.product_id', '=', 'p.id');
+            })->orderByRaw('COALESCE(sales.sold_qty, 0) DESC')->orderByDesc('p.id');
+        }
+
+        $products = $query->limit(120)->get()->all();
+        $totalShopProducts = DB::table('products')->where('shop_id', $id)->count();
+
         return view('Shops.shop_page', [
             'shop' => $shop,
-            'products' => ProductsLM::getProductsByShop($id, 100),
+            'products' => $products,
+            'filters' => [
+                'sort' => $sort,
+            ],
+            'sortOptions' => $sortOptions,
+            'totalShopProducts' => $totalShopProducts,
         ]);
     }
 
