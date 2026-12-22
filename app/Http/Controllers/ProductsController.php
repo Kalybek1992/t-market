@@ -488,16 +488,80 @@ class ProductsController extends Controller
         }
 
         $collection = self::COLLECTIONS[$slug];
+        $collectionCategories = $collection['categories'] ?? [];
+        $collectionSubcategories = $collection['subcategories'] ?? [];
+        $collectionTypes = $collection['types'] ?? [];
         $products = ProductsLM::getCollectionProducts(
-            $collection['categories'] ?? [],
-            $collection['subcategories'] ?? [],
-            $collection['types'] ?? []
+            $collectionCategories,
+            $collectionSubcategories,
+            $collectionTypes,
+            0,
+            41
+        );
+        $hasMore = count($products) > 40;
+        if ($hasMore) {
+            $products = array_slice($products, 0, 40);
+        }
+        $totalProducts = ProductsLM::countCollectionProducts(
+            $collectionCategories,
+            $collectionSubcategories,
+            $collectionTypes
         );
 
         return view('Collections.show', [
             'slug' => $slug,
             'collection' => $collection,
             'products' => $products,
+            'hasMore' => $hasMore,
+            'totalProducts' => $totalProducts,
+        ]);
+    }
+
+    public function scrollCollection(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $request->validate([
+            'slug' => 'required|string',
+            'offset' => 'nullable|integer|min:0',
+            'limit' => 'nullable|integer|min:1|max:40',
+        ]);
+
+        $slug = (string) $request->input('slug');
+        if (!isset(self::COLLECTIONS[$slug])) {
+            return response()->json([
+                'html' => '',
+                'hasMore' => false,
+                'nextPageUrl' => null,
+            ]);
+        }
+
+        $collection = self::COLLECTIONS[$slug];
+        $limit = max(1, min(40, (int) $request->input('limit', 24)));
+        $offset = max(0, (int) $request->input('offset', 0));
+
+        $products = ProductsLM::getCollectionProducts(
+            $collection['categories'] ?? [],
+            $collection['subcategories'] ?? [],
+            $collection['types'] ?? [],
+            $offset,
+            $limit + 1
+        );
+        $hasMore = count($products) > $limit;
+        if ($hasMore) {
+            $products = array_slice($products, 0, $limit);
+        }
+
+        if (!$products) {
+            return response()->json([
+                'html' => '',
+                'hasMore' => false,
+                'nextPageUrl' => null,
+            ]);
+        }
+
+        return response()->json([
+            'html' => $this->renderProductGridChunk($products, $offset, $request),
+            'hasMore' => $hasMore,
+            'nextPageUrl' => $hasMore ? '/collections/' . rawurlencode($slug) : null,
         ]);
     }
 

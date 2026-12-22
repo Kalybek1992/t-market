@@ -173,16 +173,12 @@ class ProductsLM
         return PdoConnector::execute($build)[0] ?? [];
     }
 
-    public static function getCollectionProducts(array $categorySlugs = [], array $subcategorySlugs = [], array $typeSlugs = []): array
+    private static function collectionProductsQuery(array $categorySlugs = [], array $subcategorySlugs = [], array $typeSlugs = [])
     {
         $query = DB::table('products as p')
-            ->leftJoin('product_ratings as pr', 'pr.product_id', '=', 'p.id')
-            ->leftJoin('product_images as pi', 'pi.product_id', '=', 'p.id')
             ->leftJoin('product_categories as c', 'c.id', '=', 'p.type_id')
             ->leftJoin('subcategories as s', 's.id', '=', 'p.subcategories')
-            ->leftJoin('product_types as pt', 'pt.id', '=', 'p.types')
-            ->select(['p.*', 'pi.image_urls as image_urls', 'pr.rating as rating'])
-            ->distinct();
+            ->leftJoin('product_types as pt', 'pt.id', '=', 'p.types');
 
         $query->where(function ($subQuery) use ($categorySlugs, $subcategorySlugs, $typeSlugs) {
             if (!empty($categorySlugs)) {
@@ -196,7 +192,34 @@ class ProductsLM
             }
         });
 
-        return $query->orderByDesc('p.sort_order')->limit(80)->get()->all();
+        return $query;
+    }
+
+    public static function getCollectionProducts(array $categorySlugs = [], array $subcategorySlugs = [], array $typeSlugs = [], int $offset = 0, int $limit = 80): array
+    {
+        $query = self::collectionProductsQuery($categorySlugs, $subcategorySlugs, $typeSlugs)
+            ->leftJoin('product_ratings as pr', 'pr.product_id', '=', 'p.id')
+            ->leftJoin('product_images as pi', 'pi.product_id', '=', 'p.id')
+            ->select(['p.*', 'pi.image_urls as image_urls', 'pr.rating as rating'])
+            ->distinct()
+            ->orderByDesc('p.sort_order')
+            ->orderByDesc('p.id');
+
+        if ($offset > 0) {
+            $query->offset($offset);
+        }
+        if ($limit > 0) {
+            $query->limit($limit);
+        }
+
+        return $query->get()->all();
+    }
+
+    public static function countCollectionProducts(array $categorySlugs = [], array $subcategorySlugs = [], array $typeSlugs = []): int
+    {
+        return (int) self::collectionProductsQuery($categorySlugs, $subcategorySlugs, $typeSlugs)
+            ->distinct()
+            ->count('p.id');
     }
 
     public static function getProductsByShop(int $shopId, int $limit = 100): array

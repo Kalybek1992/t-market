@@ -14,7 +14,7 @@
                 <p class="page-subtitle">{{ $collection['subtitle'] }}</p>
             </div>
             <span class="badge rounded-pill fs-6 px-3 py-2" style="background:#e6f4ec;color:#008148;">
-                {{ count($products) }} {{ plural_ru(count($products), 'товар', 'товара', 'товаров') }}
+                {{ $totalProducts ?? count($products) }} {{ plural_ru($totalProducts ?? count($products), 'товар', 'товара', 'товаров') }}
             </span>
         </div>
 
@@ -26,7 +26,30 @@
                 <a href="{{ url('/catalog') }}" class="btn btn-brand">Перейти в каталог</a>
             </div>
         @else
-            @include('Products.products', ['products' => $products, 'productsTitle' => ''])
+            @include('Products.products', ['products' => $products, 'productsTitle' => '', 'hasMore' => !empty($hasMore)])
+
+            <div class="catalog-load-more-wrap" data-collection-more-wrap @if(empty($hasMore)) hidden @endif>
+                <button type="button" class="catalog-load-more-btn" data-collection-more>
+                    <span class="catalog-load-more-spinner" aria-hidden="true"></span>
+                    <span data-collection-more-label>Показать ещё</span>
+                </button>
+            </div>
         @endif
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof window.tmInitProductGridPager === 'function') {
+                window.tmInitProductGridPager({
+                    endpoint: '/products/scrollCollection',
+                    wrapSelector: '[data-collection-more-wrap]',
+                    buttonSelector: '[data-collection-more]',
+                    labelSelector: '[data-collection-more-label]',
+                    payload: () => ({
+                        slug: @json($slug)
+                    })
+                });
+            }
+        });
+    </script>
 @endsection

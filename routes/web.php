@@ -26,6 +26,7 @@ Route::get('/', [ProductsController::class, 'products'])->name('home');
 Route::post('/products/scroll', [ProductsController::class, 'products'])->name('products.scroll');
 Route::post('/products/scrollShop', [ProductsController::class, 'scrollShop']);
 Route::post('/products/scrollCatalogIndex', [ProductsController::class, 'scrollCatalogIndex']);
+Route::post('/products/scrollCollection', [ProductsController::class, 'scrollCollection']);
 Route::get('/catalog', [ProductsController::class, 'catalogIndex'])->name('catalog.index');
 Route::get('/catalog/{categorySlug}/{subcategorySlug?}/{typeSlug?}', [ProductsController::class, 'catalogShow'])->name('catalog.show');
 Route::get('/collections/{slug}', [ProductsController::class, 'showCollection'])->name('collection.show');
