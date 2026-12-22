@@ -89,6 +89,60 @@
             </form>
         </dialog>
 
+        <!-- Orders: cancel confirmation -->
+        <dialog class="tm-dialog tm-dialog--compact" id="tmCancelOrderDialog" aria-labelledby="tmCancelOrderTitle">
+            <div class="tm-dialog__surface">
+                <div class="tm-dialog__head">
+                    <div>
+                        <h2 id="tmCancelOrderTitle">Отменить заказ?</h2>
+                        <p class="tm-review-dialog__product" data-cancel-order-subtitle></p>
+                    </div>
+                    <button type="button" class="tm-icon-btn" data-dialog-close aria-label="Закрыть">
+                        @include('Partials.icon', ['name' => 'close'])
+                    </button>
+                </div>
+                <div class="tm-dialog__body">
+                    <p class="tm-dialog__lead">Заказ будет отменён, товары вернутся на склад. Это действие нельзя отменить.</p>
+                    <div class="tm-note tm-note--error" data-cancel-order-error role="alert" hidden>
+                        @include('Partials.icon', ['name' => 'alert-circle'])
+                        <span data-cancel-order-error-text></span>
+                    </div>
+                </div>
+                <div class="tm-dialog__foot">
+                    <button type="button" class="tm-btn tm-btn--ghost" data-dialog-close>Оставить заказ</button>
+                    <button type="button" class="tm-btn tm-btn--danger" id="tmCancelOrderConfirm">
+                        <span class="tm-btn__spinner" aria-hidden="true"></span>
+                        <span class="tm-btn__label" data-cancel-order-label>Отменить заказ</span>
+                    </button>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- Orders: repeat result -->
+        <dialog class="tm-dialog tm-dialog--compact" id="tmOrderRepeatDialog" aria-labelledby="tmOrderRepeatTitle">
+            <div class="tm-dialog__surface">
+                <div class="tm-dialog__head">
+                    <div>
+                        <h2 id="tmOrderRepeatTitle">Повторить заказ</h2>
+                    </div>
+                    <button type="button" class="tm-icon-btn" data-dialog-close aria-label="Закрыть">
+                        @include('Partials.icon', ['name' => 'close'])
+                    </button>
+                </div>
+                <div class="tm-dialog__body">
+                    <p class="tm-dialog__lead" data-repeat-order-message></p>
+                    <ul class="tm-order-repeat-list" data-repeat-order-list hidden></ul>
+                </div>
+                <div class="tm-dialog__foot">
+                    <button type="button" class="tm-btn tm-btn--ghost" data-dialog-close>Закрыть</button>
+                    <a href="{{ url('/cart') }}" class="tm-btn tm-btn--primary" data-repeat-order-cart-link hidden>
+                        Перейти в корзину
+                        <span class="tm-btn__icon">@include('Partials.icon', ['name' => 'arrow-right', 'size' => 15])</span>
+                    </a>
+                </div>
+            </div>
+        </dialog>
+
 <!-- Cart dialogs -->
         <!-- Подтверждение очистки корзины -->
         <dialog class="tm-dialog tm-dialog--compact" id="clearCartDialog" aria-labelledby="clearCartTitle">

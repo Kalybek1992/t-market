@@ -139,6 +139,8 @@ Route::get('/user/userProfile', [UserProfileController::class, 'userProfile'])
 Route::get('/orders', [UserProfileController::class, 'orders'])
     ->middleware('userProfile')
     ->name('orders');
+Route::post('/orders/cancel', [UserProfileController::class, 'cancelOrder'])->name('orders.cancel');
+Route::post('/orders/repeat', [UserProfileController::class, 'repeatOrder'])->name('orders.repeat');
 
 // TODO Notifications
 Route::get('/notifications', [NotificationsController::class, 'index'])

@@ -38,12 +38,15 @@
     
             $ordersList = is_array($orders ?? null) ? $orders : (array) ($orders ?? []);
             $statusMap = [];
-            foreach ([0, 1, 2, 3] as $statusValue) {
+            foreach ([0, 1, 2, 3, 4] as $statusValue) {
                 $statusMap[$statusValue] = order_status_meta($statusValue);
             }
-    
+
             $orderGroups = group_user_orders($ordersList);
-            $statusCounts = ['all' => count($orderGroups), 'processed' => 0, 'paid' => 0, 'transit' => 0, 'pickup' => 0];
+            $statusCounts = ['all' => count($orderGroups), 'processed' => 0, 'paid' => 0, 'transit' => 0, 'pickup' => 0, 'cancelled' => 0];
+            $orderHistoryMap = function_exists('order_status_history_map')
+                ? order_status_history_map(array_map(static fn ($orderGroup) => (int) ($orderGroup['anchor'] ?? 0), $orderGroups))
+                : [];
             foreach ($orderGroups as $orderGroup) {
                 $statusKey = (int) ($orderGroup['status'] ?? 0);
                 $statusClass = $statusMap[$statusKey]['class'] ?? 'processed';
@@ -86,6 +89,7 @@
                 'paid' => 'Оплачены',
                 'transit' => 'В пути',
                 'pickup' => 'В пункте выдачи',
+                'cancelled' => 'Отменённые',
             ];
     
             $recipientPhone = $formatOrderPhone($user->phone ?? '');
@@ -154,7 +158,7 @@
                                                 $groupQuantity = (int) ($group['quantity'] ?? 0);
                                                 $isSingleProductOrder = !$isCartGroup && $groupItemsCount === 1;
                                                 $groupPickupPoint = $groupStatus === 3 ? $userPickupPoint : null;
-                                                $singleItemReview = ($groupStatus >= 3 && $firstItem)
+                                                $singleItemReview = ($groupStatus === 3 && $firstItem)
                                                     ? ($userProductReviews[(int) ($firstItem->product_id ?? 0)] ?? null)
                                                     : null;
                                                 $singleItemOrderId = (int) ($firstItem->order_id ?? $groupAnchor);
@@ -173,6 +177,10 @@
                                                 $orderQuestionAria = ($isSingleProductOrder && $firstItem)
                                                     ? 'Задать вопрос по товару'
                                                     : 'Задать вопрос по заказу';
+                                                $isCancelled = $groupStatus === 4;
+                                                $timeline = function_exists('order_status_timeline')
+                                                    ? order_status_timeline($groupAnchor, $groupStatus, $groupDateTs, $orderHistoryMap)
+                                                    : [];
                                             @endphp
             
                                             <details class="tm-order-detail" id="order-{{ $groupAnchor }}" data-status="{{ $statusInfo['class'] }}">
@@ -221,13 +229,15 @@
                                                                         <span class="tm-order-detail__value">{{ $groupDate }}</span>
                                                                     </div>
                                                                     <div class="tm-order-detail__top-field tm-order-detail__top-field--price">
-                                                                        <span class="tm-order-detail__label">{{ $groupStatus >= 1 ? 'Оплачено' : 'К оплате после обработки заказа' }}</span>
+                                                                        <span class="tm-order-detail__label">{{ $isCancelled ? 'Заказ отменён' : ($groupStatus >= 1 ? 'Оплачено' : 'К оплате после обработки заказа') }}</span>
                                                                         <span class="tm-order-detail__value tm-order-detail__price">{{ number_format($groupTotal, 0, ',', ' ') }} KGS</span>
-                                                                        <span class="tm-order-detail__pay-note">Оплата после обработки заказа</span>
+                                                                        @if(!$isCancelled)
+                                                                            <span class="tm-order-detail__pay-note">Оплата после обработки заказа</span>
+                                                                        @endif
                                                                     </div>
                                                                 </div>
 
-                                                                @if($groupStatus >= 3 && $isSingleProductOrder && $firstItem)
+                                                                @if($groupStatus === 3 && $isSingleProductOrder && $firstItem)
                                                                     <div class="tm-order-detail__top-review">
                                                                         @if($singleItemReview)
                                                                             <span class="tm-order-review-status">
@@ -266,6 +276,13 @@
                                                                 @endif
                                                             </div>
 
+                                                            @if($timeline)
+                                                                <div class="tm-order-detail__timeline-block">
+                                                                    <span class="tm-order-detail__label">Статус заказа</span>
+                                                                    @include('Partials.order_timeline', ['timeline' => $timeline])
+                                                                </div>
+                                                            @endif
+
                                                             @if($isSingleProductOrder && $singleItemAttributes)
                                                                 <div class="tm-order-detail__characteristics">
                                                                     <span class="tm-order-detail__label">Характеристики</span>
@@ -287,7 +304,7 @@
                                                                             $itemAttributes = $decodeOrderAttributes($item->product_attributes ?? null);
                                                                             $itemProductId = (int) ($item->product_id ?? 0);
                                                                             $itemOrderId = (int) ($item->order_id ?? $groupAnchor);
-                                                                            $itemReview = $groupStatus >= 3
+                                                                            $itemReview = $groupStatus === 3
                                                                                 ? ($userProductReviews[$itemProductId] ?? null)
                                                                                 : null;
                                                                         @endphp
@@ -305,7 +322,7 @@
                                                                                         @endforeach
                                                                                     </div>
                                                                                 @endif
-                                                                                @if($groupStatus >= 3 && $itemReview)
+                                                                                @if($groupStatus === 3 && $itemReview)
                                                                                     <div class="tm-order-review-inline">
                                                                                         <span class="tm-order-review-status">
                                                                                             @for($star = 1; $star <= 5; $star++)
@@ -325,7 +342,7 @@
                                                                                     </div>
                                                                                 @endif
                                                                             </div>
-                                                                            @if($groupStatus >= 3 && !$itemReview)
+                                                                            @if($groupStatus === 3 && !$itemReview)
                                                                                 <div class="tm-order-product__actions">
                                                                                     <button type="button"
                                                                                             class="tm-btn tm-btn--primary tm-btn--sm tm-order-review-btn"
@@ -370,7 +387,9 @@
 
                                                             <div class="tm-order-detail__pickup-section">
                                                                 <span class="tm-order-detail__label">Пункт выдачи</span>
-                                                                @if($groupPickupPoint)
+                                                                @if($isCancelled)
+                                                                    <span class="tm-order-detail__value">Заказ отменён — доставка не осуществляется</span>
+                                                                @elseif($groupPickupPoint)
                                                                     <div class="tm-order-detail__pickup">
                                                                         <div class="tm-order-detail__pickup-info">
                                                                             <span class="tm-order-detail__value">
@@ -398,13 +417,35 @@
                                                                     @include('Partials.icon', ['name' => 'shield-check'])
                                                                     {{ $statusInfo['note'] }}
                                                                 </span>
-                                                                <a class="tm-order-ask"
-                                                                   href="{{ $orderQuestionUrl }}"
-                                                                   aria-label="{{ $orderQuestionAria }}"
-                                                                   title="{{ $orderQuestionAria }}">
-                                                                    @include('Partials.icon', ['name' => 'support', 'size' => 15])
-                                                                    <span class="tm-order-ask__label">Задать вопрос</span>
-                                                                </a>
+                                                                <div class="tm-order-detail__footer-actions">
+                                                                    <button type="button"
+                                                                            class="tm-btn tm-btn--secondary tm-btn--sm tm-order-action-btn"
+                                                                            data-order-repeat
+                                                                            data-order-id="{{ $groupAnchor }}"
+                                                                            data-order-anchor="{{ $groupAnchor }}">
+                                                                        <span class="tm-btn__spinner" aria-hidden="true"></span>
+                                                                        @include('Partials.icon', ['name' => 'refresh', 'size' => 15])
+                                                                        <span class="tm-btn__label" data-order-action-label>Повторить заказ</span>
+                                                                    </button>
+                                                                    @if(in_array($groupStatus, [0, 1], true))
+                                                                        <button type="button"
+                                                                                class="tm-btn tm-btn--ghost tm-btn--sm tm-order-action-btn tm-order-cancel-btn"
+                                                                                data-order-cancel
+                                                                                data-order-id="{{ $groupAnchor }}"
+                                                                                data-order-anchor="{{ $groupAnchor }}"
+                                                                                data-order-title="Заказ № {{ $groupAnchor }}">
+                                                                            @include('Partials.icon', ['name' => 'close', 'size' => 15])
+                                                                            <span class="tm-btn__label">Отменить заказ</span>
+                                                                        </button>
+                                                                    @endif
+                                                                    <a class="tm-order-ask"
+                                                                       href="{{ $orderQuestionUrl }}"
+                                                                       aria-label="{{ $orderQuestionAria }}"
+                                                                       title="{{ $orderQuestionAria }}">
+                                                                        @include('Partials.icon', ['name' => 'support', 'size' => 15])
+                                                                        <span class="tm-order-ask__label">Задать вопрос</span>
+                                                                    </a>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </details>

@@ -73,7 +73,7 @@ class ReviewController extends Controller
             ], 422);
         }
 
-        if ((int) ($order->status ?? 0) < 3) {
+        if ((int) ($order->status ?? 0) !== 3) {
             return response()->json([
                 'error' => 'order_not_pickup',
                 'message' => 'Отзыв можно оставить после того, как заказ поступит в пункт выдачи.',

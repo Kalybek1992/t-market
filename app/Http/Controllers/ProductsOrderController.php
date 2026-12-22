@@ -98,7 +98,8 @@ class ProductsOrderController extends Controller
                     ], 409)];
                 }
 
-                DB::table('orders')->insert([
+                $now = time();
+                $orderId = DB::table('orders')->insertGetId([
                     'user_id' => $check_user->id,
                     'product_id' => $productId,
                     'quantity' => $quantity,
@@ -108,8 +109,18 @@ class ProductsOrderController extends Controller
                     'delivery_fee' => 0,
                     'total_amount' => (float) $productRow->price * $quantity,
                     'product_attributes' => json_encode($attributes, JSON_UNESCAPED_UNICODE),
-                    'created_at' => time(),
+                    'created_at' => $now,
                 ]);
+
+                try {
+                    DB::table('order_status_history')->insert([
+                        'order_id' => (int) $orderId,
+                        'user_id' => (int) $check_user->id,
+                        'status' => 0,
+                        'changed_at' => $now,
+                    ]);
+                } catch (\Throwable $e) {
+                }
 
                 return ['ok' => true];
             }, 3);
@@ -234,7 +245,6 @@ class ProductsOrderController extends Controller
                 }
 
                 $cart_items_insert = [];
-                $cart_orders_insert = [];
                 $total_amount = 0;
                 $quantity = 0;
 
@@ -253,7 +263,7 @@ class ProductsOrderController extends Controller
                         'created_at' => $time,
                     ];
 
-                    $cart_orders_insert[] = [
+                    $orderId = DB::table('orders')->insertGetId([
                         'user_id' => $check_user->id,
                         'product_id' => $pid,
                         'quantity' => $itemQty,
@@ -264,14 +274,23 @@ class ProductsOrderController extends Controller
                         'product_attributes' => $item->product_attributes,
                         'total_amount' => $itemQty * $itemPrice,
                         'created_at' => $time,
-                    ];
+                    ]);
+
+                    try {
+                        DB::table('order_status_history')->insert([
+                            'order_id' => (int) $orderId,
+                            'user_id' => (int) $check_user->id,
+                            'status' => 0,
+                            'changed_at' => $time,
+                        ]);
+                    } catch (\Throwable $e) {
+                    }
 
                     $quantity += $itemQty;
                     $total_amount += $itemQty * $itemPrice;
                 }
 
                 DB::table('cart_items_order')->insert($cart_items_insert);
-                DB::table('orders')->insert($cart_orders_insert);
                 DB::table('cart_items')->where('basket_id', $basketId)->delete();
 
                 return [

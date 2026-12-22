@@ -765,6 +765,249 @@
         }
 
         /* ==================================================================
+           Orders · M9: repeat order, cancel order, status refresh
+           ================================================================== */
+        const tOrder = (text) => (typeof window.tmT === 'function' ? window.tmT(text) : text);
+        const ORDER_TOAST_KEY = 'tmOrderToast';
+        const ORDER_OPEN_KEY = 'tmOrderOpen';
+
+        try {
+            const pendingOrderToast = window.sessionStorage.getItem(ORDER_TOAST_KEY);
+            if (pendingOrderToast) {
+                window.sessionStorage.removeItem(ORDER_TOAST_KEY);
+                showToast(tOrder(pendingOrderToast));
+            }
+            const pendingOrderOpen = window.sessionStorage.getItem(ORDER_OPEN_KEY);
+            if (pendingOrderOpen) {
+                window.sessionStorage.removeItem(ORDER_OPEN_KEY);
+                const pendingTarget = document.getElementById(`order-${pendingOrderOpen}`);
+                if (pendingTarget && pendingTarget.tagName === 'DETAILS') {
+                    pendingTarget.open = true;
+                }
+            }
+        } catch (error) {
+        }
+
+        const cancelDialog = root.querySelector('#tmCancelOrderDialog');
+        const cancelSubtitle = cancelDialog?.querySelector('[data-cancel-order-subtitle]');
+        const cancelError = cancelDialog?.querySelector('[data-cancel-order-error]');
+        const cancelErrorText = cancelDialog?.querySelector('[data-cancel-order-error-text]');
+        const cancelConfirm = root.querySelector('#tmCancelOrderConfirm');
+        const cancelConfirmLabel = cancelDialog?.querySelector('[data-cancel-order-label]');
+        let cancelOrderId = 0;
+        let cancelInProgress = false;
+
+        function setCancelError(message) {
+            if (!cancelError || !cancelErrorText) return;
+            const hasError = Boolean(message);
+            cancelError.hidden = !hasError;
+            cancelErrorText.textContent = hasError ? message : '';
+        }
+
+        function setCancelLoading(loading) {
+            cancelInProgress = loading;
+            if (!cancelConfirm) return;
+            cancelConfirm.classList.toggle('is-loading', loading);
+            cancelConfirm.disabled = loading;
+            cancelConfirm.setAttribute('aria-busy', loading ? 'true' : 'false');
+            if (cancelConfirmLabel) {
+                if (!cancelConfirm.dataset.defaultLabel) {
+                    cancelConfirm.dataset.defaultLabel = cancelConfirmLabel.textContent;
+                }
+                cancelConfirmLabel.textContent = loading
+                    ? (cancelConfirm.dataset.loadingLabel || tOrder('Отменяем…'))
+                    : cancelConfirm.dataset.defaultLabel;
+            }
+        }
+
+        root.querySelectorAll('[data-order-cancel]').forEach((button) => {
+            button.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                cancelOrderId = Number(button.dataset.orderId || 0);
+                if (!cancelOrderId) return;
+                setCancelError('');
+                setCancelLoading(false);
+                if (cancelSubtitle) {
+                    cancelSubtitle.textContent = `${tOrder('Заказ №')} ${cancelOrderId}`;
+                }
+                if (cancelDialog && typeof cancelDialog.showModal === 'function') {
+                    cancelDialog.showModal();
+                    cancelConfirm?.focus();
+                }
+            });
+        });
+
+        cancelDialog?.addEventListener('close', () => {
+            cancelInProgress = false;
+            setCancelLoading(false);
+            setCancelError('');
+        });
+
+        cancelConfirm?.addEventListener('click', () => {
+            if (cancelInProgress || !cancelOrderId) return;
+            setCancelError('');
+            setCancelLoading(true);
+
+            fetch('/orders/cancel', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({ order_id: cancelOrderId }),
+            })
+                .then(async (response) => {
+                    const result = await readJsonResponse(response);
+                    if (!result.ok || !result.data.ok) {
+                        const requestError = new Error(serverErrorMessage(result.data, 'Не удалось отменить заказ. Попробуйте ещё раз.'));
+                        requestError.data = result.data;
+                        throw requestError;
+                    }
+                    return result.data;
+                })
+                .then(() => {
+                    const cancelledId = cancelOrderId;
+                    try {
+                        window.sessionStorage.setItem(ORDER_TOAST_KEY, 'Заказ отменён');
+                        window.sessionStorage.setItem(ORDER_OPEN_KEY, String(cancelledId));
+                    } catch (error) {
+                    }
+                    cancelDialog?.close();
+                    window.location.hash = `order-${cancelledId}`;
+                    window.location.reload();
+                })
+                .catch((error) => {
+                    setCancelLoading(false);
+                    const message = friendlyErrorMessage(error, 'Не удалось отменить заказ. Попробуйте ещё раз.');
+                    setCancelError(tOrder(message));
+                    if (cancelError && !cancelError.hidden) {
+                        cancelError.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+                    }
+                });
+        });
+
+        const repeatDialog = root.querySelector('#tmOrderRepeatDialog');
+        const repeatMessage = repeatDialog?.querySelector('[data-repeat-order-message]');
+        const repeatList = repeatDialog?.querySelector('[data-repeat-order-list]');
+        const repeatCartLink = repeatDialog?.querySelector('[data-repeat-order-cart-link]');
+
+        function setRepeatLoading(button, loading) {
+            button.classList.toggle('is-loading', loading);
+            button.disabled = loading;
+            button.setAttribute('aria-busy', loading ? 'true' : 'false');
+            const label = button.querySelector('[data-order-action-label]');
+            if (label) {
+                if (!button.dataset.defaultLabel) {
+                    button.dataset.defaultLabel = label.textContent;
+                }
+                label.textContent = loading
+                    ? (button.dataset.loadingLabel || tOrder('Добавляем…'))
+                    : button.dataset.defaultLabel;
+            }
+        }
+
+        function openRepeatResult(message, rows, showCartLink) {
+            if (!repeatMessage) return;
+            repeatMessage.textContent = message;
+            if (repeatList) {
+                repeatList.innerHTML = '';
+                rows.forEach((row) => {
+                    const item = document.createElement('li');
+                    item.textContent = row;
+                    repeatList.appendChild(item);
+                });
+                repeatList.hidden = rows.length === 0;
+            }
+            if (repeatCartLink) repeatCartLink.hidden = !showCartLink;
+            if (repeatDialog && typeof repeatDialog.showModal === 'function') {
+                repeatDialog.showModal();
+            }
+        }
+
+        function updateCartBadges(totalCount) {
+            const count = Math.max(0, Number(totalCount) || 0);
+            const headerBadge = document.getElementById('basket-count');
+            if (headerBadge) {
+                headerBadge.textContent = String(count);
+                headerBadge.classList.toggle('active', count > 0);
+            }
+            root.querySelectorAll('[data-cabinet-badge="cart"]').forEach((badge) => {
+                badge.textContent = String(count);
+                badge.hidden = count <= 0;
+            });
+        }
+
+        root.querySelectorAll('[data-order-repeat]').forEach((button) => {
+            button.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (button.classList.contains('is-loading')) return;
+                const orderId = Number(button.dataset.orderId || 0);
+                if (!orderId) return;
+                setRepeatLoading(button, true);
+
+                fetch('/orders/repeat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({ order_id: orderId }),
+                })
+                    .then(async (response) => {
+                        const result = await readJsonResponse(response);
+                        if (!result.ok || !result.data.ok) {
+                            const requestError = new Error(serverErrorMessage(result.data, 'Не удалось повторить заказ. Попробуйте ещё раз.'));
+                            requestError.data = result.data;
+                            throw requestError;
+                        }
+                        return result.data;
+                    })
+                    .then((data) => {
+                        setRepeatLoading(button, false);
+                        if (typeof data.cart_quantity !== 'undefined') {
+                            updateCartBadges(data.cart_quantity);
+                        }
+
+                        const added = Number(data.added_positions || 0);
+                        const skipped = Array.isArray(data.skipped) ? data.skipped : [];
+                        const partial = Array.isArray(data.partial) ? data.partial : [];
+                        const rows = [];
+
+                        partial.forEach((entry) => {
+                            rows.push(`${entry.name}: ${tOrder('добавлено')} ${entry.added} ${tOrder('из')} ${entry.requested} ${tOrder('шт.')} (${tOrder('в наличии')} ${entry.available} ${tOrder('шт.')})`);
+                        });
+                        skipped.forEach((entry) => {
+                            const name = entry.name || `${tOrder('Товар')} #${entry.product_id || ''}`;
+                            const reason = entry.reason === 'out_of_stock' || entry.reason === 'unavailable'
+                                ? tOrder('Нет в наличии')
+                                : tOrder('В корзине уже максимум');
+                            rows.push(`${name}: ${reason}`);
+                        });
+
+                        let message;
+                        if (added > 0 && rows.length === 0) {
+                            message = tOrder('Товары из заказа добавлены в корзину');
+                        } else if (added > 0) {
+                            message = tOrder('В корзину добавлена часть товаров');
+                        } else {
+                            message = tOrder('Товары из заказа сейчас недоступны');
+                        }
+
+                        openRepeatResult(message, rows, added > 0);
+                    })
+                    .catch((error) => {
+                        setRepeatLoading(button, false);
+                        const message = friendlyErrorMessage(error, 'Не удалось повторить заказ. Попробуйте ещё раз.');
+                        openRepeatResult(tOrder(message), [], false);
+                    });
+            });
+        });
+
+        /* ==================================================================
            Checkout · quantity + summary + real submit
            ================================================================== */
         const checkoutGrid = root.querySelector('.tm-checkout-grid');

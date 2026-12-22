@@ -601,9 +601,140 @@ if (!function_exists('order_status_meta')) {
                 'icon' => 'package',
                 'note' => 'Заказ ожидает вас в пункте выдачи',
             ],
+            4 => [
+                'class' => 'cancelled',
+                'label' => 'Заказ отменён',
+                'icon' => 'close',
+                'note' => 'Заказ отменён. Товары возвращены на склад, вы можете повторить заказ.',
+            ],
         ];
 
         return $map[$status] ?? $map[0];
+    }
+}
+
+if (!function_exists('order_status_history_map')) {
+    function order_status_history_map(array $orderIds): array
+    {
+        $orderIds = array_values(array_filter(array_map('intval', $orderIds), static fn ($id) => $id > 0));
+        if (!$orderIds) {
+            return [];
+        }
+
+        try {
+            $rows = \Illuminate\Support\Facades\DB::table('order_status_history')
+                ->whereIn('order_id', $orderIds)
+                ->orderBy('changed_at')
+                ->orderBy('id')
+                ->get(['order_id', 'status', 'changed_at'])
+                ->all();
+        } catch (\Throwable $e) {
+            return [];
+        }
+
+        $map = [];
+        foreach ($rows as $row) {
+            $map[(int) $row->order_id][] = [
+                'status' => (int) $row->status,
+                'changed_at' => (int) $row->changed_at,
+            ];
+        }
+
+        return $map;
+    }
+}
+
+if (!function_exists('order_status_timeline')) {
+    function order_status_timeline(int $orderAnchor, int $currentStatus, int $createdAt, array $historyMap = []): array
+    {
+        $labels = [
+            0 => 'В обработке',
+            1 => 'Оплачен',
+            2 => 'В пути',
+            3 => 'В пункте выдачи',
+            4 => 'Отменён',
+        ];
+
+        if (!in_array($currentStatus, [0, 1, 2, 3, 4], true)) {
+            $currentStatus = 0;
+        }
+
+        $dates = [];
+        foreach (($historyMap[$orderAnchor] ?? []) as $row) {
+            $status = (int) ($row['status'] ?? 0);
+            if (isset($labels[$status]) && !isset($dates[$status])) {
+                $dates[$status] = (int) ($row['changed_at'] ?? 0);
+            }
+        }
+
+        $formatDate = static function (?int $timestamp): ?string {
+            $timestamp = (int) $timestamp;
+            if ($timestamp <= 0) {
+                return null;
+            }
+            try {
+                return (new DateTimeImmutable('@' . $timestamp))
+                    ->setTimezone(new DateTimeZone('Asia/Bishkek'))
+                    ->format('d.m.Y, H:i');
+            } catch (Throwable $e) {
+                return date('d.m.Y, H:i', $timestamp);
+            }
+        };
+
+        if ($currentStatus === 4) {
+            $maxReached = 0;
+            foreach (($historyMap[$orderAnchor] ?? []) as $row) {
+                $status = (int) ($row['status'] ?? 0);
+                if ($status >= 0 && $status <= 3 && $status > $maxReached) {
+                    $maxReached = $status;
+                }
+            }
+
+            $cancelledSteps = [];
+            for ($status = 0; $status <= $maxReached; $status++) {
+                $cancelledSteps[] = [
+                    'status' => $status,
+                    'label' => $labels[$status],
+                    'state' => 'done',
+                    'date' => $formatDate($status === 0 ? ($dates[0] ?? $createdAt) : ($dates[$status] ?? null)),
+                ];
+            }
+            $cancelledSteps[] = [
+                'status' => 4,
+                'label' => $labels[4],
+                'state' => 'cancelled',
+                'date' => $formatDate($dates[4] ?? null),
+            ];
+
+            return $cancelledSteps;
+        }
+
+        $steps = [];
+        for ($status = 0; $status <= 3; $status++) {
+            if ($status < $currentStatus) {
+                $state = 'done';
+            } elseif ($status === $currentStatus) {
+                $state = 'current';
+            } else {
+                $state = 'upcoming';
+            }
+
+            $dateTs = null;
+            if ($state !== 'upcoming') {
+                $dateTs = $status === 0
+                    ? ($dates[0] ?? $createdAt)
+                    : ($dates[$status] ?? null);
+            }
+
+            $steps[] = [
+                'status' => $status,
+                'label' => $labels[$status],
+                'state' => $state,
+                'date' => $formatDate($dateTs),
+            ];
+        }
+
+        return $steps;
     }
 }
 

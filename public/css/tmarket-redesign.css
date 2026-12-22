@@ -6025,3 +6025,177 @@ a.tm-order-detail__name:focus-visible {
         gap: 14px 10px;
     }
 }
+
+/* ==========================================================================
+   Orders: M9 — status timeline, repeat and cancel actions
+   ========================================================================== */
+
+.tm-order-detail__timeline-block {
+    margin: 0 0 14px;
+}
+
+.tm-order-detail__timeline-block > .tm-order-detail__label {
+    margin-bottom: 6px;
+}
+
+.tm-order-timeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--tm-line);
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.tm-order-timeline__step {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+}
+
+.tm-order-timeline__step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 22px;
+    right: -12px;
+    height: 2px;
+    background: var(--tm-line);
+}
+
+.tm-order-timeline__step.is-done::after {
+    background: var(--tm-accent);
+}
+
+.tm-order-timeline__dot {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--tm-line);
+    border-radius: 50%;
+    background: #ffffff;
+    box-sizing: border-box;
+}
+
+.tm-order-timeline__step.is-done .tm-order-timeline__dot {
+    border-color: var(--tm-accent);
+    background: var(--tm-accent);
+}
+
+.tm-order-timeline__step.is-current .tm-order-timeline__dot {
+    border-color: var(--tm-accent);
+    box-shadow: 0 0 0 3px rgba(0, 129, 72, 0.14);
+}
+
+.tm-order-timeline__step.is-cancelled .tm-order-timeline__dot {
+    border-color: var(--tm-red);
+    background: var(--tm-red);
+}
+
+.tm-order-timeline__content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.tm-order-timeline__label {
+    color: var(--tm-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.tm-order-timeline__date {
+    color: var(--tm-muted);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.tm-order-timeline__step.is-upcoming .tm-order-timeline__label {
+    color: var(--tm-muted);
+    font-weight: 500;
+}
+
+.tm-order-timeline__step.is-cancelled .tm-order-timeline__label {
+    color: var(--tm-red);
+}
+
+.tm-order-detail__footer-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.tm-order-detail__footer-actions .tm-order-ask {
+    margin-left: 0;
+}
+
+.tm-order-action-btn {
+    gap: 7px;
+}
+
+.tm-order-action-btn .tm-btn__spinner {
+    display: none;
+}
+
+.tm-order-action-btn.is-loading .tm-btn__spinner {
+    display: inline-block;
+}
+
+.tm-order-action-btn.is-loading > .tm-icon {
+    display: none;
+}
+
+.tm-order-cancel-btn {
+    color: var(--tm-red);
+    border-color: rgba(156, 53, 45, 0.2);
+}
+
+.tm-order-cancel-btn:hover,
+.tm-order-cancel-btn:focus-visible {
+    background: var(--tm-red-bg);
+    border-color: rgba(156, 53, 45, 0.4);
+    color: var(--tm-red);
+}
+
+.tm-order-repeat-list {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--tm-ink-2);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.tm-order-repeat-list li {
+    padding: 8px 10px;
+    border: 1px solid var(--tm-line);
+    border-radius: 10px;
+    background: var(--tm-surface-soft);
+}
+
+@media (max-width: 768px) {
+    .tm-order-timeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 14px;
+    }
+
+    .tm-order-timeline__step:not(:last-child)::after {
+        display: none;
+    }
+
+    .tm-order-detail__footer-actions {
+        width: 100%;
+        margin-left: 0;
+    }
+}
