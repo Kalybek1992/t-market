@@ -943,9 +943,25 @@
         </div>
 
         <div class="header-lang">
-            <div class="lang-switch" role="group" aria-label="Язык сайта">
-                <a class="lang-switch__item {{ ($current_locale ?? 'ru') === 'ru' ? 'is-active' : '' }}" href="{{ url('/language/ru') }}?redirect={{ urlencode(request()->fullUrl()) }}" title="Русский язык" @if(($current_locale ?? 'ru') === 'ru') aria-current="true" @endif>RU</a>
-                <a class="lang-switch__item {{ ($current_locale ?? 'ru') === 'ky' ? 'is-active' : '' }}" href="{{ url('/language/ky') }}?redirect={{ urlencode(request()->fullUrl()) }}" title="Кыргыз тили" @if(($current_locale ?? 'ru') === 'ky') aria-current="true" @endif>KY</a>
+            <div class="lang-dropdown header-user" data-lang-dropdown>
+                <button type="button"
+                        class="lang-dropdown__toggle"
+                        aria-label="Язык сайта"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                        title="{{ ($current_locale ?? 'ru') === 'ky' ? 'Кыргыз тили' : 'Русский язык' }}">
+                    <span class="user__icon-img lang">{{ strtoupper($current_locale ?? 'ru') }}</span>
+                </button>
+                <div class="lang-dropdown__menu" role="menu" aria-label="Язык сайта">
+                    <a class="lang-dropdown__item {{ ($current_locale ?? 'ru') === 'ru' ? 'is-active' : '' }}"
+                       role="menuitem"
+                       href="{{ url('/language/ru') }}?redirect={{ urlencode(request()->fullUrl()) }}"
+                       @if(($current_locale ?? 'ru') === 'ru') aria-current="true" @endif>Русский</a>
+                    <a class="lang-dropdown__item {{ ($current_locale ?? 'ru') === 'ky' ? 'is-active' : '' }}"
+                       role="menuitem"
+                       href="{{ url('/language/ky') }}?redirect={{ urlencode(request()->fullUrl()) }}"
+                       @if(($current_locale ?? 'ru') === 'ky') aria-current="true" @endif>Кыргызча</a>
+                </div>
             </div>
         </div>
     </nav>
@@ -968,9 +984,25 @@
         </a>
 
         <div class="header-lang">
-            <div class="lang-switch" role="group" aria-label="Язык сайта">
-                <a class="lang-switch__item {{ ($current_locale ?? 'ru') === 'ru' ? 'is-active' : '' }}" href="{{ url('/language/ru') }}?redirect={{ urlencode(request()->fullUrl()) }}" title="Русский язык" @if(($current_locale ?? 'ru') === 'ru') aria-current="true" @endif>RU</a>
-                <a class="lang-switch__item {{ ($current_locale ?? 'ru') === 'ky' ? 'is-active' : '' }}" href="{{ url('/language/ky') }}?redirect={{ urlencode(request()->fullUrl()) }}" title="Кыргыз тили" @if(($current_locale ?? 'ru') === 'ky') aria-current="true" @endif>KY</a>
+            <div class="lang-dropdown header-user" data-lang-dropdown>
+                <button type="button"
+                        class="lang-dropdown__toggle"
+                        aria-label="Язык сайта"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                        title="{{ ($current_locale ?? 'ru') === 'ky' ? 'Кыргыз тили' : 'Русский язык' }}">
+                    <span class="user__icon-img lang">{{ strtoupper($current_locale ?? 'ru') }}</span>
+                </button>
+                <div class="lang-dropdown__menu" role="menu" aria-label="Язык сайта">
+                    <a class="lang-dropdown__item {{ ($current_locale ?? 'ru') === 'ru' ? 'is-active' : '' }}"
+                       role="menuitem"
+                       href="{{ url('/language/ru') }}?redirect={{ urlencode(request()->fullUrl()) }}"
+                       @if(($current_locale ?? 'ru') === 'ru') aria-current="true" @endif>Русский</a>
+                    <a class="lang-dropdown__item {{ ($current_locale ?? 'ru') === 'ky' ? 'is-active' : '' }}"
+                       role="menuitem"
+                       href="{{ url('/language/ky') }}?redirect={{ urlencode(request()->fullUrl()) }}"
+                       @if(($current_locale ?? 'ru') === 'ky') aria-current="true" @endif>Кыргызча</a>
+                </div>
             </div>
         </div>
     </div>
@@ -1433,48 +1465,92 @@
         margin-right: 20px; /* отступ справа */
     }
 
-    .lang-switch {
+    .lang-dropdown {
+        position: relative;
         display: inline-flex;
         align-items: center;
-        gap: 2px;
-        padding: 3px;
+    }
+
+    .lang-dropdown__toggle {
+        background: none;
+        border: 0;
+        padding: 0;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .lang-dropdown__toggle:focus-visible {
+        outline: 2px solid #008148;
+        outline-offset: 2px;
+        border-radius: 12px;
+    }
+
+    .lang-dropdown__menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        min-width: 160px;
+        padding: 6px;
         border: 1px solid #cfd8dc;
         border-radius: 12px;
         background: #ffffff;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        display: none;
+        z-index: 10050;
         box-sizing: border-box;
     }
 
-    .lang-switch__item {
-        display: inline-flex;
+    .lang-dropdown.is-open .lang-dropdown__menu {
+        display: block;
+    }
+
+    .lang-dropdown__item {
+        display: flex;
         align-items: center;
-        justify-content: center;
-        min-width: 38px;
-        height: 42px;
-        padding: 0 8px;
-        border-radius: 9px;
-        color: #69776f;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        color: #333334;
         font-size: 14px;
-        font-weight: 700;
-        line-height: 1;
+        font-weight: 500;
+        line-height: 1.3;
         text-decoration: none;
+        white-space: nowrap;
         transition: background-color 0.18s ease, color 0.18s ease;
     }
 
-    .lang-switch__item:hover {
+    .lang-dropdown__item:hover {
         background: #f2faf6;
         color: #006b3c;
     }
 
-    .lang-switch__item.is-active {
-        background: #008148;
-        color: #ffffff;
+    .lang-dropdown__item.is-active {
+        color: #008148;
+        font-weight: 700;
     }
 
-    .navbar.mob .lang-switch__item {
-        min-width: 30px;
-        height: 34px;
-        padding: 0 6px;
-        font-size: 12px;
+    .lang-dropdown__item.is-active::after {
+        content: '✓';
+        font-size: 13px;
+        line-height: 1;
+    }
+
+    .navbar.mob.lang-menu-open,
+    .navbar.mob.lang-menu-open .navbar-top {
+        overflow: visible;
+    }
+
+    .navbar.mob.lang-menu-open .navbar-top {
+        transform: none !important;
+    }
+
+    @media (max-width: 1024px) {
+        .lang-dropdown__menu {
+            top: calc(100% + 6px);
+            min-width: 146px;
+        }
     }
 
     .user__icon-img.lang {
@@ -4256,6 +4332,87 @@
         });
     });
 
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const dropdowns = Array.from(document.querySelectorAll('[data-lang-dropdown]'));
+
+        function positionDropdownMenu(dropdown) {
+            const menu = dropdown.querySelector('.lang-dropdown__menu');
+            const toggle = dropdown.querySelector('.lang-dropdown__toggle');
+            const mobNavbar = dropdown.closest('.navbar.mob');
+            if (!menu || !toggle) return;
+
+            if (!mobNavbar) {
+                menu.style.position = '';
+                menu.style.top = '';
+                menu.style.right = '';
+                return;
+            }
+
+            const toggleRect = toggle.getBoundingClientRect();
+            const search = mobNavbar.querySelector('.header-search');
+            const searchRect = search ? search.getBoundingClientRect() : null;
+            const menuTop = Math.max(toggleRect.bottom, searchRect ? searchRect.bottom : 0) + 8;
+            const menuRight = Math.max(12, window.innerWidth - toggleRect.right);
+
+            menu.style.position = 'fixed';
+            menu.style.top = Math.round(menuTop) + 'px';
+            menu.style.right = Math.round(menuRight) + 'px';
+        }
+
+        function setDropdownOpen(dropdown, open) {
+            if (!dropdown) return;
+            const toggle = dropdown.querySelector('.lang-dropdown__toggle');
+            dropdown.classList.toggle('is-open', open);
+            if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) positionDropdownMenu(dropdown);
+            const mobNavbar = dropdown.closest('.navbar.mob');
+            const anyOpen = dropdowns.some(item => item.classList.contains('is-open'));
+            if (mobNavbar) mobNavbar.classList.toggle('lang-menu-open', anyOpen);
+        }
+
+        function closeAllDropdowns(except) {
+            dropdowns.forEach(function (item) {
+                if (item !== except) setDropdownOpen(item, false);
+            });
+        }
+
+        dropdowns.forEach(function (dropdown) {
+            const toggle = dropdown.querySelector('.lang-dropdown__toggle');
+            if (!toggle) return;
+
+            toggle.addEventListener('click', function (event) {
+                event.stopPropagation();
+                const willOpen = !dropdown.classList.contains('is-open');
+                closeAllDropdowns(dropdown);
+                setDropdownOpen(dropdown, willOpen);
+            });
+
+            dropdown.querySelector('.lang-dropdown__menu')?.addEventListener('click', function (event) {
+                event.stopPropagation();
+            });
+        });
+
+        document.addEventListener('click', function () {
+            closeAllDropdowns(null);
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') closeAllDropdowns(null);
+        });
+
+        window.addEventListener('resize', function () {
+            closeAllDropdowns(null);
+        });
+
+        window.addEventListener('scroll', function () {
+            if (dropdowns.some(item => item.classList.contains('is-open'))) {
+                closeAllDropdowns(null);
+            }
+        }, { passive: true });
+    });
 </script>
 
 </body>
