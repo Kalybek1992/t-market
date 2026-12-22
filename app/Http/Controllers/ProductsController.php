@@ -501,6 +501,24 @@ class ProductsController extends Controller
         ]);
     }
 
+    public function shopsIndex()
+    {
+        $shops = DB::table('user_shop as s')
+            ->leftJoin('products as p', 'p.shop_id', '=', 's.id')
+            ->groupBy('s.id', 's.shop_name', 's.description')
+            ->orderBy('s.id')
+            ->get([
+                's.id as id',
+                's.shop_name as shop_name',
+                's.description as description',
+                DB::raw('COUNT(p.id) as products_count'),
+            ]);
+
+        return view('Shops.shops_page', [
+            'shops' => $shops,
+        ]);
+    }
+
     public function shopShow(Request $request, int $id)
     {
         $shop = DB::table('user_shop')->where('id', $id)->first();

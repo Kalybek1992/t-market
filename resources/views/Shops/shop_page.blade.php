@@ -21,7 +21,7 @@
 
 @section('content')
     <div class="container py-4 page-shell tm-shop-page">
-        @include('Partials.breadcrumbs', ['items' => [['name' => 'Каталог', 'url' => url('/catalog')], ['name' => $shop->shop_name]]])
+        @include('Partials.breadcrumbs', ['items' => [['name' => 'Магазины', 'url' => url('/shops')], ['name' => $shop->shop_name]]])
 
         <section class="tm-shop-hero" aria-labelledby="tmShopTitle">
             <div class="tm-shop-hero__cover">
@@ -35,7 +35,13 @@
                     Официальный магазин
                 </span>
                 <h1 id="tmShopTitle">{{ $shop->shop_name }}</h1>
-                <p class="tm-shop-hero__lead">Товары официального магазина {{ $shop->shop_name }} с доставкой по всем областям Кыргызстана. Оплата после обработки заказа.</p>
+                @php
+                    $shopDescription = trim((string) ($shop->description ?? ''));
+                    if ($shopDescription === '') {
+                        $shopDescription = 'Товары официального магазина ' . $shop->shop_name . ' с доставкой по всем областям Кыргызстана. Оплата после обработки заказа.';
+                    }
+                @endphp
+                <p class="tm-shop-hero__lead">{{ $shopDescription }}</p>
                 <div class="tm-shop-facts">
                     <span class="tm-shop-fact">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5 12 4l8 3.5-8 3.5-8-3.5ZM4 12l8 3.5 8-3.5M4 16.5 12 20l8-3.5"/></svg>

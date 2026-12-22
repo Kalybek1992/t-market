@@ -25,6 +25,7 @@ Route::post('/products/scrollCatalogIndex', [ProductsController::class, 'scrollC
 Route::get('/catalog', [ProductsController::class, 'catalogIndex'])->name('catalog.index');
 Route::get('/catalog/{categorySlug}/{subcategorySlug?}/{typeSlug?}', [ProductsController::class, 'catalogShow'])->name('catalog.show');
 Route::get('/collections/{slug}', [ProductsController::class, 'showCollection'])->name('collection.show');
+Route::get('/shops', [ProductsController::class, 'shopsIndex'])->name('shops.index');
 Route::get('/shops/{id}', [ProductsController::class, 'shopShow'])->whereNumber('id')->name('shop.show');
 Route::get('/products/catalog', [ProductsController::class, 'catalog'])->name('products.catalog.legacy');
 

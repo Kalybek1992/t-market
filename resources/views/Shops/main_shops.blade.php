@@ -1,6 +1,7 @@
 ﻿<div class="shops-section-head">
     <h2 class="shops-section-title">Магазины</h2>
     <span class="shops-section-note">Официальные магазины T-MARKET</span>
+    <a class="shops-section-all" href="{{ url('/shops') }}">Все магазины <span aria-hidden="true">→</span></a>
 </div>
 <div class="shops-wrapper">
     <div class="shops-scroll">
@@ -58,6 +59,24 @@
         color: #68686b;
         font-size: 14px;
         line-height: 1.3;
+    }
+
+    .shops-section-all {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: #008148;
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .shops-section-all:hover {
+        color: #006b3c;
+        text-decoration: underline;
     }
 
     /* ===================== ОБЁРТКА ВСЕЙ КАРТОЧНОЙ ЗОНЫ ===================== */
