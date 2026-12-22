@@ -501,12 +501,21 @@ class ProductsController extends Controller
         ]);
     }
 
-    public function shopsIndex()
+    public function shopsIndex(Request $request)
     {
+        $perPage = 6;
+        $totalShops = DB::table('user_shop')->count();
+        $totalPages = max(1, (int) ceil($totalShops / $perPage));
+        $currentPage = max(1, (int) $request->query('page', 1));
+        if ($currentPage > $totalPages) {
+            $currentPage = $totalPages;
+        }
+
         $shops = DB::table('user_shop as s')
             ->leftJoin('products as p', 'p.shop_id', '=', 's.id')
             ->groupBy('s.id', 's.shop_name', 's.description')
             ->orderBy('s.id')
+            ->forPage($currentPage, $perPage)
             ->get([
                 's.id as id',
                 's.shop_name as shop_name',
@@ -516,6 +525,10 @@ class ProductsController extends Controller
 
         return view('Shops.shops_page', [
             'shops' => $shops,
+            'totalShops' => $totalShops,
+            'currentPage' => $currentPage,
+            'totalPages' => $totalPages,
+            'canonicalUrl' => $currentPage > 1 ? url('/shops') . '?page=' . $currentPage : url('/shops'),
         ]);
     }
 

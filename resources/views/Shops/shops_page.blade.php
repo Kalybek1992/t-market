@@ -2,11 +2,14 @@
 
 @section('title', 'Магазины — T-MARKET Кыргызстан')
 @section('meta_description', 'Официальные магазины T-MARKET: электроника, товары для дома, одежда, детские товары, красота, авто, зоотовары и спорт с доставкой по Кыргызстану.')
-@section('canonical', url('/shops'))
+@section('canonical', $canonicalUrl ?? url('/shops'))
 
 @php
     $shops = $shops ?? collect();
-    $shopsCount = count($shops);
+    $shopsCount = (int) ($totalShops ?? count($shops));
+    $currentPage = (int) ($currentPage ?? 1);
+    $totalPages = (int) ($totalPages ?? 1);
+    $shopsPageUrl = static fn (int $page): string => $page <= 1 ? url('/shops') : url('/shops') . '?page=' . $page;
 @endphp
 
 @section('content')
@@ -62,6 +65,44 @@
                     </article>
                 @endforeach
             </div>
+
+            @if($totalPages > 1)
+                <nav class="tm-shops-pagination" aria-label="Страницы списка магазинов">
+                    @if($currentPage > 1)
+                        <a class="tm-shops-page-link tm-shops-page-link--nav" href="{{ $shopsPageUrl($currentPage - 1) }}" rel="prev">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                            Назад
+                        </a>
+                    @else
+                        <span class="tm-shops-page-link tm-shops-page-link--nav is-disabled" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                            Назад
+                        </span>
+                    @endif
+
+                    <div class="tm-shops-page-list">
+                        @for($pageNumber = 1; $pageNumber <= $totalPages; $pageNumber++)
+                            <a class="tm-shops-page-link{{ $pageNumber === $currentPage ? ' is-active' : '' }}"
+                               href="{{ $shopsPageUrl($pageNumber) }}"
+                               @if($pageNumber === $currentPage) aria-current="page" @endif>
+                                {{ $pageNumber }}
+                            </a>
+                        @endfor
+                    </div>
+
+                    @if($currentPage < $totalPages)
+                        <a class="tm-shops-page-link tm-shops-page-link--nav" href="{{ $shopsPageUrl($currentPage + 1) }}" rel="next">
+                            Вперёд
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                        </a>
+                    @else
+                        <span class="tm-shops-page-link tm-shops-page-link--nav is-disabled" aria-hidden="true">
+                            Вперёд
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                        </span>
+                    @endif
+                </nav>
+            @endif
         @endif
     </div>
 
@@ -221,6 +262,62 @@
         .tm-shop-card__link:hover svg {
             transform: translateX(2px);
         }
+        .tm-shops-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 28px 0 6px;
+        }
+        .tm-shops-page-list {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tm-shops-page-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-width: 40px;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--tm-shop-line);
+            border-radius: 11px;
+            background: #ffffff;
+            color: var(--tm-shop-ink);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.2;
+            text-decoration: none;
+            box-sizing: border-box;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+        .tm-shops-page-link:hover {
+            border-color: rgba(0, 129, 72, 0.4);
+            background: #f4faf7;
+            color: var(--tm-shop-accent-dark);
+            text-decoration: none;
+        }
+        .tm-shops-page-link.is-active {
+            border-color: var(--tm-shop-accent);
+            background: var(--tm-shop-accent);
+            color: #ffffff;
+        }
+        .tm-shops-page-link.is-active:hover {
+            background: var(--tm-shop-accent-dark);
+            color: #ffffff;
+        }
+        .tm-shops-page-link.is-disabled {
+            color: #a3aea8;
+            background: #f7f9f8;
+            cursor: default;
+            pointer-events: none;
+        }
+        .tm-shops-page-link--nav {
+            padding: 0 14px;
+        }
         .tm-shop-empty {
             padding: 46px 20px;
             border: 1px dashed var(--tm-shop-line);
@@ -258,6 +355,18 @@
             }
         }
         @media (max-width: 640px) {
+            .tm-shops-pagination {
+                gap: 6px;
+            }
+            .tm-shops-page-link {
+                min-width: 38px;
+                height: 38px;
+                padding: 0 10px;
+                font-size: 12px;
+            }
+            .tm-shops-page-link--nav {
+                padding: 0 11px;
+            }
             .tm-shops-grid {
                 grid-template-columns: minmax(0, 1fr);
             }
