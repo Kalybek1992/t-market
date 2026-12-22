@@ -14,7 +14,9 @@
         'default' => 'По умолчанию',
     ];
     $currentSort = $filters['sort'] ?? 'popular';
+    $currentSortLabel = $sortOptions[$currentSort] ?? reset($sortOptions);
     $totalShopProducts = (int) ($totalShopProducts ?? count($products ?? []));
+    $shopBase = url('/shops/' . $shop->id);
 @endphp
 
 @section('content')
@@ -56,14 +58,26 @@
                 <h2>Товары магазина</h2>
                 <p>Показано {{ count($products) }} из {{ $totalShopProducts }} товаров</p>
             </div>
-            <form class="tm-shop-sort" method="GET" action="{{ url('/shops/' . $shop->id) }}">
-                <label class="tm-shop-sort__label" for="tmShopSort">Сортировка</label>
-                <select id="tmShopSort" name="sort" onchange="this.form.submit()">
+            <details class="tm-shop-sort" data-shop-sort>
+                <summary class="tm-shop-sort__toggle">
+                    <span class="tm-shop-sort__label">Сортировка</span>
+                    <span class="tm-shop-sort__value">{{ $currentSortLabel }}</span>
+                    <svg class="tm-shop-sort__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="tm-shop-sort__menu" role="listbox" aria-label="Сортировка товаров">
                     @foreach($sortOptions as $sortKey => $sortLabel)
-                        <option value="{{ $sortKey }}" @selected($currentSort === $sortKey)>{{ $sortLabel }}</option>
+                        <a class="tm-shop-sort__option{{ $currentSort === $sortKey ? ' is-active' : '' }}"
+                           href="{{ $shopBase }}?sort={{ $sortKey }}"
+                           role="option"
+                           aria-selected="{{ $currentSort === $sortKey ? 'true' : 'false' }}">
+                            <span>{{ $sortLabel }}</span>
+                            @if($currentSort === $sortKey)
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+                            @endif
+                        </a>
                     @endforeach
-                </select>
-            </form>
+                </div>
+            </details>
         </div>
 
         @if(!$products)
@@ -203,31 +217,104 @@
             line-height: 1.4;
         }
         .tm-shop-sort {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            position: relative;
             min-width: 0;
         }
-        .tm-shop-sort__label {
-            color: var(--tm-shop-muted);
-            font-size: 12px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-        .tm-shop-sort select {
-            height: 44px;
-            padding: 0 34px 0 14px;
+        .tm-shop-sort__toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 0 12px 0 14px;
             border: 1px solid var(--tm-shop-line);
             border-radius: 12px;
             background: #ffffff;
             color: var(--tm-shop-ink);
             font-size: 13.5px;
             font-weight: 500;
+            line-height: 1.2;
+            white-space: nowrap;
             cursor: pointer;
+            list-style: none;
+            user-select: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
         }
-        .tm-shop-sort select:focus-visible {
+        .tm-shop-sort__toggle::-webkit-details-marker {
+            display: none;
+        }
+        .tm-shop-sort__toggle:hover {
+            border-color: rgba(0, 129, 72, 0.4);
+            background: #f8fcfa;
+        }
+        .tm-shop-sort__toggle:focus-visible {
             outline: 2px solid var(--tm-shop-accent);
             outline-offset: 2px;
+        }
+        .tm-shop-sort[open] .tm-shop-sort__toggle {
+            border-color: var(--tm-shop-accent);
+            box-shadow: 0 0 0 3px rgba(0, 129, 72, 0.12);
+        }
+        .tm-shop-sort__label {
+            color: var(--tm-shop-muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .tm-shop-sort__value {
+            color: var(--tm-shop-ink);
+            font-weight: 600;
+        }
+        .tm-shop-sort__chevron {
+            flex: 0 0 auto;
+            width: 16px;
+            height: 16px;
+            margin-left: 6px;
+            color: var(--tm-shop-muted);
+            transition: transform 0.18s ease;
+        }
+        .tm-shop-sort[open] .tm-shop-sort__chevron {
+            transform: rotate(180deg);
+        }
+        .tm-shop-sort__menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            z-index: 40;
+            display: grid;
+            gap: 2px;
+            min-width: 220px;
+            padding: 6px;
+            border: 1px solid var(--tm-shop-line);
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 18px 42px -18px rgba(18, 58, 40, 0.38), 0 4px 12px rgba(18, 58, 40, 0.06);
+        }
+        .tm-shop-sort__option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            color: var(--tm-shop-ink);
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.25;
+            text-decoration: none;
+            transition: background-color 0.16s ease, color 0.16s ease;
+        }
+        .tm-shop-sort__option:hover,
+        .tm-shop-sort__option:focus-visible {
+            background: #f4faf7;
+            color: var(--tm-shop-accent-dark);
+            text-decoration: none;
+        }
+        .tm-shop-sort__option.is-active {
+            background: #e6f4ec;
+            color: var(--tm-shop-accent-dark);
+            font-weight: 700;
+        }
+        .tm-shop-sort__option svg {
+            flex: 0 0 auto;
         }
         .tm-shop-empty {
             padding: 46px 20px;
@@ -318,13 +405,37 @@
                 font-size: 20px;
             }
             .tm-shop-sort {
-                justify-content: space-between;
                 width: 100%;
             }
-            .tm-shop-sort select {
-                flex: 1 1 auto;
+            .tm-shop-sort__toggle {
+                justify-content: space-between;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .tm-shop-sort__chevron {
+                margin-left: auto;
+            }
+            .tm-shop-sort__menu {
+                right: 0;
+                left: 0;
                 min-width: 0;
             }
         }
     </style>
+
+    <script>
+        document.addEventListener('click', function (event) {
+            document.querySelectorAll('details.tm-shop-sort[open]').forEach(function (details) {
+                if (!details.contains(event.target)) {
+                    details.removeAttribute('open');
+                }
+            });
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') return;
+            document.querySelectorAll('details.tm-shop-sort[open]').forEach(function (details) {
+                details.removeAttribute('open');
+            });
+        });
+    </script>
 @endsection
