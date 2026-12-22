@@ -125,7 +125,7 @@ class BasketsLM
         return PdoConnector::execute($build);
     }
 
-    public static function getBasketProducts($basket_id, $offset = 0, $limit = 8)
+    public static function getBasketProducts($basket_id, $offset = 0, ?int $limit = null)
     {
         $build = Baskets::newQueryBuilder()
             ->select([
@@ -164,8 +164,11 @@ class BasketsLM
             ->where([
                 'basket_id = ?' => $basket_id,
             ])
-            ->orderBy('ci.created_at', 'DESC')
-            ->limit($limit);
+            ->orderBy('ci.created_at', 'DESC');
+
+        if ($limit !== null && $limit > 0) {
+            $build->limit($limit);
+        }
 
         if ($offset) {
             $build->offset($offset);

@@ -19,9 +19,28 @@
                 'favoritesPage' => true,
                 'showInlineBanners' => false,
                 'showCatalogFiller' => false,
-                'hasMore' => false,
+                'hasMore' => !empty($favoritesHasMore),
             ])
+            <div class="catalog-load-more-wrap" data-favorites-more-wrap @if(empty($favoritesHasMore)) hidden @endif>
+                <button type="button" class="catalog-load-more-btn" data-favorites-more>
+                    <span class="catalog-load-more-spinner" aria-hidden="true"></span>
+                    <span data-favorites-more-label>Показать ещё</span>
+                </button>
+            </div>
         </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                if (typeof window.tmInitProductGridPager === 'function') {
+                    window.tmInitProductGridPager({
+                        endpoint: '/favorites/scroll',
+                        rowSelector: '.tm-favorites-wrap .products-row',
+                        wrapSelector: '[data-favorites-more-wrap]',
+                        buttonSelector: '[data-favorites-more]',
+                        labelSelector: '[data-favorites-more-label]'
+                    });
+                }
+            });
+        </script>
     @else
         <div class="tm-bezel tm-bezel--soft tm-reveal">
             <div class="tm-bezel__inner">

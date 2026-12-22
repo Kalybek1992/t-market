@@ -149,6 +149,28 @@ if (!function_exists('plural_ru')) {
     }
 }
 
+if (!function_exists('product_reviews_format_rows')) {
+    function product_reviews_format_rows(array $rows): array
+    {
+        $reviews = [];
+        foreach ($rows as $row) {
+            $author = trim((string) ($row->author_name ?? '')) ?: 'Покупатель';
+            $reviews[] = [
+                'id' => (int) $row->id,
+                'author' => $author,
+                'initial' => mb_strtoupper(mb_substr($author, 0, 1)),
+                'date' => date('d.m.Y', (int) ($row->created_at ?? time())),
+                'rating' => max(1, min(5, (int) ($row->rating ?? 5))),
+                'text' => (string) ($row->text ?? ''),
+                'likes' => (int) ($row->base_likes ?? 0),
+                'dislikes' => (int) ($row->base_dislikes ?? 0),
+                'is_demo' => (bool) ($row->is_demo ?? false),
+            ];
+        }
+        return $reviews;
+    }
+}
+
 if (!function_exists('product_reviews')) {
     /**
      * Отзывы товара из БД (реальные + перенесённые демо-отзывы),
@@ -174,23 +196,46 @@ if (!function_exists('product_reviews')) {
             $rows = [];
         }
 
-        $reviews = [];
-        foreach ($rows as $row) {
-            $author = trim((string) ($row->author_name ?? '')) ?: 'Покупатель';
-            $reviews[] = [
-                'id' => (int) $row->id,
-                'author' => $author,
-                'initial' => mb_strtoupper(mb_substr($author, 0, 1)),
-                'date' => date('d.m.Y', (int) ($row->created_at ?? time())),
-                'rating' => max(1, min(5, (int) ($row->rating ?? 5))),
-                'text' => (string) ($row->text ?? ''),
-                'likes' => (int) ($row->base_likes ?? 0),
-                'dislikes' => (int) ($row->base_dislikes ?? 0),
-                'is_demo' => (bool) ($row->is_demo ?? false),
-            ];
+        return $cache[$productId] = product_reviews_format_rows($rows);
+    }
+}
+
+if (!function_exists('product_reviews_count')) {
+    function product_reviews_count(int $productId): int
+    {
+        $productId = max(1, $productId);
+        try {
+            return (int) \Illuminate\Support\Facades\DB::table('product_reviews')
+                ->where('product_id', $productId)
+                ->count();
+        } catch (\Throwable $e) {
+            return 0;
+        }
+    }
+}
+
+if (!function_exists('product_reviews_page')) {
+    function product_reviews_page(int $productId, int $offset = 0, int $limit = 10): array
+    {
+        $productId = max(1, $productId);
+        $offset = max(0, $offset);
+        $limit = max(1, min(50, $limit));
+
+        $rows = [];
+        try {
+            $rows = \Illuminate\Support\Facades\DB::table('product_reviews')
+                ->where('product_id', $productId)
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->offset($offset)
+                ->limit($limit)
+                ->get()
+                ->all();
+        } catch (\Throwable $e) {
+            $rows = [];
         }
 
-        return $cache[$productId] = $reviews;
+        return product_reviews_format_rows($rows);
     }
 }
 

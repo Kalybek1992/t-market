@@ -20,6 +20,44 @@ class FavoritesController extends Controller
         return app(CabinetController::class)->renderCabinet($request, 'favorites');
     }
 
+    public function scroll(Request $request)
+    {
+        $request->validate([
+            'offset' => 'nullable|integer|min:0',
+            'limit' => 'nullable|integer|min:1|max:40',
+        ]);
+
+        $userId = (int) (BuyerUsers::$user->id ?? 0);
+        if ($userId <= 0) {
+            return response()->json(['html' => '', 'hasMore' => false, 'nextPageUrl' => null], 401);
+        }
+
+        $offset = max(0, (int) $request->input('offset', 0));
+        $limit = max(1, min(40, (int) $request->input('limit', 24)));
+
+        $favorites = FavoritesLM::getFavorites($userId, $limit + 1, $offset);
+        $hasMore = count($favorites) > $limit;
+        if ($hasMore) {
+            $favorites = array_slice($favorites, 0, $limit);
+        }
+
+        if (!$favorites) {
+            return response()->json(['html' => '', 'hasMore' => false, 'nextPageUrl' => null]);
+        }
+
+        return response()->json([
+            'html' => view('Products.products_next_list', [
+                'products' => $favorites,
+                'offset' => $offset,
+                'bannersCount' => 0,
+                'bannerOffset' => 0,
+                'showInlineBanners' => false,
+            ])->render(),
+            'hasMore' => $hasMore,
+            'nextPageUrl' => $hasMore ? '/favorites' : null,
+        ]);
+    }
+
     public function toggle(Request $request)
     {
         $request->validate([

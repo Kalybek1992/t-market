@@ -40,7 +40,7 @@ class BasketController extends Controller
         $userId = (int) (BuyerUsers::$user->id ?? 0);
         $fingerprint = sha1((string) $request->userAgent());
         $basket = $userId > 0 ? BasketsLM::findUserBasket($userId, $fingerprint) : null;
-        $products = $basket ? BasketsLM::getBasketProducts($basket->basket_id, $offset) : [];
+        $products = $basket ? BasketsLM::getBasketProducts($basket->basket_id, $offset, 8) : [];
 
         return response()->json([
             'html' => view('Basket.basket_user_scroll',

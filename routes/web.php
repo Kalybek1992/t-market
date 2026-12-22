@@ -72,6 +72,9 @@ Route::post('/reviews/{productId}/{reviewId}/comments', [ReviewCommentsControlle
 Route::post('/reviews/{productId}/{reviewId}/vote', [ReviewCommentsController::class, 'vote'])
     ->whereNumber(['productId', 'reviewId'])
     ->name('reviews.votes.store');
+Route::get('/product/{id}/reviews', [ProductsController::class, 'productReviews'])
+    ->whereNumber('id')
+    ->name('product.reviews');
 Route::get('/product/{id}/{slug?}', [ProductsController::class, 'productShow'])
     ->whereNumber('id')
     ->name('product.show');
@@ -102,6 +105,7 @@ Route::post('/password-reset/confirm', [PasswordResetController::class, 'resetPa
 
 // TODO Favorites
 Route::get('/favorites', [FavoritesController::class, 'index'])->name('favorites.index');
+Route::post('/favorites/scroll', [FavoritesController::class, 'scroll'])->name('favorites.scroll');
 Route::post('/favorites/toggle', [FavoritesController::class, 'toggle'])->name('favorites.toggle');
 
 // TODO Basket

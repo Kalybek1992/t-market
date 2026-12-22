@@ -84,7 +84,7 @@ class FavoritesLM
         return array_values(array_unique(array_map(static fn ($row) => (int) $row->product_id, $rows)));
     }
 
-    public static function getFavorites(int $userId, int $limit = 100): array
+    public static function getFavorites(int $userId, int $limit = 100, int $offset = 0): array
     {
         if ($userId <= 0) {
             return [];
@@ -117,6 +117,10 @@ class FavoritesLM
             ])
             ->orderBy('f.id', 'DESC')
             ->limit($limit);
+
+        if ($offset > 0) {
+            $build->offset($offset);
+        }
 
         return PdoConnector::execute($build) ?: [];
     }

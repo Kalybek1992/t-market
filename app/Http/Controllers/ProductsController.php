@@ -154,6 +154,45 @@ class ProductsController extends Controller
         ]);
     }
 
+    public function productReviews(Request $request, int $id)
+    {
+        $product = ProductsLM::getProductId($id);
+        if (!$product) {
+            abort(404);
+        }
+
+        $offset = max(0, (int) $request->query('offset', 0));
+        $limit = max(1, min(20, (int) $request->query('limit', 10)));
+        $total = product_reviews_count($id);
+        $reviews = product_reviews_page($id, $offset, $limit);
+
+        $detailImages = json_decode($product->image_urls ?? '[]', true);
+        if (!is_array($detailImages) || count($detailImages) === 0) {
+            $detailImages = ['/image/TestProductImg/product-test.png'];
+        }
+
+        $currentCommentUser = BuyerUsers::$user ?? null;
+        $isCommentAuthorized = !empty($currentCommentUser);
+        $currentVoteUserId = $currentCommentUser ? (int) ($currentCommentUser->id ?? 0) : null;
+        $hasMore = ($offset + count($reviews)) < $total;
+
+        $html = view('Order._review_items', [
+            'reviews' => $reviews,
+            'product' => $product,
+            'detailImages' => $detailImages,
+            'detailCommentCounts' => product_review_comment_counts($id),
+            'detailVotes' => product_review_votes($id, $currentVoteUserId),
+            'isCommentAuthorized' => $isCommentAuthorized,
+            'showPhotos' => false,
+        ])->render();
+
+        return response()->json([
+            'html' => $html,
+            'hasMore' => $hasMore,
+            'nextPageUrl' => $hasMore ? '/product/' . $id : null,
+        ]);
+    }
+
     public function scrollProductsType(Request $request)
     {
         $request->validate([

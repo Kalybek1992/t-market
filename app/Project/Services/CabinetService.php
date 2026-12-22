@@ -75,15 +75,22 @@ class CabinetService
             $products = [];
         }
 
+        $favoritesHasMore = false;
         try {
-            $favorites = $userId > 0 ? FavoritesLM::getFavorites($userId, 100) : [];
+            $favoritesTotal = $userId > 0 ? FavoritesLM::count($userId) : 0;
+            $favorites = $userId > 0 ? FavoritesLM::getFavorites($userId, 41, 0) : [];
+            $favoritesHasMore = count($favorites) > 40;
+            if ($favoritesHasMore) {
+                $favorites = array_slice($favorites, 0, 40);
+            }
         } catch (\Throwable $e) {
             $favorites = [];
+            $favoritesTotal = 0;
         }
         if (!is_array($favorites)) {
             $favorites = [];
         }
-        $favoritesCount = count($favorites);
+        $favoritesCount = (int) ($favoritesTotal ?? count($favorites));
 
         $total_amount = 0;
         $products_count = 0;
@@ -170,6 +177,7 @@ class CabinetService
             'products_count' => $products_count,
             'favorites' => $favorites,
             'favoritesCount' => $favoritesCount,
+            'favoritesHasMore' => $favoritesHasMore,
             'isAuthed' => is_object($user) && $userId > 0,
             'deliveryCost' => $deliveryCost,
             'deliveryDistrict' => $deliveryDistrict,

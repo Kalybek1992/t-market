@@ -1076,7 +1076,7 @@
         }
 
         function prepareProductGridRows() {
-            const hasPager = !!document.querySelector('[data-home-more], [data-catalog-more], [data-catalog-index-more], [data-collection-more], [data-search-more], [data-similar-more]');
+            const hasPager = !!document.querySelector('[data-home-more], [data-catalog-more], [data-catalog-index-more], [data-collection-more], [data-favorites-more], [data-search-more], [data-similar-more]');
 
             document.querySelectorAll('.products-row').forEach(row => {
                 const cols = getProductGridColumns(row);
