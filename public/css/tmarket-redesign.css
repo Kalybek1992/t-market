@@ -6051,8 +6051,9 @@ a.tm-order-detail__name:focus-visible {
 .tm-order-timeline__step {
     position: relative;
     display: flex;
+    flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
+    gap: 6px;
     min-width: 0;
 }
 
@@ -6060,8 +6061,8 @@ a.tm-order-detail__name:focus-visible {
     content: '';
     position: absolute;
     top: 7px;
-    left: 22px;
-    right: -12px;
+    left: 16px;
+    right: -14px;
     height: 2px;
     background: var(--tm-line);
 }

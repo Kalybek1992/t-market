@@ -27,7 +27,7 @@
     ])
 
     <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v=1.9.4">
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261260a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261261a">
 
     <div class="tm-redesign tm-page-cabinet"
          data-cabinet-root
