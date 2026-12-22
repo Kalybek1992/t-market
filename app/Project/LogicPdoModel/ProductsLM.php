@@ -74,51 +74,36 @@ class ProductsLM
 
     public static function getSearchProducts($search, $offset = 0, $limit = 5)
     {
-        $build = Products::newQueryBuilder()
-            ->select([
-                '*',
-                'pi.image_urls as image_urls',
-                'pr.rating as rating',
-            ])
-            ->leftJoin('product_ratings pr')
-            ->on([
-                'pr.product_id = id'
-            ])
-            ->leftJoin('product_images pi')
-            ->on([
-                'pi.product_id = id'
-            ])
-            ->against
-            (['name'],
-                $search
-            )
-            ->limit($limit)
-            ->offset($offset);
-
-        //Log:
-        //info('Webhook:', [$build->build()]);
-
-        $products = PdoConnector::execute($build);
-
-        if (empty($products)) {
-            return self::getSearchProductsLike($search, 0, $limit);
-        }
-
-        return $products;
+        return self::getSearchProductsLike($search, $offset, $limit);
     }
 
-    private static function getSearchProductsLike($search, $offset = 0, $limit = 8): array
+    private static function getSearchProductsLike($search, $offset = 0, $limit = 8, $type = null): array
     {
-        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string) $search) . '%';
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim((string) $search)) . '%';
 
-        return DB::table('products')
+        $query = DB::table('products')
             ->leftJoin('product_ratings as pr', 'pr.product_id', '=', 'products.id')
             ->leftJoin('product_images as pi', 'pi.product_id', '=', 'products.id')
+            ->leftJoin('product_types as pt', 'pt.id', '=', 'products.types')
+            ->leftJoin('subcategories as s', 's.id', '=', 'products.subcategories')
+            ->leftJoin('product_categories as pc', 'pc.id', '=', 'products.type_id')
             ->select(['products.*', 'pi.image_urls as image_urls', 'pr.rating as rating'])
             ->where(function ($query) use ($like) {
                 $query->where('products.name', 'like', $like)
-                    ->orWhere('products.description', 'like', $like);
-            })
+                    ->orWhere('products.description', 'like', $like)
+                    ->orWhere('products.description_ky', 'like', $like)
+                    ->orWhere('pt.name', 'like', $like)
+                    ->orWhere('pt.name_ky', 'like', $like)
+                    ->orWhere('s.name', 'like', $like)
+                    ->orWhere('s.name_ky', 'like', $like)
+                    ->orWhere('pc.name', 'like', $like)
+                    ->orWhere('pc.name_ky', 'like', $like)
+                    ->orWhere('pc.name_ru', 'like', $like);
+            });
+        if ($type !== null) {
+            $query->where('products.types', (int) $type);
+        }
+        return $query
             ->orderBy('products.sort_order')
             ->limit($limit)
             ->offset($offset)
@@ -128,101 +113,17 @@ class ProductsLM
 
     public static function getSearchProductsType($search, $type, $offset = 0, $limit = 8)
     {
-        $build = Products::newQueryBuilder()
-            ->select([
-                '*',
-                'pi.image_urls as image_urls',
-                'pr.rating as rating',
-            ])
-            ->leftJoin('product_ratings pr')
-            ->on([
-                'pr.product_id = id'
-            ])
-            ->leftJoin('product_images pi')
-            ->on([
-                'pi.product_id = id'
-            ])
-            ->against
-            (['name', 'description'],
-                $search,
-                ['products.type_id' => $type]
-            )
-            ->limit($limit);
-
-        if ($offset) {
-            $build->offset($offset);
-        }
-
-        return PdoConnector::execute($build);
+        return self::getSearchProductsLike($search, $offset, $limit, $type);
     }
 
     public static function getSearchProductsOffset($search, $offset = 0, $limit = 8)
     {
-        $build = Products::newQueryBuilder()
-            ->select([
-                '*',
-                'pi.image_urls as image_urls',
-                'pr.rating as rating',
-            ])
-            ->leftJoin('product_ratings pr')
-            ->on([
-                'pr.product_id = id'
-            ])
-            ->leftJoin('product_images pi')
-            ->on([
-                'pi.product_id = id'
-            ])
-            ->against
-            (['name', 'description'],
-                $search
-            )
-            ->orderBy('products.sort_order')
-            ->limit($limit);
-
-        if ($offset) {
-            $build->offset($offset);
-        }
-
-        $products = PdoConnector::execute($build);
-
-        if (empty($products)) {
-            return self::getSearchProductsLike($search, $offset, $limit);
-        }
-
-        return $products;
+        return self::getSearchProductsLike($search, $offset, $limit);
     }
 
     public static function getSearchProductsTypeOffset($search, $type, $offset = 0, $limit = 8)
     {
-        $build = Products::newQueryBuilder()
-            ->select([
-                '*',
-                'pi.image_urls as image_urls',
-                'pr.rating as rating',
-            ])
-            ->leftJoin('product_ratings pr')
-            ->on([
-                'pr.product_id = id'
-            ])
-            ->leftJoin('product_images pi')
-            ->on([
-                'pi.product_id = id'
-            ])
-            ->against
-            (['name', 'description'],
-                $search,
-                ['products.type_id' => $type]
-            )
-            ->limit($limit);
-
-        if ($offset) {
-            $build->offset($offset);
-        }
-
-        Log:
-        info('build:', [$build->build()]);
-
-        return PdoConnector::execute($build);
+        return self::getSearchProductsLike($search, $offset, $limit, $type);
     }
 
     public static function getOffsetProductType($product_id, $type_id, $offset = 0, $limit = 8)

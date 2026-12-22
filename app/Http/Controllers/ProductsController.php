@@ -513,13 +513,14 @@ class ProductsController extends Controller
 
         $shops = DB::table('user_shop as s')
             ->leftJoin('products as p', 'p.shop_id', '=', 's.id')
-            ->groupBy('s.id', 's.shop_name', 's.description')
+            ->groupBy('s.id', 's.shop_name', 's.description', 's.description_ky')
             ->orderBy('s.id')
             ->forPage($currentPage, $perPage)
             ->get([
                 's.id as id',
                 's.shop_name as shop_name',
                 's.description as description',
+                's.description_ky as description_ky',
                 DB::raw('COUNT(p.id) as products_count'),
             ]);
 

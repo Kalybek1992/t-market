@@ -130,7 +130,7 @@
                     <div class="product-info">
                         <div class="product-info-left">
                             <div class="product-description">
-                                {{ $product->description }}
+                                {{ product_description($product) }}
                             </div>
 
                             @include('Products.product_attributes', ['attributesPart' => 'variants'])
@@ -648,7 +648,8 @@
                     btn.getAttribute('data-name_properties') === group
                 );
                 const value = active ? active.getAttribute('data-attribute') : '';
-                el.textContent = value || '';
+                const label = active ? (active.getAttribute('data-label') || value) : '';
+                el.textContent = label || '';
                 el.classList.toggle('is-empty', !value);
             });
         }
@@ -691,18 +692,21 @@
                 block.className = 'product-attr-dialog__group';
                 block.setAttribute('data-attr-group', group);
 
+                const groupButton = document.querySelector('.button-value[data-name_properties="' + CSS.escape(group) + '"]');
                 const title = document.createElement('div');
                 title.className = 'product-attr-dialog__group-name';
-                title.textContent = group;
+                title.textContent = groupButton?.getAttribute('data-group-label') || group;
 
                 const optionsWrap = document.createElement('div');
                 optionsWrap.className = 'product-attr-dialog__options';
 
                 getAttributeOptions(group).forEach(value => {
+                    const sourceButton = Array.from(document.querySelectorAll('.button-value[data-name_properties="' + CSS.escape(group) + '"]'))
+                        .find(btn => btn.getAttribute('data-attribute') === value);
                     const option = document.createElement('button');
                     option.type = 'button';
                     option.className = 'product-attr-dialog__option';
-                    option.textContent = value;
+                    option.textContent = sourceButton?.getAttribute('data-label') || value;
                     option.setAttribute('data-name_properties', group);
                     option.setAttribute('data-attribute', value);
                     option.setAttribute('aria-pressed', 'false');

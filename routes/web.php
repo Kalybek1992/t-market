@@ -4,6 +4,7 @@ use App\Http\Controllers\AboutController;
 use App\Http\Controllers\Authorization;
 use App\Http\Controllers\BasketController;
 use App\Http\Controllers\FavoritesController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProductsController;
@@ -16,6 +17,9 @@ use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\UserProfileController;
 use Illuminate\Support\Facades\Route;
+
+// TODO Localization
+Route::get('/language/{locale}', [LanguageController::class, 'switch'])->name('language.switch');
 
 // TODO Home & products
 Route::get('/', [ProductsController::class, 'products'])->name('home');

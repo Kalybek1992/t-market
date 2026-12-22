@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\addProductMiddleware;
+use App\Http\Middleware\LocalizationMiddleware;
 use App\Http\Middleware\CetAllCategories;
 use App\Http\Middleware\CetCountUserBaskets;
 use App\Http\Middleware\checkAuthMiddleware;
@@ -76,6 +77,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->group('web', [
+            LocalizationMiddleware::class,
             CetAllCategories::class,
             checkAuthMiddleware::class,
             CetCountUserBaskets::class,
@@ -83,5 +85,16 @@ return Application::configure(basePath: dirname(__DIR__))
 
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, $request) {
+            $locale = $request->cookie('tm_locale');
+            if (in_array($locale, \App\Project\Services\Translator::SUPPORTED, true)) {
+                \App\Project\Services\Translator::setLocale($locale);
+                view()->share('current_locale', $locale);
+                view()->share('is_ky', $locale === 'ky');
+            }
+
+            $response = response()->view('errors.404', [], 404);
+            $response->setContent(\App\Project\Services\Translator::translateHtml((string) $response->getContent()));
+            return $response;
+        });
     })->create();

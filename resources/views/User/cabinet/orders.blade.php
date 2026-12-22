@@ -301,7 +301,7 @@
                                                                                 @if($itemAttributes)
                                                                                     <div class="tm-order-product__attrs">
                                                                                         @foreach($itemAttributes as $attrName => $attrValue)
-                                                                                            <span class="tm-order-detail__chip">{{ $attrName }}: {{ is_array($attrValue) ? implode(', ', $attrValue) : $attrValue }}</span>
+                                                                                            <span class="tm-order-detail__chip">{{ tr($attrName) }}: {{ is_array($attrValue) ? implode(', ', array_map('tr', $attrValue)) : tr((string) $attrValue) }}</span>
                                                                                         @endforeach
                                                                                     </div>
                                                                                 @endif

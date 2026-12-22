@@ -8,6 +8,7 @@ use App\Project\LogicPdoModel\BuyerUsersLM;
 use App\Project\Models\BuyerUsers;
 use App\Project\Models\Districts;
 use App\Project\Models\Regions;
+use App\Project\Services\Translator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -22,6 +23,14 @@ class RegistrationUser extends Controller
             ]);
 
         $regions = PdoConnector::execute($build) ?? [];
+        if (Translator::isKyrgyz()) {
+            foreach ($regions as $region) {
+                $regionKy = trim((string) ($region->name_ky ?? ''));
+                if ($regionKy !== '') {
+                    $region->name = $regionKy;
+                }
+            }
+        }
 
         return view('AuthUser.registration', ['regions' => $regions]);
     }
@@ -46,9 +55,14 @@ class RegistrationUser extends Controller
         $return_districts = [];
 
         foreach ($districts as $district) {
+            $name = $district->name;
+            $nameKy = trim((string) ($district->name_ky ?? ''));
+            if (Translator::isKyrgyz() && $nameKy !== '') {
+                $name = $nameKy;
+            }
             $return_districts[] = [
                 'id' => $district->id,
-                'name' => $district->name,
+                'name' => $name,
                 // TODO: стоимость доставки по району (prise_delivery) в оформлении заказа пока не используется.
                 'prise_delivery' => $district->prise_delivery ?? null,
             ];

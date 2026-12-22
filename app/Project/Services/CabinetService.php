@@ -46,6 +46,14 @@ class CabinetService
                     'status = ?' => 1,
                 ])
         ) ?? [];
+        if (Translator::isKyrgyz()) {
+            foreach ($regions as $region) {
+                $regionKy = trim((string) ($region->name_ky ?? ''));
+                if ($regionKy !== '') {
+                    $region->name = $regionKy;
+                }
+            }
+        }
 
         $orders = $userId > 0 ? OrdersLM::getProductsOrder($userId, 100) : [];
         $userShop = $userId > 0 ? UserShopLM::getUserShop($userId) : null;

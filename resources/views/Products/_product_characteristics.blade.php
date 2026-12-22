@@ -11,9 +11,9 @@
     <div class="product-characteristics-list">
         @foreach($characteristic_attributes as $key => $attributeValue)
             <div class="product-characteristic-row">
-                <span class="product-characteristic-key">{{ $key }}</span>
+                <span class="product-characteristic-key">{{ tr($key) }}</span>
                 <span class="product-characteristic-dots" aria-hidden="true"></span>
-                <span class="product-characteristic-value">{{ $attributeValue }}</span>
+                <span class="product-characteristic-value">{{ is_array($attributeValue) ? implode(', ', array_map('tr', $attributeValue)) : tr((string) $attributeValue) }}</span>
             </div>
         @endforeach
     </div>

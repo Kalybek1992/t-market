@@ -34,7 +34,7 @@
             <div class="tm-shops-grid">
                 @foreach($shops as $shop)
                     @php
-                        $shopDescription = trim((string) ($shop->description ?? ''));
+                        $shopDescription = trim(shop_description($shop));
                         if ($shopDescription === '') {
                             $shopDescription = 'Товары магазина ' . $shop->shop_name . ' на T-MARKET с доставкой по Кыргызстану.';
                         }

@@ -24,7 +24,7 @@
                 Описание
             </h2>
         </div>
-        <p class="pm-desc">{{ $product->description }}</p>
+        <p class="pm-desc">{{ product_description($product) }}</p>
     </section>
 
     <section class="pm-section" id="pm-specs" aria-labelledby="pm-specs-title">
@@ -41,16 +41,18 @@
                 @foreach($pmVariants as $key => $values)
                     <div class="pm-option-row">
                         <div class="pm-option-label">
-                            <span>{{ $key }}</span>
+                            <span>{{ tr($key) }}</span>
                             <span class="pm-option-value"><span data-variant-current="{{ $key }}" class="pm-variant-current is-empty"></span></span>
                         </div>
-                        <div class="pm-chips" role="group" aria-label="{{ $key }}">
+                        <div class="pm-chips" role="group" aria-label="{{ tr($key) }}">
                             @foreach($values as $attribute)
                                 <button type="button"
                                         class="button-value pm-chip"
                                         data-name_properties="{{ $key }}"
                                         data-attribute="{{ $attribute }}"
-                                        aria-pressed="false">{{ $attribute }}</button>
+                                        data-label="{{ tr((string) $attribute) }}"
+                                        data-group-label="{{ tr($key) }}"
+                                        aria-pressed="false">{{ tr((string) $attribute) }}</button>
                             @endforeach
                         </div>
                     </div>
@@ -61,9 +63,9 @@
             <div class="pm-specs">
                 @foreach($pmCharacteristics as $pmAttrName => $pmAttrValue)
                     <div class="pm-spec">
-                        <span class="pm-spec__k">{{ $pmAttrName }}</span>
+                        <span class="pm-spec__k">{{ tr($pmAttrName) }}</span>
                         <span class="pm-spec__dots" aria-hidden="true"></span>
-                        <span class="pm-spec__v">{{ is_array($pmAttrValue) ? implode(', ', $pmAttrValue) : $pmAttrValue }}</span>
+                        <span class="pm-spec__v">{{ is_array($pmAttrValue) ? implode(', ', array_map('tr', $pmAttrValue)) : tr((string) $pmAttrValue) }}</span>
                     </div>
                 @endforeach
             </div>

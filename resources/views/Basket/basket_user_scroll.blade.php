@@ -36,7 +36,7 @@
                                 {{ $stars }}
                             </div>
                             <p class="text-muted small">
-                                {{ $product->description }}
+                                {{ product_description($product) }}
                             </p>
                         </a>
 

@@ -141,7 +141,8 @@
                                                     @php
                                                         $attrChips = [];
                                                         foreach ($attrs as $attrName => $attrValue) {
-                                                            $attrChips[] = trim($attrName . ': ' . (is_array($attrValue) ? implode(', ', $attrValue) : $attrValue));
+                                                            $localizedValue = is_array($attrValue) ? implode(', ', array_map('tr', $attrValue)) : tr((string) $attrValue);
+                                                            $attrChips[] = trim(tr($attrName) . ': ' . $localizedValue);
                                                         }
                                                         $headAttrs = array_slice($attrChips, 0, 3);
                                                         $moreAttrs = array_slice($attrChips, 3);
@@ -166,7 +167,7 @@
                                                     </div>
                                                 @endif
 
-                                                <p class="tm-cart-item__desc">{{ \Illuminate\Support\Str::limit($product->description, 140) }}</p>
+                                                <p class="tm-cart-item__desc">{{ \Illuminate\Support\Str::limit(product_description($product), 140) }}</p>
                                                 <p class="tm-cart-item__stock{{ $stockQty > 0 ? '' : ' is-out' }}">
                                                     @if($stockQty > 0)
                                                         В наличии: {{ $stockQty }} шт.

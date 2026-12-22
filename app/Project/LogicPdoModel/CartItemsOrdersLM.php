@@ -37,6 +37,7 @@ class CartItemsOrdersLM
                 'p.id as id',
                 'p.name as name',
                 'p.description as description',
+                'p.description_ky as description_ky',
                 'p.price as price',
                 'pi.image_urls as image_urls',
                 'pr.rating as rating',

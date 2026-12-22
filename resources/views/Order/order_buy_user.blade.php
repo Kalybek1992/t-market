@@ -45,10 +45,10 @@
             if ($displayValue === '') {
                 continue;
             }
-            $attributeSummaryParts[] = $attrName . ': ' . $displayValue;
+            $attributeSummaryParts[] = tr($attrName) . ': ' . tr($displayValue);
             $orderProperties[$attrName] = $displayValue;
         }
-        $attributeSummary = $attributeSummaryParts ? implode(' · ', $attributeSummaryParts) : 'Характеристики уточнит менеджер';
+        $attributeSummary = $attributeSummaryParts ? implode(' · ', $attributeSummaryParts) : tr('Характеристики уточнит менеджер');
 
         $productPrice = (float) ($product->price ?? 0);
         $productStock = max(0, (int) ($product->quantity ?? 0));

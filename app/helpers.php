@@ -85,6 +85,52 @@ if (!function_exists('shop_data')) {
     }
 }
 
+if (!function_exists('t')) {
+    function t(string $key, array $replace = []): string
+    {
+        return \App\Project\Services\Translator::get($key, $replace);
+    }
+}
+
+if (!function_exists('tr')) {
+    function tr(?string $text): string
+    {
+        return \App\Project\Services\Translator::translate((string) $text);
+    }
+}
+
+if (!function_exists('product_description')) {
+    function product_description($product): string
+    {
+        if (!$product) {
+            return '';
+        }
+        if (\App\Project\Services\Translator::isKyrgyz()) {
+            $ky = trim((string) ($product->description_ky ?? ''));
+            if ($ky !== '') {
+                return $ky;
+            }
+        }
+        return (string) ($product->description ?? '');
+    }
+}
+
+if (!function_exists('shop_description')) {
+    function shop_description($shop): string
+    {
+        if (!$shop) {
+            return '';
+        }
+        if (\App\Project\Services\Translator::isKyrgyz()) {
+            $ky = trim((string) ($shop->description_ky ?? ''));
+            if ($ky !== '') {
+                return $ky;
+            }
+        }
+        return (string) ($shop->description ?? '');
+    }
+}
+
 if (!function_exists('plural_ru')) {
     function plural_ru(int $number, string $one, string $few, string $many): string
     {

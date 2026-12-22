@@ -36,7 +36,7 @@
                 </span>
                 <h1 id="tmShopTitle">{{ $shop->shop_name }}</h1>
                 @php
-                    $shopDescription = trim((string) ($shop->description ?? ''));
+                    $shopDescription = trim(shop_description($shop));
                     if ($shopDescription === '') {
                         $shopDescription = 'Товары официального магазина ' . $shop->shop_name . ' с доставкой по всем областям Кыргызстана. Оплата после обработки заказа.';
                     }

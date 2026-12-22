@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ ($current_locale ?? 'ru') === 'ky' ? 'ky' : 'ru' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +8,7 @@
     <meta name="robots" content="@yield('robots', 'index, follow')">
     <link rel="canonical" href="@yield('canonical', url()->current())">
     <meta property="og:site_name" content="T-MARKET">
-    <meta property="og:locale" content="ru_RU">
+    <meta property="og:locale" content="{{ ($current_locale ?? 'ru') === 'ky' ? 'ky_KG' : 'ru_RU' }}">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="@yield('title', 'T-MARKET — интернет-магазин товаров в Кыргызстане')">
     <meta property="og:description" content="@yield('meta_description', 'T-MARKET — интернет-магазин в Кыргызстане: электроника, одежда, товары для дома, красоты и детей. Доставка до пункта выдачи по областям КР.')">
@@ -51,6 +51,11 @@
     <link rel="stylesheet" href="{{ asset('css/tmarket-legacy-compat.css') }}?v=20261255a">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}?v=1.11.3">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script>
+        window.TM_LOCALE = @json($current_locale ?? 'ru');
+        window.TM_I18N = @json(\App\Project\Services\Translator::jsDictionary());
+    </script>
+    <script src="{{ asset('js/tmarket-i18n.js') }}?v=20261222a"></script>
     <style>
         :root {
             --brand: #008148;
@@ -938,9 +943,10 @@
         </div>
 
         <div class="header-lang">
-            <span class="header-user" role="img" aria-label="Язык сайта: русский" title="Русский язык">
-                <div class="user__icon-img lang">RU</div>
-            </span>
+            <div class="lang-switch" role="group" aria-label="Язык сайта">
+                <a class="lang-switch__item {{ ($current_locale ?? 'ru') === 'ru' ? 'is-active' : '' }}" href="{{ url('/language/ru') }}?redirect={{ urlencode(request()->fullUrl()) }}" title="Русский язык" @if(($current_locale ?? 'ru') === 'ru') aria-current="true" @endif>RU</a>
+                <a class="lang-switch__item {{ ($current_locale ?? 'ru') === 'ky' ? 'is-active' : '' }}" href="{{ url('/language/ky') }}?redirect={{ urlencode(request()->fullUrl()) }}" title="Кыргыз тили" @if(($current_locale ?? 'ru') === 'ky') aria-current="true" @endif>KY</a>
+            </div>
         </div>
     </nav>
 </header>
@@ -962,9 +968,10 @@
         </a>
 
         <div class="header-lang">
-            <span class="header-user" role="img" aria-label="Язык сайта: русский" title="Русский язык">
-                <div class="user__icon-img">RU</div>
-            </span>
+            <div class="lang-switch" role="group" aria-label="Язык сайта">
+                <a class="lang-switch__item {{ ($current_locale ?? 'ru') === 'ru' ? 'is-active' : '' }}" href="{{ url('/language/ru') }}?redirect={{ urlencode(request()->fullUrl()) }}" title="Русский язык" @if(($current_locale ?? 'ru') === 'ru') aria-current="true" @endif>RU</a>
+                <a class="lang-switch__item {{ ($current_locale ?? 'ru') === 'ky' ? 'is-active' : '' }}" href="{{ url('/language/ky') }}?redirect={{ urlencode(request()->fullUrl()) }}" title="Кыргыз тили" @if(($current_locale ?? 'ru') === 'ky') aria-current="true" @endif>KY</a>
+            </div>
         </div>
     </div>
 
@@ -1424,6 +1431,50 @@
 
     .header-lang {
         margin-right: 20px; /* отступ справа */
+    }
+
+    .lang-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        border: 1px solid #cfd8dc;
+        border-radius: 12px;
+        background: #ffffff;
+        box-sizing: border-box;
+    }
+
+    .lang-switch__item {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 38px;
+        height: 42px;
+        padding: 0 8px;
+        border-radius: 9px;
+        color: #69776f;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1;
+        text-decoration: none;
+        transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .lang-switch__item:hover {
+        background: #f2faf6;
+        color: #006b3c;
+    }
+
+    .lang-switch__item.is-active {
+        background: #008148;
+        color: #ffffff;
+    }
+
+    .navbar.mob .lang-switch__item {
+        min-width: 30px;
+        height: 34px;
+        padding: 0 6px;
+        font-size: 12px;
     }
 
     .user__icon-img.lang {

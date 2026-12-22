@@ -31,7 +31,7 @@
                             {{ $stars }}
                         </div>
                         <p class="card-text text-muted" style="font-size: 0.9rem;">
-                            {{ \Illuminate\Support\Str::limit($product->description, 50) }}
+                            {{ \Illuminate\Support\Str::limit(product_description($product), 50) }}
                         </p>
                     </div>
                     <div class="card-footer bg-light d-flex justify-content-between align-items-center">

@@ -252,7 +252,7 @@
                                                         @if($itemAttributes)
                                                             <div class="tm-order-product__attrs">
                                                                 @foreach($itemAttributes as $attrName => $attrValue)
-                                                                    {{ $attrName }}: {{ is_array($attrValue) ? implode(', ', $attrValue) : $attrValue }}@if(!$loop->last) · @endif
+                                                                    {{ tr($attrName) }}: {{ is_array($attrValue) ? implode(', ', array_map('tr', $attrValue)) : tr((string) $attrValue) }}@if(!$loop->last) · @endif
                                                                 @endforeach
                                                             </div>
                                                         @endif

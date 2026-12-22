@@ -6,12 +6,23 @@ namespace App\Project\LogicPdoModel;
 use App\Project\Connectors\PdoConnector;
 use App\Project\Models\BuyerUsers;
 use App\Project\Models\ProductCategories;
+use App\Project\Services\Translator;
 
 /**
  * @DESC Validates email unique in users table
  */
 class ProductCategoriesLM
 {
+    private static function loc(?string $ru, ?string $ky): string
+    {
+        $ru = (string) $ru;
+        $ky = trim((string) $ky);
+        if (Translator::isKyrgyz() && $ky !== '') {
+            return $ky;
+        }
+        return $ru;
+    }
+
     public static function getAllCategoriesJoin()
     {
         $build = ProductCategories::newQueryBuilder()
@@ -20,10 +31,12 @@ class ProductCategoriesLM
                 'pt.id as product_type_id',
                 'pt.subcategory_id as subcategory_id',
                 'pt.name as product_type_name',
+                'pt.name_ky as product_type_name_ky',
                 'pt.slug as product_type_slug',
                 's.id as subcategories_id',
                 's.category_id as sub_category_id',
                 's.name as subcategories_name',
+                's.name_ky as subcategories_name_ky',
                 's.slug as subcategory_slug',
             ])
             ->leftJoin('subcategories s')
@@ -57,7 +70,7 @@ class ProductCategoriesLM
                 $category_ids[] = $product_category->id;
                 $categories[] = [
                     "id" => $product_category->id,
-                    "name" => $product_category->name_ru ?: $product_category->name,
+                    "name" => self::loc($product_category->name_ru ?: $product_category->name, $product_category->name_ky ?? null),
                     "slug" => $categorySlug,
                     "url" => '/catalog/' . rawurlencode($categorySlug),
                     "svg" => $product_category->svg,
@@ -70,7 +83,7 @@ class ProductCategoriesLM
                 $subSlug = $product_category->subcategory_slug ?? '';
                 $subcategories[] = [
                     "id" => $product_category->subcategories_id,
-                    "name" => $product_category->subcategories_name,
+                    "name" => self::loc($product_category->subcategories_name, $product_category->subcategories_name_ky ?? null),
                     "slug" => $subSlug,
                     "url" => '/catalog/' . rawurlencode($categorySlug) . '/' . rawurlencode($subSlug),
                     "sub_category_id" => $product_category->id, // id категории
@@ -83,7 +96,7 @@ class ProductCategoriesLM
                 $typeSlug = $product_category->product_type_slug ?? '';
                 $product_types[] = [
                     "id" => $product_category->product_type_id,
-                    "name" => $product_category->product_type_name,
+                    "name" => self::loc($product_category->product_type_name, $product_category->product_type_name_ky ?? null),
                     "slug" => $typeSlug,
                     "url" => '/catalog/' . rawurlencode($categorySlug) . '/' . rawurlencode($subSlug) . '/' . rawurlencode($typeSlug),
                     "sub_category_id" => $product_category->subcategories_id, // id подкатегории
@@ -126,8 +139,16 @@ class ProductCategoriesLM
     public static function getAllCategories()
     {
         $build = ProductCategories::newQueryBuilder()->select();
-
-        return PdoConnector::execute($build) ?? [];
+        $rows = PdoConnector::execute($build) ?? [];
+        if (Translator::isKyrgyz()) {
+            foreach ($rows as $row) {
+                $ky = trim((string) ($row->name_ky ?? ''));
+                if ($ky !== '') {
+                    $row->name = $ky;
+                }
+            }
+        }
+        return $rows;
     }
 
     public static function getCategoriesName($product_categories_id, $subcategories_id, $type_id)
@@ -138,9 +159,11 @@ class ProductCategoriesLM
             $build->select([
                 '*',
                 'pt.name as type_name',
+                'pt.name_ky as type_name_ky',
                 'pt.id as type_id',
                 'pt.slug as type_slug',
                 's.name as sub_name',
+                's.name_ky as sub_name_ky',
                 's.id as sub_id',
                 's.slug as sub_slug',
             ]);
@@ -150,6 +173,7 @@ class ProductCategoriesLM
             $build->select([
                 '*',
                 's.name as sub_name',
+                's.name_ky as sub_name_ky',
                 's.id as sub_id',
                 's.slug as sub_slug',
             ]);
@@ -195,7 +219,7 @@ class ProductCategoriesLM
         $categories_array = [
             [
                 'id' => $categories->id,
-                'name' => $categories->name,
+                'name' => self::loc($categories->name_ru ?: $categories->name, $categories->name_ky ?? null),
                 'link' => $link_id,
                 'slug' => $categorySlug,
                 'url' => $categorySlug ? '/catalog/' . rawurlencode($categorySlug) : '/products/catalog?' . $link_id,
@@ -206,7 +230,7 @@ class ProductCategoriesLM
             $subSlug = $categories->sub_slug ?? '';
             $categories_array[] = [
                 'id' => $categories->sub_id ?? false,
-                'name' => $categories->sub_name ?? false,
+                'name' => self::loc($categories->sub_name ?? '', $categories->sub_name_ky ?? null),
                 'link' => $link_id . $link_sub_id,
                 'slug' => $subSlug,
                 'url' => $categorySlug
@@ -220,7 +244,7 @@ class ProductCategoriesLM
             $typeSlug = $categories->type_slug ?? '';
             $categories_array[] = [
                 'id' => $categories->type_id ?? false,
-                'name' => $categories->type_name ?? false,
+                'name' => self::loc($categories->type_name ?? '', $categories->type_name_ky ?? null),
                 'link' => $link_id . $link_sub_id,
                 'slug' => $typeSlug,
                 'url' => $categorySlug

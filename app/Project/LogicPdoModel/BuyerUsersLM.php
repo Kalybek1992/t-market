@@ -3,6 +3,7 @@
 
 namespace App\Project\LogicPdoModel;
 use App\Project\Connectors\PdoConnector;
+use App\Project\Services\Translator;
 use App\Project\Models\BuyerUsers;
 
 /**
@@ -76,8 +77,10 @@ class BuyerUsersLM
                 '*',
                 'r.id as regions_id',
                 'r.name as regions_name',
+                'r.name_ky as regions_name_ky',
                 'd.id as districts_id',
                 'd.name as districts_name',
+                'd.name_ky as districts_name_ky',
                 'd.prise_delivery as prise_delivery',
             ])
             ->leftJoin('regions r')
@@ -94,7 +97,8 @@ class BuyerUsersLM
             ->limit(1);
 
 
-        return PdoConnector::execute($build)[0] ?? [];
+        $row = PdoConnector::execute($build)[0] ?? [];
+        return self::localizeUserRow($row);
     }
 
     public static function getUsersIdData($users_id)
@@ -104,8 +108,10 @@ class BuyerUsersLM
                 '*',
                 'r.id as regions_id',
                 'r.name as regions_name',
+                'r.name_ky as regions_name_ky',
                 'd.id as districts_id',
                 'd.name as districts_name',
+                'd.name_ky as districts_name_ky',
                 'd.prise_delivery as prise_delivery',
             ])
             ->leftJoin('regions r')
@@ -122,7 +128,24 @@ class BuyerUsersLM
             ->limit(1);
 
 
-        return PdoConnector::execute($build)[0] ?? [];
+        $row = PdoConnector::execute($build)[0] ?? [];
+        return self::localizeUserRow($row);
+    }
+
+    private static function localizeUserRow($row)
+    {
+        if (!is_object($row) || !Translator::isKyrgyz()) {
+            return $row;
+        }
+        $regionKy = trim((string) ($row->regions_name_ky ?? ''));
+        if ($regionKy !== '') {
+            $row->regions_name = $regionKy;
+        }
+        $districtKy = trim((string) ($row->districts_name_ky ?? ''));
+        if ($districtKy !== '') {
+            $row->districts_name = $districtKy;
+        }
+        return $row;
     }
 
     public static function getUsersLogin($phone, $password)

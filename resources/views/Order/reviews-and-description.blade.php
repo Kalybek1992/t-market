@@ -203,7 +203,7 @@
 
                 <div class="reviews-about">
                     <h3>О товаре</h3>
-                    <p>{{ $product->description }}</p>
+                    <p>{{ product_description($product) }}</p>
                 </div>
             </div>
         </div>
