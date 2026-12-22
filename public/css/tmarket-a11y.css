@@ -250,20 +250,12 @@ input.search-input {
     height: 44px;
 }
 
-/* Product cards */
-button.heart-btn,
-.product-card-mob .heart-btn {
-    width: 44px !important;
-    height: 44px !important;
-    padding: 8px;
-    top: 8px;
-    right: 8px;
-}
-
-.product-card-mob .heart-btn {
-    top: 4px;
-    right: 4px;
-    padding: 8px;
+/* Product cards: visual size stays as before, tap area is expanded transparently */
+button.heart-btn::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
 }
 
 .shop-name {
