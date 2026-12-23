@@ -4,7 +4,8 @@
 
 @php
     $showCatalogFiller = !empty($showCatalogFiller);
-    $showInlineBanners = !empty($showInlineBanners);
+    // Внутренние баннеры показываем только на главной странице.
+    $showInlineBanners = request()->is('/') && !empty($showInlineBanners);
 @endphp
 
 @once
@@ -568,22 +569,6 @@
         transform: translateX(3px);
     }
 
-    .products-row__filler--wide {
-        flex-direction: row;
-        gap: 20px;
-        padding: 24px 36px;
-        text-align: left;
-    }
-
-    .products-row__filler--wide .products-row__filler-content {
-        align-items: flex-start;
-    }
-
-    .products-row__filler--wide .products-row__filler-title,
-    .products-row__filler--wide .products-row__filler-text {
-        max-width: 320px;
-    }
-
     @media (max-width: 1024px) {
         .products-row__filler {
             margin-bottom: 0;
@@ -591,11 +576,6 @@
             padding: 16px 12px;
             border-radius: 12px;
             gap: 6px;
-        }
-
-        .products-row__filler--wide {
-            padding: 16px 22px;
-            gap: 14px;
         }
 
         .products-row__filler-icon {
@@ -611,10 +591,6 @@
         .products-row__filler-title {
             max-width: 160px;
             font-size: 15px;
-        }
-
-        .products-row__filler--wide .products-row__filler-title {
-            max-width: 220px;
         }
 
         .products-row__filler-text {
@@ -917,13 +893,12 @@
                 const hasMore = row.dataset.hasMore === '1';
                 const { cols, slots } = getGridOccupiedSlots(row);
                 const remainder = slots % cols;
-                const span = hasMore ? 1 : (remainder === 0 ? cols : cols - remainder);
+                // Заполнитель занимает ровно одно место карточки товара.
+                // Если последний ряд уже полный — не добавляем лишний ряд.
+                if (remainder === 0) return;
 
                 const filler = createProductFiller();
-                if (span > 1) {
-                    filler.classList.add('products-row__filler--wide');
-                    filler.style.gridColumn = 'span ' + span;
-                }
+                filler.style.gridColumn = '';
                 row.appendChild(filler);
             });
         }

@@ -1026,12 +1026,14 @@ class ProductsController extends Controller
 
     private function renderProductGridChunk(array $products, int $offset, Request $request): string
     {
+        $allowInlineBanners = $request->is('products/scroll');
+
         return view('Products.products_next_list', [
             'products' => $products,
             'offset' => $offset,
             'bannersCount' => $request->filled('banners_count') ? max(0, (int) $request->input('banners_count')) : null,
             'bannerOffset' => max(0, (int) $request->input('banner_offset', 0)),
-            'showInlineBanners' => (int) $request->input('inline_banners', 0) === 1,
+            'showInlineBanners' => $allowInlineBanners && (int) $request->input('inline_banners', 0) === 1,
         ])->render();
     }
 }
