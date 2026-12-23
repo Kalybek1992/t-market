@@ -37,6 +37,8 @@ class ProductsLM
             ->leftJoin('product_images as pi', 'pi.product_id', '=', 'products.id')
             ->leftJoin('product_ratings as pr', 'pr.product_id', '=', 'products.id')
             ->select(['products.*', 'pi.image_urls as image_urls', 'pr.rating as rating'])
+            ->where('products.status', 1)
+            ->where('products.deleted_at', 0)
             ->orderByDesc('pr.rating')
             ->orderBy('products.id')
             ->limit($limit)
@@ -60,6 +62,10 @@ class ProductsLM
             ->on([
                 'pi.product_id = id'
             ])
+            ->where([
+                'status = ?' => 1,
+                'deleted_at = ?' => 0,
+            ])
             ->groupBy('products.sort_order')
             ->orderBy('products.sort_order')
             ->limit($limit);
@@ -82,6 +88,8 @@ class ProductsLM
         $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim((string) $search)) . '%';
 
         $query = DB::table('products')
+            ->where('products.status', 1)
+            ->where('products.deleted_at', 0)
             ->leftJoin('product_ratings as pr', 'pr.product_id', '=', 'products.id')
             ->leftJoin('product_images as pi', 'pi.product_id', '=', 'products.id')
             ->leftJoin('product_types as pt', 'pt.id', '=', 'products.types')
@@ -145,6 +153,8 @@ class ProductsLM
             ->where([
                 'id != ?' => $product_id,
                 'type_id = ?' => $type_id,
+                'status = ?' => 1,
+                'deleted_at = ?' => 0,
             ])
             ->groupBy('products.sort_order')
             ->orderBy('products.sort_order')
@@ -176,6 +186,8 @@ class ProductsLM
     private static function collectionProductsQuery(array $categorySlugs = [], array $subcategorySlugs = [], array $typeSlugs = [])
     {
         $query = DB::table('products as p')
+            ->where('p.status', 1)
+            ->where('p.deleted_at', 0)
             ->leftJoin('product_categories as c', 'c.id', '=', 'p.type_id')
             ->leftJoin('subcategories as s', 's.id', '=', 'p.subcategories')
             ->leftJoin('product_types as pt', 'pt.id', '=', 'p.types');
@@ -240,6 +252,8 @@ class ProductsLM
             ])
             ->where([
                 'products.shop_id = ?' => $shopId,
+                'products.status = ?' => 1,
+                'products.deleted_at = ?' => 0,
             ])
             ->orderBy('products.sort_order', 'DESC')
             ->limit($limit);
@@ -266,6 +280,8 @@ class ProductsLM
         $typeId = (int) $type;
 
         $query = DB::table('products as p')
+            ->where('p.status', 1)
+            ->where('p.deleted_at', 0)
             ->leftJoin('product_ratings as pr', 'pr.product_id', '=', 'p.id')
             ->leftJoin('product_images as pi', 'pi.product_id', '=', 'p.id')
             ->select([
@@ -354,6 +370,8 @@ class ProductsLM
             ])
             ->where([
                 'id = ?' => $product_id,
+                'status = ?' => 1,
+                'deleted_at = ?' => 0,
             ])
             ->limit(1);
 

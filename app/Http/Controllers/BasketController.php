@@ -99,7 +99,11 @@ class BasketController extends Controller
         //Log:
         //info('token:', [$attributes]);
 
-        $productRow = DB::table('products')->where('id', $product_id)->first();
+        $productRow = DB::table('products')
+            ->where('id', $product_id)
+            ->where('status', 1)
+            ->where('deleted_at', 0)
+            ->first();
         if (!$productRow) {
             return response()->json([
                 'error' => 'product_not_found',
@@ -211,7 +215,11 @@ class BasketController extends Controller
         //Log:
         //info('token:', [$product_id]);
 
-        $productRow = DB::table('products')->where('id', $product_id)->first();
+        $productRow = DB::table('products')
+            ->where('id', $product_id)
+            ->where('status', 1)
+            ->where('deleted_at', 0)
+            ->first();
         if (!$productRow) {
             return response()->json([
                 'error' => 'product_not_found',

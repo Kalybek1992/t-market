@@ -77,7 +77,12 @@ class ProductsOrderController extends Controller
         $outcome = null;
         try {
             $outcome = DB::transaction(function () use ($productId, $quantity, $attributes, $check_user) {
-                $productRow = DB::table('products')->where('id', $productId)->lockForUpdate()->first();
+                $productRow = DB::table('products')
+                    ->where('id', $productId)
+                    ->where('status', 1)
+                    ->where('deleted_at', 0)
+                    ->lockForUpdate()
+                    ->first();
                 if (!$productRow) {
                     return ['error' => response()->json([
                         'error' => 'product_not_found',
@@ -200,6 +205,8 @@ class ProductsOrderController extends Controller
 
                 $products = DB::table('products')
                     ->whereIn('id', $productIds)
+                    ->where('status', 1)
+                    ->where('deleted_at', 0)
                     ->orderBy('id')
                     ->lockForUpdate()
                     ->get()

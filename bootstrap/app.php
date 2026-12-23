@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Middleware\addProductMiddleware;
+use App\Http\Middleware\Api\AuthenticateApi;
+use App\Http\Middleware\Api\EnsureApiShop;
+use App\Http\Middleware\Api\ForceJsonResponse;
+use App\Http\Middleware\Api\ResolveOwnedProduct;
 use App\Http\Middleware\LocalizationMiddleware;
 use App\Http\Middleware\CetAllCategories;
 use App\Http\Middleware\CetCountUserBaskets;
@@ -23,10 +27,20 @@ use Illuminate\Foundation\Configuration\Middleware;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->api(prepend: [
+            ForceJsonResponse::class,
+        ]);
+
+        $middleware->alias([
+            'api.auth' => AuthenticateApi::class,
+            'api.shop' => EnsureApiShop::class,
+            'api.product' => ResolveOwnedProduct::class,
+        ]);
         // Согласие на cookie ставится на клиенте (JS) и читается без шифрования
         $middleware->encryptCookies(except: [
             'tm_cookie_consent',

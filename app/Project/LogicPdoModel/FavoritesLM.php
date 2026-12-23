@@ -115,6 +115,8 @@ class FavoritesLM
             ->on([
                 'pa.product_id = id',
             ])
+            ->where('products.status', 1)
+            ->where('products.deleted_at', 0)
             ->orderBy('f.id', 'DESC')
             ->limit($limit);
 

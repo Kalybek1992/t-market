@@ -627,7 +627,11 @@ class ProductsController extends Controller
         }
 
         $shops = DB::table('user_shop as s')
-            ->leftJoin('products as p', 'p.shop_id', '=', 's.id')
+            ->leftJoin('products as p', function ($join) {
+                $join->on('p.shop_id', '=', 's.id')
+                    ->where('p.status', 1)
+                    ->where('p.deleted_at', 0);
+            })
             ->groupBy('s.id', 's.shop_name', 's.description', 's.description_ky')
             ->orderBy('s.id')
             ->forPage($currentPage, $perPage)
@@ -675,7 +679,11 @@ class ProductsController extends Controller
         if ($hasMore) {
             $products = array_slice($products, 0, 40);
         }
-        $totalShopProducts = DB::table('products')->where('shop_id', $id)->count();
+        $totalShopProducts = DB::table('products')
+            ->where('shop_id', $id)
+            ->where('status', 1)
+            ->where('deleted_at', 0)
+            ->count();
 
         return view('Shops.shop_page', [
             'shop' => $shop,
@@ -739,6 +747,8 @@ class ProductsController extends Controller
             ->leftJoin('product_ratings as pr', 'pr.product_id', '=', 'p.id')
             ->leftJoin('product_images as pi', 'pi.product_id', '=', 'p.id')
             ->where('p.shop_id', $shopId)
+            ->where('p.status', 1)
+            ->where('p.deleted_at', 0)
             ->select([
                 'p.*',
                 'pi.image_urls as image_urls',

@@ -131,6 +131,15 @@ docker compose up -d --build
 
 - **Баннеры и «Больше товаров в каталоге» (23.12.2026):** внутренние рекламные баннеры теперь серверно разрешены только на главной (`request()->is('/')` в `Products/products.blade.php` и только `/products/scroll` для догрузки), на остальных страницах и в `scrollCatalog`/`scrollProductsType`/`scrollCollection`/`scrollShop` они не выводятся; пул из 4 баннеров показывается детерминированно по одному разу (ordinal 0–3, стороны left/right чередуются). Карточка-заполнитель «Больше товаров в каталоге» всегда занимает ровно одно место товарной карточки: удалены `--wide`-растягивание и `grid-column: span N`, при полном последнем ряде заполнитель не добавляется (нет лишнего пустого ряда). Проверено на 800 (`cols=3`) и товаре № 1: 4 баннера только на главной, без повторов; после загрузки похожих (20 → 41 → 45) заполнитель остаётся одной карточкой и исчезает на полном ряду; JS-ошибок нет. Образ Docker пересобран, чтобы контейнер не откатывался к старой сборке.
 
+## API управления товарами
+
+- Подробная документация (авторизация, поля, примеры запросов/ответов, коды ошибок): [`docs/api/products.md`](docs/api/products.md).
+- Базовый URL: `/api/v1`; авторизация — `Authorization: Bearer <token>` (токен из `POST /api/v1/auth/login`), API доступен только владельцу магазина (`user_shop`).
+- Реализовано: `POST /auth/login`, `GET /auth/me`, `GET /categories`, `GET/POST /products`, `GET/PATCH/PUT/DELETE /products/{id}`, `POST /products/{id}/block`, `POST /products/{id}/unblock`, `POST /products/{id}/restore`, а также добавление/замена/удаление изображений и видео (`/products/{id}/images`, `/products/{id}/videos`).
+- Товар поддерживает фото, видео, описание (RU/KY), цену, остаток, категорию/подкатегорию/тип, характеристики и выборочные параметры (варианты).
+- Миграция `2026_12_23_000011_add_status_and_deleted_at_to_products`: `products.status` (`1` активен / `0` заблокирован) и `products.deleted_at` (`0` не удалён, иначе timestamp мягкого удаления). Заблокированные и архивные товары скрыты с витрины и не оформляются в заказ; данные заказов/отзывов сохраняются.
+- Код API: `routes/api.php`, контроллеры `app/Http/Controllers/Api/V1`, FormRequest-валидаторы `app/Http/Requests/Api/V1`, middleware `app/Http/Middleware/Api`, сервис `app/Project/Services/ProductApiService.php`, ресурс `app/Http/Resources/Api/V1/ProductResource.php`.
+
 ## Документация по UX
 
 - `docs/uiux-redesign-pack.md` — правила и чек-лист UI/UX-редизайна (используются перед изменениями интерфейса).
