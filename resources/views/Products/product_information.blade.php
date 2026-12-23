@@ -22,7 +22,8 @@
     }
     $isFavorite = in_array((int) $product->id, $favorite_ids ?? [], true);
     $isInCart = !empty($isInCart ?? false);
-    $seller = shop_data((int) $product->shop_id);
+    $showShops = (bool) config('tmarket.show_shops', false);
+    $seller = $showShops ? shop_data((int) $product->shop_id) : null;
     $productReviews = product_reviews((int) $product->id);
     $productReviewsCount = count($productReviews);
     $productRatingBars = product_rating_breakdown((int) $product->id, (float) $productRating);
@@ -172,9 +173,11 @@
                             </div>
 
                             <div class="product-delivery">Доставка до пункта выдачи — 2–7 рабочих дней</div>
-                            <div class="product-seller mt-2">
-                                Магазин: <a href="{{ url('/shops/' . $seller['id']) }}">{{ $seller['name'] }}</a>
-                            </div>
+                            @if($showShops && $seller)
+                                <div class="product-seller mt-2">
+                                    Магазин: <a href="{{ url('/shops/' . $seller['id']) }}">{{ $seller['name'] }}</a>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>

@@ -81,7 +81,10 @@
         $checkoutRegion = trim((string) ($user->regions_name ?? '')) ?: 'Не указана';
         $checkoutDistrict = trim((string) ($user->districts_name ?? '')) ?: 'Не указан';
         $checkoutAddress = $buildCheckoutAddress($user ?? new stdClass()) ?: 'Укажите адрес получателя в профиле';
-        $sellerName = shop_data((int) $product->shop_id)['name'] ?? 'T-MARKET Официальный';
+        $showShops = (bool) config('tmarket.show_shops', false);
+        $sellerName = $showShops
+            ? (shop_data((int) $product->shop_id)['name'] ?? 'T-MARKET Официальный')
+            : null;
         $productUrl = url(product_path($product));
     @endphp
 
@@ -134,7 +137,9 @@
                                 <div class="tm-order-item__info">
                                     <a class="tm-order-item__name" href="{{ $productUrl }}">{{ $product->name ?? 'Товар' }}</a>
                                     <p class="tm-order-item__attrs">{{ $attributeSummary }}</p>
-                                    <p class="tm-order-item__seller">Магазин: <strong>{{ $sellerName }}</strong></p>
+                                    @if($showShops && $sellerName)
+                                        <p class="tm-order-item__seller">Магазин: <strong>{{ $sellerName }}</strong></p>
+                                    @endif
                                     <p class="tm-order-item__stock">{{ $productStock > 0 ? 'В наличии: ' . $productStock . ' шт.' : 'Нет в наличии' }}</p>
 
                                     <div class="tm-qty" data-qty role="group" aria-label="Количество товара">

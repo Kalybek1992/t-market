@@ -10,7 +10,7 @@
                                     </div>
                                 </header>
                 
-                                @if($shop)
+                                @if($shop && config('tmarket.show_shops', false))
                                     <article class="tm-bezel tm-bezel--accent tm-reveal">
                                         <div class="tm-bezel__inner">
                                             <div class="tm-panel-head">

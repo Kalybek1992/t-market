@@ -43,9 +43,11 @@ class SeoController extends Controller
             }
         }
 
-        $shops = DB::table('user_shop')->orderBy('id')->get();
-        foreach ($shops as $shop) {
-            $urls[] = ['loc' => url('/shops/' . $shop->id), 'lastmod' => $today];
+        if (config('tmarket.show_shops', false)) {
+            $shops = DB::table('user_shop')->orderBy('id')->get();
+            foreach ($shops as $shop) {
+                $urls[] = ['loc' => url('/shops/' . $shop->id), 'lastmod' => $today];
+            }
         }
 
         foreach (['men', 'women', 'children', 'school', 'construction', 'gadgets', 'auto', 'gifts'] as $collectionSlug) {

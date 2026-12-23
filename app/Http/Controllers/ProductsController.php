@@ -47,7 +47,9 @@ class ProductsController extends Controller
         if ($hasMore) {
             $products = array_slice($products, 0, 40);
         }
-        $shops = DB::table('user_shop')->orderBy('id')->get();
+        $shops = config('tmarket.show_shops', false)
+            ? DB::table('user_shop')->orderBy('id')->get()
+            : collect();
 
         return view('home_page', [
             'products' => $products,
@@ -618,6 +620,10 @@ class ProductsController extends Controller
 
     public function shopsIndex(Request $request)
     {
+        if (!config('tmarket.show_shops', false)) {
+            abort(404);
+        }
+
         $perPage = 6;
         $totalShops = DB::table('user_shop')->count();
         $totalPages = max(1, (int) ceil($totalShops / $perPage));
@@ -654,6 +660,10 @@ class ProductsController extends Controller
 
     public function shopShow(Request $request, int $id)
     {
+        if (!config('tmarket.show_shops', false)) {
+            abort(404);
+        }
+
         $shop = DB::table('user_shop')->where('id', $id)->first();
 
         if (!$shop) {
@@ -699,6 +709,10 @@ class ProductsController extends Controller
 
     public function scrollShop(Request $request): \Illuminate\Http\JsonResponse
     {
+        if (!config('tmarket.show_shops', false)) {
+            abort(404);
+        }
+
         $request->validate([
             'shop_id' => 'required|integer',
             'offset' => 'nullable|integer|min:0',

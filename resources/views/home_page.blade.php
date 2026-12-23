@@ -10,7 +10,9 @@
 
         @include('Banners.main_banner')
         @include('QuickAccessCategories.main_categories')
-        @include('Shops.main_shops')
+        @if(config('tmarket.show_shops', false))
+            @include('Shops.main_shops')
+        @endif
 
         @include('Products.products', ['showCatalogFiller' => true, 'showInlineBanners' => true])
 

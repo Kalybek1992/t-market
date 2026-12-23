@@ -7,9 +7,10 @@
     $isInCart = in_array((int) $product->id, $cart_product_ids ?? [], true);
     $productUrl = product_path($product);
     $productRating = $product->rating ?? 0;
-    $shopData = shop_data((int) $product->shop_id);
-    $shopName = $shopData['name'];
-    $shopUrl = url('/shops/' . $shopData['id']);
+    $showShops = (bool) config('tmarket.show_shops', false);
+    $shopData = $showShops ? shop_data((int) $product->shop_id) : null;
+    $shopName = $shopData['name'] ?? '';
+    $shopUrl = $shopData ? url('/shops/' . $shopData['id']) : '';
 @endphp
 
 <!-- Десктопная карточка -->
@@ -56,7 +57,9 @@
                         <span class="product-price">{{ number_format($product->price, 0, ',', ' ') }} KGS</span>
                     </div>
                 </a>
-                <a class="shop-name" href="{{ $shopUrl }}">{{ $shopName }}</a>
+                @if($showShops && $shopName !== '')
+                    <a class="shop-name" href="{{ $shopUrl }}">{{ $shopName }}</a>
+                @endif
             </div>
 
             <div class="basket {{ $isInCart ? 'is-in-cart active' : '' }}" data-product-id="{{ $product->id }}" role="button" tabindex="0" aria-label="{{ $isInCart ? 'Убрать из корзины' : 'Добавить в корзину' }}" aria-pressed="{{ $isInCart ? 'true' : 'false' }}">
@@ -115,7 +118,9 @@
             <img class="basket-img" src="{{ $isInCart ? '/icon/basket-product-btn-active.svg' : '/icon/basket-product-btn-inactive.svg' }}" alt="{{ $isInCart ? 'В корзине' : 'В корзину' }}" width="24" height="24">
         </div>
 
-        <!-- Название магазина -->
-        <a class="shop-name" href="{{ $shopUrl }}">{{ $shopName }}</a>
+        @if($showShops && $shopName !== '')
+            <!-- Название магазина -->
+            <a class="shop-name" href="{{ $shopUrl }}">{{ $shopName }}</a>
+        @endif
     </div>
 </div>

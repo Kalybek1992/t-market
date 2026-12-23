@@ -6,5 +6,5 @@
     <a href="#pm-about" class="is-active">Описание</a>
     <a href="#pm-specs">Характеристики</a>
     <a href="#reviews-and-description-section">Отзывы @if($pmAnchorReviewsCount > 0)<small>{{ $pmAnchorReviewsCount }}</small>@endif</a>
-    <a href="#pm-delivery">Доставка и магазин</a>
+    <a href="#pm-delivery">{{ config('tmarket.show_shops', false) ? 'Доставка и магазин' : 'Доставка' }}</a>
 </nav>
