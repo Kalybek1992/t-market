@@ -517,6 +517,8 @@
     .tmcat-sidebar__scroll {
         flex: 1;
         padding: 14px 16px 24px;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
     }
 
     .tmcat-overlay {
@@ -535,8 +537,22 @@
         display: inline-flex;
     }
 
+    html.tmcat-drawer-lock,
+    html:has(body.tmcat-drawer-open) {
+        overflow: hidden !important;
+        overscroll-behavior: none;
+    }
+
     body.tmcat-drawer-open {
-        overflow: hidden;
+        overflow: hidden !important;
+        overscroll-behavior: none;
+    }
+
+    body.tmcat-drawer-fixed {
+        position: fixed;
+        left: 0;
+        right: 0;
+        width: 100%;
     }
 
     .tmcat-main .products-row {

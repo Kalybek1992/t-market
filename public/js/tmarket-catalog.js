@@ -10,6 +10,7 @@
         const mobileMedia = window.matchMedia('(max-width: 1024px)');
         const head = document.querySelector('.tmcat-main-head');
         const title = head?.querySelector('.tmcat-title');
+        let savedScrollY = 0;
 
         const updateToggleMode = () => {
             if (!head || !title) return;
@@ -35,11 +36,41 @@
 
         const setOpen = (open) => {
             const shouldOpen = Boolean(open) && mobileMedia.matches;
+            const wasOpen = sidebar.classList.contains('is-open');
+            if (shouldOpen === wasOpen) {
+                openButton.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+                return;
+            }
+
+            if (shouldOpen) {
+                savedScrollY = window.scrollY || window.pageYOffset || 0;
+                document.documentElement.classList.add('tmcat-drawer-lock');
+                document.body.classList.add('tmcat-drawer-open', 'tmcat-drawer-fixed');
+                document.body.style.top = `-${savedScrollY}px`;
+            } else {
+                document.documentElement.classList.remove('tmcat-drawer-lock');
+                document.body.classList.remove('tmcat-drawer-open', 'tmcat-drawer-fixed');
+                document.body.style.top = '';
+                if (wasOpen) {
+                    try {
+                        window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' });
+                    } catch (error) {
+                        window.scrollTo(0, savedScrollY);
+                    }
+                }
+            }
+
             sidebar.classList.toggle('is-open', shouldOpen);
             if (overlay) overlay.hidden = !shouldOpen;
-            document.body.classList.toggle('tmcat-drawer-open', shouldOpen);
             openButton.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
         };
+
+        document.addEventListener('touchmove', (event) => {
+            if (!sidebar.classList.contains('is-open')) return;
+            const target = event.target;
+            if (target instanceof Element && target.closest('[data-catalog-sidebar]')) return;
+            if (event.cancelable) event.preventDefault();
+        }, { passive: false });
 
         openButton.addEventListener('click', () => setOpen(true));
         closeButtons.forEach((button) => {
