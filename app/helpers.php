@@ -30,6 +30,40 @@ if (!function_exists('product_url')) {
     }
 }
 
+if (!function_exists('product_reviews_path')) {
+    function product_reviews_path(mixed $product): string
+    {
+        if (is_object($product)) {
+            $id = $product->id ?? null;
+            $slug = $product->slug ?? null;
+        } elseif (is_array($product)) {
+            $id = $product['id'] ?? null;
+            $slug = $product['slug'] ?? null;
+        } else {
+            $id = $product;
+            $slug = null;
+        }
+
+        if (!$id) {
+            return '/catalog';
+        }
+
+        $slug = $slug ? rawurlencode((string) $slug) : '';
+        if ($slug !== '') {
+            return '/product/' . (int) $id . '/' . $slug . '/reviews';
+        }
+
+        return '/product/' . (int) $id . '/reviews-page';
+    }
+}
+
+if (!function_exists('product_reviews_url')) {
+    function product_reviews_url(mixed $product): string
+    {
+        return url(product_reviews_path($product));
+    }
+}
+
 if (!function_exists('catalog_path')) {
     function catalog_path(mixed $category = null, mixed $subcategory = null, mixed $type = null): string
     {

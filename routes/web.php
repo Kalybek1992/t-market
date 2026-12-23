@@ -71,6 +71,12 @@ Route::post('/reviews/{productId}/{reviewId}/comments', [ReviewCommentsControlle
 Route::post('/reviews/{productId}/{reviewId}/vote', [ReviewCommentsController::class, 'vote'])
     ->whereNumber(['productId', 'reviewId'])
     ->name('reviews.votes.store');
+Route::get('/product/{id}/reviews-page', [ProductsController::class, 'productReviewsPage'])
+    ->whereNumber('id')
+    ->name('product.reviews.page.fallback');
+Route::get('/product/{id}/{slug}/reviews', [ProductsController::class, 'productReviewsPage'])
+    ->whereNumber('id')
+    ->name('product.reviews.page');
 Route::get('/product/{id}/reviews', [ProductsController::class, 'productReviews'])
     ->whereNumber('id')
     ->name('product.reviews');

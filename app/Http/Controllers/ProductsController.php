@@ -168,6 +168,73 @@ class ProductsController extends Controller
         ]);
     }
 
+    public function productReviewsPage(Request $request, int $id, ?string $slug = null)
+    {
+        $product = ProductsLM::getProductId($id);
+        if (!$product) {
+            abort(404);
+        }
+
+        $canonicalSlug = (string) ($product->slug ?? '');
+        if ($canonicalSlug !== '' && $slug !== $canonicalSlug) {
+            return redirect(product_reviews_path($product), 301);
+        }
+        if ($canonicalSlug === '' && $slug !== null) {
+            return redirect(product_reviews_path($product), 301);
+        }
+
+        $limit = 10;
+        $reviewsTotal = product_reviews_count($id);
+        $reviews = product_reviews_page($id, 0, $limit);
+        $hasMoreReviews = $reviewsTotal > count($reviews);
+
+        $detailImages = json_decode($product->image_urls ?? '[]', true);
+        if (!is_array($detailImages) || count($detailImages) === 0) {
+            $detailImages = ['/image/TestProductImg/product-test.png'];
+        }
+
+        $detailAttributes = json_decode($product->attributes ?? '{}', true);
+        if (!is_array($detailAttributes)) {
+            $detailAttributes = [];
+        }
+
+        $detailRating = (float) ($product->rating ?? 0);
+        $detailRatingBars = product_rating_breakdown($id, $detailRating);
+        $detailCommentCounts = product_review_comment_counts($id);
+        $currentCommentUser = BuyerUsers::$user ?? null;
+        $isCommentAuthorized = !empty($currentCommentUser);
+        $currentVoteUserId = $currentCommentUser ? (int) ($currentCommentUser->id ?? 0) : null;
+        $detailVotes = product_review_votes($id, $currentVoteUserId);
+
+        $productUrl = product_url($product);
+        $reviewsUrl = product_reviews_url($product);
+        $reviewsWord = plural_ru($reviewsTotal, 'отзыв', 'отзыва', 'отзывов');
+        $seoDescription = \Illuminate\Support\Str::limit(
+            'Отзывы покупателей о ' . $product->name . ': ' . $reviewsTotal . ' ' . $reviewsWord
+                . '. Рейтинг ' . number_format($detailRating, 1) . ' из 5. '
+                . preg_replace('/\s+/', ' ', strip_tags(product_description($product))),
+            157
+        );
+
+        return view('Order.product_reviews', [
+            'product' => $product,
+            'reviews' => $reviews,
+            'reviewsTotal' => $reviewsTotal,
+            'hasMoreReviews' => $hasMoreReviews,
+            'reviewsLimit' => $limit,
+            'detailImages' => $detailImages,
+            'detailAttributes' => $detailAttributes,
+            'detailRating' => $detailRating,
+            'detailRatingBars' => $detailRatingBars,
+            'detailCommentCounts' => $detailCommentCounts,
+            'detailVotes' => $detailVotes,
+            'isCommentAuthorized' => $isCommentAuthorized,
+            'productUrl' => $productUrl,
+            'reviewsUrl' => $reviewsUrl,
+            'seoDescription' => $seoDescription,
+        ]);
+    }
+
     public function productReviews(Request $request, int $id)
     {
         $product = ProductsLM::getProductId($id);
@@ -200,10 +267,14 @@ class ProductsController extends Controller
             'showPhotos' => false,
         ])->render();
 
+        $nextOffset = $offset + count($reviews);
+
         return response()->json([
             'html' => $html,
             'hasMore' => $hasMore,
-            'nextPageUrl' => $hasMore ? '/product/' . $id : null,
+            'total' => $total,
+            'offset' => $nextOffset,
+            'nextPageUrl' => $hasMore ? '/product/' . $id . '/reviews?offset=' . $nextOffset . '&limit=' . $limit : null,
         ]);
     }
 
