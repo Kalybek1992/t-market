@@ -3,7 +3,6 @@
 @php
     $firstImage = $detailImages[0] ?? '/image/TestProductImg/product-test.png';
     $shortDescription = \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', product_description($product)), 220);
-    $reviewsWord = plural_ru($reviewsTotal, 'отзыв', 'отзыва', 'отзывов');
     $ogImage = str_starts_with($firstImage, 'http') ? $firstImage : url($firstImage);
 @endphp
 
@@ -56,7 +55,6 @@
                             <img src="{{ $i <= round($detailRating) ? '/icon/star-gold.svg' : '/icon/star-rotten.svg' }}" alt="" width="14" height="14">
                         @endfor
                     </span>
-                    <span class="tm-reviews-product-card__count">{{ $reviewsTotal }} {{ $reviewsWord }}</span>
                 </div>
                 <div class="tm-reviews-product-card__price">{{ number_format((float) $product->price, 0, ',', ' ') }} KGS</div>
                 <a class="tm-reviews-product-card__action" href="{{ $productUrl }}">К товару</a>
@@ -278,10 +276,6 @@
             display: block;
             width: 14px;
             height: 14px;
-        }
-
-        .tm-reviews-product-card__count {
-            color: #8a8f8d;
         }
 
         .tm-reviews-product-card__price {
