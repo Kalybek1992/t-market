@@ -964,17 +964,21 @@
                         aria-haspopup="true"
                         aria-expanded="false"
                         title="{{ ($current_locale ?? 'ru') === 'ky' ? 'Кыргыз тили' : 'Русский язык' }}">
-                    <span class="user__icon-img lang">{{ strtoupper($current_locale ?? 'ru') }}</span>
+                    <span class="user__icon-img lang">{{ ($current_locale ?? 'ru') === 'ky' ? 'KG' : 'RU' }}</span>
                 </button>
                 <div class="lang-dropdown__menu" role="menu" aria-label="Язык сайта">
-                    <a class="lang-dropdown__item {{ ($current_locale ?? 'ru') === 'ru' ? 'is-active' : '' }}"
-                       role="menuitem"
-                       href="{{ url('/language/ru') }}?redirect={{ urlencode(request()->fullUrl()) }}"
-                       @if(($current_locale ?? 'ru') === 'ru') aria-current="true" @endif>Русский</a>
                     <a class="lang-dropdown__item {{ ($current_locale ?? 'ru') === 'ky' ? 'is-active' : '' }}"
                        role="menuitem"
+                       lang="ky"
+                       aria-label="Кыргызча"
                        href="{{ url('/language/ky') }}?redirect={{ urlencode(request()->fullUrl()) }}"
-                       @if(($current_locale ?? 'ru') === 'ky') aria-current="true" @endif>Кыргызча</a>
+                       @if(($current_locale ?? 'ru') === 'ky') aria-current="true" @endif>KG</a>
+                    <a class="lang-dropdown__item {{ ($current_locale ?? 'ru') === 'ru' ? 'is-active' : '' }}"
+                       role="menuitem"
+                       lang="ru"
+                       aria-label="Русский"
+                       href="{{ url('/language/ru') }}?redirect={{ urlencode(request()->fullUrl()) }}"
+                       @if(($current_locale ?? 'ru') === 'ru') aria-current="true" @endif>RU</a>
                 </div>
             </div>
         </div>
@@ -1005,17 +1009,21 @@
                         aria-haspopup="true"
                         aria-expanded="false"
                         title="{{ ($current_locale ?? 'ru') === 'ky' ? 'Кыргыз тили' : 'Русский язык' }}">
-                    <span class="user__icon-img lang">{{ strtoupper($current_locale ?? 'ru') }}</span>
+                    <span class="user__icon-img lang">{{ ($current_locale ?? 'ru') === 'ky' ? 'KG' : 'RU' }}</span>
                 </button>
                 <div class="lang-dropdown__menu" role="menu" aria-label="Язык сайта">
-                    <a class="lang-dropdown__item {{ ($current_locale ?? 'ru') === 'ru' ? 'is-active' : '' }}"
-                       role="menuitem"
-                       href="{{ url('/language/ru') }}?redirect={{ urlencode(request()->fullUrl()) }}"
-                       @if(($current_locale ?? 'ru') === 'ru') aria-current="true" @endif>Русский</a>
                     <a class="lang-dropdown__item {{ ($current_locale ?? 'ru') === 'ky' ? 'is-active' : '' }}"
                        role="menuitem"
+                       lang="ky"
+                       aria-label="Кыргызча"
                        href="{{ url('/language/ky') }}?redirect={{ urlencode(request()->fullUrl()) }}"
-                       @if(($current_locale ?? 'ru') === 'ky') aria-current="true" @endif>Кыргызча</a>
+                       @if(($current_locale ?? 'ru') === 'ky') aria-current="true" @endif>KG</a>
+                    <a class="lang-dropdown__item {{ ($current_locale ?? 'ru') === 'ru' ? 'is-active' : '' }}"
+                       role="menuitem"
+                       lang="ru"
+                       aria-label="Русский"
+                       href="{{ url('/language/ru') }}?redirect={{ urlencode(request()->fullUrl()) }}"
+                       @if(($current_locale ?? 'ru') === 'ru') aria-current="true" @endif>RU</a>
                 </div>
             </div>
         </div>
