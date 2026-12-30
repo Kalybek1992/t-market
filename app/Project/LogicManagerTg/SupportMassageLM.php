@@ -43,6 +43,15 @@ class SupportMassageLM
         $message_txt .= "Телефон: <code>" . self::esc($phoneFormatted) . "</code>\n";
         $message_txt .= "ID клиента: <code>" . self::esc($user_id) . "</code>\n";
 
+        $topicLabel = trim((string) ($context['topic_label'] ?? ''));
+        if ($topicLabel !== '' || !empty($context['conversation_id'])) {
+            $message_txt .= "Тема: <b>" . self::esc($topicLabel ?: 'Другой вопрос') . "</b>";
+            if (!empty($context['conversation_id'])) {
+                $message_txt .= " · обращение #" . self::esc($context['conversation_id']);
+            }
+            $message_txt .= "\n";
+        }
+
         $productName = trim((string) ($context['product_name'] ?? ''));
         if ($productName !== '' || !empty($context['product_id'])) {
             $message_txt .= "\n📦 <b>Товар</b>\n";
@@ -93,6 +102,14 @@ class SupportMassageLM
 
         $message_txt .= "\n💬 <b>Сообщение</b>\n";
         $message_txt .= self::esc((string) $massage);
+        $attachmentName = trim((string) ($context['attachment_name'] ?? ''));
+        if ($attachmentName !== '') {
+            $message_txt .= "\n📎 Файл: " . self::esc($attachmentName);
+        }
+        $replyPreview = trim((string) ($context['reply_preview'] ?? ''));
+        if ($replyPreview !== '') {
+            $message_txt .= "\n↪ Ответ на: " . self::esc(mb_substr($replyPreview, 0, 240));
+        }
 
         TgManager::sendMessages(
             $tg_bot, [

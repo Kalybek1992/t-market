@@ -111,7 +111,8 @@
 
         <div class="pm-price-row">
             <div>
-                <div class="pm-price">{{ number_format((float) $product->price, 0, ',', ' ') }} KGS</div>
+                <div class="pm-price{{ product_has_active_sale($product) ? ' is-sale-price' : '' }}">{{ number_format(product_current_price($product), 0, ',', ' ') }} KGS</div>
+                @if(product_has_active_sale($product))<del class="tm-sale-old">{{ number_format((float) $product->price, 0, ',', ' ') }} KGS</del>@endif
                 <div class="pm-price-note">Оплата после обработки заказа · доставка по Кыргызстану</div>
             </div>
             @if($mobileInStock)
@@ -145,7 +146,7 @@
 
 <div class="pm-buybar" id="pmBuybar" role="region" aria-label="Покупка товара" aria-hidden="true" inert>
     <div class="pm-buybar__price">
-        <strong>{{ number_format((float) $product->price, 0, ',', ' ') }} KGS</strong>
+        <strong class="{{ product_has_active_sale($product) ? 'is-sale-price' : '' }}">{{ number_format(product_current_price($product), 0, ',', ' ') }} KGS</strong>
         @if($mobileInStock)
             <span><i class="pm-dot" aria-hidden="true"></i>В наличии · {{ (int) $product->quantity }} шт.</span>
         @else

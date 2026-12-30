@@ -33,9 +33,9 @@
                         <div id="price">
                             <span class="price text-dark fw-bold"
                                   id="price-{{$product->id}}"
-                                  data-prise="{{ $product->price }}"
-                                  data-prise-sum="{{ number_format($product->price * $product->quantity, 0, ',', ' ') }}">
-                                {{ number_format($product->price * $product->quantity, 0, ',', ' ') }} сом
+                                  data-prise="{{ product_current_price($product) }}"
+                                  data-prise-sum="{{ number_format(product_current_price($product) * $product->quantity, 0, ',', ' ') }}">
+                                {{ number_format(product_current_price($product) * $product->quantity, 0, ',', ' ') }} сом
                             </span>
                             <hr class="divider">
                         </div>

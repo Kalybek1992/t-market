@@ -8,7 +8,7 @@ class ListProductsRequest extends ApiFormRequest
     {
         return [
             'q' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', 'string', 'in:active,blocked,all'],
+            'status' => ['nullable', 'string', 'in:active,blocked,archived,all'],
             'category_id' => ['nullable', 'integer', 'min:1'],
             'include_deleted' => ['nullable', 'boolean'],
             'page' => ['nullable', 'integer', 'min:1'],
@@ -19,7 +19,7 @@ class ListProductsRequest extends ApiFormRequest
     public function messages(): array
     {
         return [
-            'status.in' => 'Статус должен быть active, blocked или all.',
+            'status.in' => 'Статус должен быть active, blocked, archived или all.',
             'per_page.max' => 'Максимум 100 товаров на страницу.',
         ];
     }

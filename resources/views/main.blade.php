@@ -438,6 +438,8 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            width: 44px;
+            height: 44px;
             padding: 0;
             border: 1px solid rgba(255, 255, 255, 0.78);
             border-radius: 50%;
@@ -884,10 +886,13 @@
             }
         }
     </style>
+    @stack('styles')
+    <link rel="stylesheet" href="{{ asset('css/tmarket-a11y.css') }}?v=20261222a">
 </head>
 <body>
 
 @php
+    $tmCurrentUser = \App\Project\Models\BuyerUsers::$user ?? null;
     $tmUnreadNotifications = function_exists('notifications_unread_count') ? notifications_unread_count() : 0;
 @endphp
 
@@ -4356,8 +4361,6 @@
 
 </script>
 
-<link rel="stylesheet" href="{{ asset('css/tmarket-a11y.css') }}?v=20261222a">
-
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const dropdowns = Array.from(document.querySelectorAll('[data-lang-dropdown]'));
@@ -4438,6 +4441,10 @@
         }, { passive: true });
     });
 </script>
+
+@if(is_object($tmCurrentUser) && (int) ($tmCurrentUser->id ?? 0) > 0)
+    <script src="{{ asset('js/tmarket-notification-count.js') }}?v=20261224status-live2" defer></script>
+@endif
 
 </body>
 </html>

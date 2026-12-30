@@ -172,14 +172,26 @@
                                                                 </div>
                                                                 <div class="tm-cart-item__price"
                                                                      id="price-{{ $product->id }}"
-                                                                     data-price="{{ $product->price }}">
-                                                                    {{ number_format($product->price * $product->quantity, 0, ',', ' ') }} KGS
+                                                                     data-price="{{ product_current_price($product) }}">
+                                                                    {{ number_format(product_current_price($product) * $product->quantity, 0, ',', ' ') }} KGS
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </article>
                                                 @endforeach
                                             </div>
+                                            <nav class="tm-cabinet-pagination tm-cart-pagination"
+                                                 data-cart-pagination
+                                                 data-page-size="12"
+                                                 aria-label="Страницы корзины"
+                                                 hidden>
+                                                <span class="tm-cabinet-pagination__summary" data-cart-page-summary></span>
+                                                <div class="tm-cabinet-pagination__controls">
+                                                    <button type="button" class="tm-cabinet-pagination__button" data-cart-page-prev>Назад</button>
+                                                    <span class="tm-cabinet-pagination__page" data-cart-page-current></span>
+                                                    <button type="button" class="tm-cabinet-pagination__button" data-cart-page-next>Дальше</button>
+                                                </div>
+                                            </nav>
                                         </div>
                                     </article>
                                 </div>

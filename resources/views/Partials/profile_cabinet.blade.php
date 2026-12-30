@@ -18,19 +18,25 @@
                 : 'Покупатель');
         $cabinetInitialSource = $cabinetName !== '' ? $cabinetName : ($cabinetPhone !== '' ? $cabinetPhone : 'T');
         $cabinetInitial = mb_strtoupper(mb_substr($cabinetInitialSource, 0, 1)) ?: 'T';
-
-        $cabinetOrdersCount = 0;
-        try {
-            $cabinetOrdersRows = \App\Project\LogicPdoModel\OrdersLM::getProductsOrder($cabinetUserId, 100);
-            $cabinetOrdersRows = is_array($cabinetOrdersRows) ? $cabinetOrdersRows : (array) $cabinetOrdersRows;
-            $cabinetOrdersCount = count(group_user_orders($cabinetOrdersRows));
-        } catch (\Throwable $e) {
-            $cabinetOrdersCount = 0;
+        $cabinetSellerShop = null;
+        if ((string) ($cabinetUser->account_type ?? 'buyer') === 'seller') {
+            try {
+                $cabinetSellerShop = \Illuminate\Support\Facades\DB::table('user_shop')
+                    ->where('user_id', $cabinetUserId)
+                    ->first();
+            } catch (\Throwable $e) {
+                $cabinetSellerShop = null;
+            }
         }
+
+        $cabinetOrdersCount = function_exists('unread_order_status_count')
+            ? unread_order_status_count($cabinetUserId)
+            : 0;
 
         $cabinetUnreadCount = function_exists('notifications_unread_count')
             ? notifications_unread_count($cabinetUserId)
             : 0;
+        $cabinetSupportUnreadCount = max(0, (int) ($supportUnreadCount ?? 0));
         $cabinetCartQuantity = (int) ($basket_quantity ?? 0);
         $cabinetFavoritesCount = (int) ($favorites_count ?? (isset($favorites) ? count($favorites) : 0));
 
@@ -40,7 +46,7 @@
                 'label' => 'Заказы',
                 'url' => url('/profile'),
                 'icon' => 'package',
-                'badge' => $cabinetOrdersCount > 0 ? (string) $cabinetOrdersCount : null,
+                'badge' => $cabinetOrdersCount > 0 ? ($cabinetOrdersCount > 99 ? '99+' : (string) $cabinetOrdersCount) : null,
             ],
             [
                 'key' => 'notifications',
@@ -68,7 +74,7 @@
                 'label' => 'Поддержка',
                 'url' => url('/support'),
                 'icon' => 'support',
-                'badge' => null,
+                'badge' => $cabinetSupportUnreadCount > 0 ? (string) $cabinetSupportUnreadCount : null,
             ],
             [
                 'key' => 'settings',
@@ -118,6 +124,21 @@
             </nav>
         </div>
     </section>
+
+    @if($cabinetSellerShop)
+        <section class="tm-seller-entry" aria-label="Панель продавца">
+            <span class="tm-seller-entry__icon">@include('Partials.icon', ['name' => 'package', 'size' => 21])</span>
+            <div class="tm-seller-entry__copy">
+                <span class="tm-seller-entry__eyebrow">Инструменты магазина</span>
+                <strong>Панель продавца</strong>
+                <span>{{ $cabinetSellerShop->shop_name }} · заказы, товары и настройки магазина</span>
+            </div>
+            <a class="tm-btn tm-btn--primary tm-seller-entry__action" href="{{ route('seller.dashboard') }}">
+                Открыть панель продавца
+                @include('Partials.icon', ['name' => 'arrow-right', 'size' => 16])
+            </a>
+        </section>
+    @endif
 
     <div class="tm-profile-shell">
         <aside class="tm-profile-menu tm-reveal" aria-label="Меню личного кабинета">

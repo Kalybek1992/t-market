@@ -1,275 +1,463 @@
 (() => {
-    'use strict';
+    const root = document.querySelector('[data-support-chat]');
+    if (!root || root.dataset.supportInitialized === 'true') return;
+    root.dataset.supportInitialized = 'true';
 
-    const root = document.querySelector('.tm-page-support');
-    if (!root) return;
+    const form = root.querySelector('[data-chat-form]');
+    const messageList = root.querySelector('[data-message-list]');
+    const textarea = form?.querySelector('textarea[name="message"]');
+    const fileInput = form?.querySelector('[data-attachment-input]');
+    const fileName = form?.querySelector('[data-file-name]');
+    const replyInput = form?.querySelector('[data-reply-input]');
+    const replyPanel = form?.querySelector('[data-replying]');
+    const errorText = form?.querySelector('[data-chat-error]');
+    const emojiPicker = form?.querySelector('[data-emoji-picker]');
+    const operatorMode = root.dataset.mode === 'operator';
+    const inboxList = root.querySelector('[data-inbox-list]');
+    const inboxMoreButton = root.querySelector('[data-inbox-more]');
+    let latestMessageId = Number(root.dataset.latestMessageId || 0);
+    let refreshingInbox = false;
 
-    const form = root.querySelector('[data-support-form]');
-    if (!form) return;
-
-    const formWrap = root.querySelector('[data-support-form-wrap]');
-    const successPanel = root.querySelector('[data-support-success]');
-    const phoneInput = root.querySelector('#supportPhone');
-    const messageInput = root.querySelector('#supportMessage');
-    const productIdInput = root.querySelector('#supportProductId');
-    const orderIdInput = root.querySelector('#supportOrderId');
-    const initialPrefill = messageInput ? messageInput.value : '';
-    const charCount = root.querySelector('[data-support-counter]');
-    const submitButton = root.querySelector('#supportSubmit');
-    const submitLabel = root.querySelector('[data-submit-label]');
-    const formError = root.querySelector('[data-support-form-error]');
-    const formErrorText = root.querySelector('[data-support-form-error-text]');
-    const successPhone = root.querySelector('[data-support-success-phone]');
-    const resetButton = root.querySelector('[data-support-reset]');
-    const topicButtons = Array.from(root.querySelectorAll('[data-support-topic]'));
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const ICON_ERROR = '<svg class="tm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>';
-
-    function getPhoneDigits(value) {
-        let digits = String(value || '').replace(/\D/g, '');
-        if (digits.startsWith('996')) digits = digits.slice(3);
-        if (digits.length === 10 && digits.startsWith('0')) digits = digits.slice(1);
-        return digits.slice(0, 9);
-    }
-
-    function formatKgPhone(value) {
-        const digits = getPhoneDigits(value);
-        let output = '+996';
-        if (digits.length > 0) output += ` (${digits.slice(0, 3)}`;
-        if (digits.length >= 3) output += ')';
-        if (digits.length > 3) output += ` ${digits.slice(3, 5)}`;
-        if (digits.length > 5) output += `-${digits.slice(5, 7)}`;
-        if (digits.length > 7) output += `-${digits.slice(7, 9)}`;
-        return output;
-    }
-
-    function setFieldError(name, message) {
-        const field = form.querySelector(`[data-field="${name}"]`);
-        if (!field) return;
-        field.classList.toggle('has-error', Boolean(message));
-        const errorEl = field.querySelector('.tm-field-error');
-        if (!errorEl) return;
-        errorEl.hidden = !message;
-        if (message) {
-            errorEl.innerHTML = ICON_ERROR + '<span></span>';
-            const textEl = errorEl.querySelector('span');
-            if (textEl) textEl.textContent = message;
-        } else {
-            errorEl.textContent = '';
-        }
-    }
-
-    function setFormError(message) {
-        if (!formError) return;
-        const textEl = formErrorText || formError;
-        textEl.textContent = message || '';
-        formError.hidden = !message;
-    }
-
-    function setLoading(loading) {
-        if (!submitButton) return;
-        if (submitLabel) {
-            if (!submitButton.dataset.defaultLabel) {
-                submitButton.dataset.defaultLabel = submitLabel.textContent || 'Отправить сообщение';
-            }
-            submitLabel.textContent = loading ? 'Отправляем…' : submitButton.dataset.defaultLabel;
-        }
-        submitButton.classList.toggle('is-loading', loading);
-        submitButton.disabled = loading;
-        submitButton.setAttribute('aria-busy', loading ? 'true' : 'false');
-    }
-
-    function updateCounter() {
-        if (!charCount || !messageInput) return;
-        const length = messageInput.value.length;
-        charCount.textContent = `${length} / 250`;
-        charCount.classList.toggle('is-near', length >= 210 && length < 250);
-        charCount.classList.toggle('is-limit', length >= 250);
-    }
-
-    function focusFirstError() {
-        const firstField = form.querySelector('.tm-field.has-error');
-        const input = firstField?.querySelector('input, textarea');
-        if (!input) return;
-        input.focus({ preventScroll: true });
-        const rect = input.getBoundingClientRect();
-        if (rect.top < 0 || rect.bottom > window.innerHeight) {
-            input.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
-        }
-    }
-
-    if (phoneInput && !phoneInput.readOnly) {
-        phoneInput.addEventListener('focus', () => {
-            if (!phoneInput.value.trim()) {
-                phoneInput.value = '+996 ';
+    const setBadgeCount = (selector, count) => {
+        const safeCount = Math.max(0, Number(count) || 0);
+        root.ownerDocument.querySelectorAll(selector).forEach((badge) => {
+            badge.textContent = String(safeCount);
+            badge.classList.toggle('active', safeCount > 0);
+            if (badge.hasAttribute('hidden') || badge.closest('[data-cabinet-badge]')) {
+                badge.hidden = safeCount === 0;
             }
         });
+    };
 
-        phoneInput.addEventListener('input', () => {
-            const digits = getPhoneDigits(phoneInput.value);
-            phoneInput.value = digits ? formatKgPhone(phoneInput.value) : '';
-            setFieldError('phone', '');
-            setFormError('');
-        });
-    }
+    const seenConversationIds = new Set(
+        Array.from(inboxList?.querySelectorAll('[data-conversation-id]') || [])
+            .map((thread) => Number(thread.dataset.conversationId))
+            .filter((id) => id > 0)
+    );
+    const topicLabels = {
+        order: 'Заказ',
+        delivery: 'Доставка',
+        return: 'Возврат товара',
+        product: 'Товар',
+        other: 'Другой вопрос'
+    };
 
-    messageInput?.addEventListener('input', () => {
-        updateCounter();
-        setFieldError('message', '');
-        setFormError('');
-    });
+    const buildConversation = (item) => {
+        const id = Number(item?.id || 0);
+        if (!inboxList || !inboxMoreButton || id < 1 || seenConversationIds.has(id)) return;
+        seenConversationIds.add(id);
 
-    topicButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            if (!messageInput) return;
+        const topic = topicLabels[item.topic] || 'Обращение';
+        const currentId = Number(root.dataset.conversationId || 0);
+        const isCurrent = id === currentId;
+        const thread = document.createElement('a');
+        thread.className = `tm-support-thread${isCurrent ? ' is-active' : ''}${item.status === 'closed' ? ' is-closed' : ''}`;
+        thread.href = operatorMode ? `/seller/support/${id}` : `/support?conversation=${id}`;
+        thread.dataset.conversationId = String(id);
+        if (isCurrent) thread.setAttribute('aria-current', 'page');
 
-            const prefix = button.dataset.supportTopic || '';
-            const current = messageInput.value.trim();
+        const avatar = document.createElement('span');
+        avatar.className = 'tm-support-thread__avatar';
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.textContent = operatorMode ? (String(item.customer_name || 'П').trim().charAt(0) || 'П') : 'T';
 
-            if (!current || /^Здравствуйте!/.test(current)) {
-                messageInput.value = prefix;
-            } else {
-                messageInput.value = (prefix + current).slice(0, 250);
-            }
+        const content = document.createElement('span');
+        content.className = 'tm-support-thread__content';
+        const line = document.createElement('span');
+        line.className = 'tm-support-thread__line';
+        const title = document.createElement('strong');
+        title.textContent = operatorMode ? (item.customer_name || 'Покупатель') : topic;
+        const date = document.createElement('small');
+        date.textContent = item.date_label || '';
+        line.append(title, date);
 
-            topicButtons.forEach(btn => btn.classList.toggle('is-active', btn === button));
+        const subject = document.createElement('span');
+        subject.className = 'tm-support-thread__subject';
+        subject.textContent = item.subject || topic;
+        const snippet = document.createElement('span');
+        snippet.className = 'tm-support-thread__snippet';
+        let preview = String(item.last_body || '').trim();
+        if (!preview && item.last_attachment) preview = `📎 ${item.last_attachment}`;
+        if (!preview) preview = 'Начните переписку';
+        snippet.textContent = preview.length > 54 ? `${preview.slice(0, 53)}…` : preview;
+        content.append(line, subject, snippet);
+        thread.append(avatar, content);
 
-            messageInput.focus();
-            const length = messageInput.value.length;
-            messageInput.setSelectionRange(length, length);
-            updateCounter();
-            setFieldError('message', '');
-            setFormError('');
-        });
-    });
-
-    function validateForm() {
-        let valid = true;
-
-        const digits = getPhoneDigits(phoneInput?.value || '');
-        if (!digits) {
-            setFieldError('phone', 'Введите номер телефона.');
-            valid = false;
-        } else if (digits.length !== 9) {
-            setFieldError('phone', 'Введите номер полностью: +996 и 9 цифр.');
-            valid = false;
+        const unreadCount = Number(item.unread_count || 0);
+        if (unreadCount > 0 && !isCurrent) {
+            const unread = document.createElement('span');
+            unread.className = 'tm-support-thread__unread';
+            unread.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+            thread.append(unread);
+        } else if (item.status === 'open') {
+            const state = document.createElement('i');
+            state.className = 'tm-support-thread__state';
+            state.title = 'Открыто';
+            state.setAttribute('aria-label', 'Открыто');
+            thread.append(state);
         } else {
-            setFieldError('phone', '');
+            thread.append(document.createElement('span'));
         }
 
-        const message = (messageInput?.value || '').trim();
-        if (!message) {
-            setFieldError('message', 'Напишите сообщение — опишите вопрос.');
-            valid = false;
-        } else if (message.length > 250) {
-            setFieldError('message', 'Сообщение не должно превышать 250 символов.');
-            valid = false;
-        } else {
-            setFieldError('message', '');
-        }
+        inboxList.insertBefore(thread, inboxMoreButton);
+    };
 
-        return valid;
-    }
-
-    form.addEventListener('submit', event => {
-        event.preventDefault();
-        setFormError('');
-
-        if (!validateForm()) {
-            focusFirstError();
+    const syncConversation = (item) => {
+        const id = Number(item?.id || 0);
+        if (!inboxList || id < 1) return;
+        let thread = Array.from(inboxList.querySelectorAll('[data-conversation-id]'))
+            .find((candidate) => Number(candidate.dataset.conversationId) === id);
+        if (!thread) {
+            buildConversation(item);
             return;
         }
 
-        if (!submitButton || submitButton.classList.contains('is-loading')) return;
+        const current = id === Number(root.dataset.conversationId || 0);
+        const unreadCount = Number(item.unread_count || 0);
+        const unread = thread.querySelector('.tm-support-thread__unread');
+        const state = thread.querySelector('.tm-support-thread__state');
+        if (unreadCount > 0 && !current) {
+            const badge = unread || document.createElement('span');
+            badge.className = 'tm-support-thread__unread';
+            badge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+            if (!unread) thread.append(badge);
+            state?.remove();
+        } else {
+            unread?.remove();
+            if (item.status === 'open' && !state) {
+                const marker = document.createElement('i');
+                marker.className = 'tm-support-thread__state';
+                marker.title = 'Открыто';
+                marker.setAttribute('aria-label', 'Открыто');
+                thread.append(marker);
+            } else if (item.status !== 'open') {
+                state?.remove();
+            }
+        }
 
-        const phone = (phoneInput?.value || '').trim();
-        const message = (messageInput?.value || '').trim();
+        thread.classList.toggle('is-closed', item.status === 'closed');
+        const date = thread.querySelector('.tm-support-thread__line small');
+        if (date) date.textContent = item.date_label || '';
+        const subject = thread.querySelector('.tm-support-thread__subject');
+        if (subject) subject.textContent = item.subject || topicLabels[item.topic] || 'Обращение';
+        const snippet = thread.querySelector('.tm-support-thread__snippet');
+        if (snippet) {
+            let preview = String(item.last_body || '').trim();
+            if (!preview && item.last_attachment) preview = `📎 ${item.last_attachment}`;
+            if (!preview) preview = 'Начните переписку';
+            snippet.textContent = preview.length > 54 ? `${preview.slice(0, 53)}…` : preview;
+        }
+    };
 
-        setLoading(true);
-
-        fetch('/support/supportMessage', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': csrfToken,
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({
-                phone: phone,
-                message: message,
-                product_id: productIdInput?.value || '',
-                order_id: orderIdInput?.value || ''
-            })
-        })
-            .then(async response => {
-                let data = null;
-                try {
-                    data = await response.json();
-                } catch (error) {
-                    data = null;
-                }
-
-                if (!response.ok || !data || !data.success) {
-                    const err = new Error(data?.message || data?.error || 'send_failed');
-                    err.data = data || {};
-                    throw err;
-                }
-
-                return data;
-            })
-            .then(() => {
-                if (successPhone) {
-                    successPhone.textContent = phone || '+996 …';
-                }
-
-                if (formWrap) formWrap.hidden = true;
-                if (successPanel) {
-                    successPanel.hidden = false;
-                    successPanel.setAttribute('tabindex', '-1');
-                    successPanel.focus({ preventScroll: true });
-                    successPanel.scrollIntoView({
-                        behavior: reduceMotion ? 'auto' : 'smooth',
-                        block: 'center'
-                    });
-                }
-
-                if (messageInput) messageInput.value = '';
-                topicButtons.forEach(btn => btn.classList.remove('is-active'));
-                updateCounter();
-                setFieldError('phone', '');
-                setFieldError('message', '');
-                setFormError('');
-            })
-            .catch(error => {
-                let text = 'Не удалось отправить сообщение. Проверьте соединение и попробуйте ещё раз.';
-                if (error && error.data) {
-                    if (error.data.error === 'no_phone') {
-                        text = 'Введите корректный номер телефона.';
-                    } else if (error.data.error === 'no_message') {
-                        text = 'Напишите сообщение — опишите вопрос.';
-                    }
-                }
-                setFormError(text);
-            })
-            .finally(() => {
-                setLoading(false);
+    const refreshInbox = async () => {
+        if (!inboxList || refreshingInbox || !root.dataset.inboxUrl || document.hidden || root.closest('[hidden]')) return;
+        refreshingInbox = true;
+        try {
+            const url = new URL(root.dataset.inboxUrl, window.location.href);
+            url.searchParams.set('page', '1');
+            url.searchParams.set('mode', operatorMode ? 'operator' : 'customer');
+            const response = await fetch(url.toString(), {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+                cache: 'no-store'
             });
+            if (!response.ok) return;
+            const data = await response.json();
+            (data.items || []).forEach(syncConversation);
+        } catch (_) {
+            // The next inbox refresh will retry without interrupting the conversation.
+        } finally {
+            refreshingInbox = false;
+        }
+    };
+
+    let nextInboxPage = Number(root.dataset.inboxNextPage || 2);
+    let inboxHasMore = root.dataset.inboxHasMore === 'true';
+    let loadingInboxPage = false;
+
+    const loadNextInboxPage = async () => {
+        if (!inboxList || !inboxMoreButton || !inboxHasMore || loadingInboxPage || !root.dataset.inboxUrl) return;
+        loadingInboxPage = true;
+        inboxMoreButton.disabled = true;
+        inboxMoreButton.classList.remove('has-error');
+        inboxMoreButton.textContent = 'Загружаем обращения…';
+        try {
+            const url = new URL(root.dataset.inboxUrl, window.location.href);
+            url.searchParams.set('page', String(nextInboxPage));
+            url.searchParams.set('mode', operatorMode ? 'operator' : 'customer');
+            const response = await fetch(url.toString(), {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || !Array.isArray(data.items)) {
+                throw new Error(data.message || 'Не удалось загрузить обращения.');
+            }
+
+            data.items.forEach(buildConversation);
+            inboxHasMore = Boolean(data.has_more) && data.items.length > 0;
+            nextInboxPage = Number(data.next_page || (nextInboxPage + 1));
+            inboxMoreButton.hidden = !inboxHasMore;
+            inboxMoreButton.textContent = 'Прокрутите вниз, чтобы загрузить ещё';
+        } catch (_) {
+            inboxMoreButton.classList.add('has-error');
+            inboxMoreButton.textContent = 'Не удалось загрузить. Нажмите ещё раз.';
+        } finally {
+            loadingInboxPage = false;
+            inboxMoreButton.disabled = false;
+        }
+    };
+
+    inboxMoreButton?.addEventListener('click', loadNextInboxPage);
+    if (inboxList && inboxMoreButton && 'IntersectionObserver' in window) {
+        const inboxObserver = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) loadNextInboxPage();
+        }, { root: inboxList, rootMargin: '0px 0px 72px 0px' });
+        inboxObserver.observe(inboxMoreButton);
+    }
+
+    messageList?.querySelectorAll('[data-message-id]').forEach((message) => {
+        latestMessageId = Math.max(latestMessageId, Number(message.dataset.messageId || 0));
     });
 
-    resetButton?.addEventListener('click', () => {
-        if (successPanel) successPanel.hidden = true;
-        if (formWrap) formWrap.hidden = false;
-        if (messageInput) messageInput.value = initialPrefill;
-        topicButtons.forEach(btn => btn.classList.remove('is-active'));
-        updateCounter();
-        setFieldError('phone', '');
-        setFieldError('message', '');
-        setFormError('');
-        messageInput?.focus({ preventScroll: true });
+    const scrollToBottom = () => {
+        if (messageList) messageList.scrollTop = messageList.scrollHeight;
+    };
+    let pollConversation = null;
+    const activateSupportView = () => {
+        if (root.closest('[hidden]')) return;
+        window.requestAnimationFrame(() => {
+            scrollToBottom();
+            window.setTimeout(scrollToBottom, 80);
+        });
+        if (typeof pollConversation === 'function') pollConversation();
+    };
+    document.addEventListener('tm:cabinet-tab-activated', (event) => {
+        if (event.detail?.tab && event.detail.tab !== 'support') return;
+        activateSupportView();
+    });
+    window.setTimeout(activateSupportView, 150);
+
+    const formatSize = (bytes) => {
+        if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} КБ`;
+        return `${(bytes / (1024 * 1024)).toFixed(2).replace('.', ',')} МБ`;
+    };
+
+    const setReply = (id, sender, preview) => {
+        if (!form || !replyInput || !replyPanel) return;
+        replyInput.value = id;
+        replyPanel.hidden = false;
+        const senderNode = replyPanel.querySelector('[data-replying-sender]');
+        const textNode = replyPanel.querySelector('[data-replying-text]');
+        if (senderNode) senderNode.textContent = sender || 'Сообщение';
+        if (textNode) textNode.textContent = preview || 'Вложение';
+        textarea?.focus();
+    };
+
+    const clearReply = () => {
+        if (replyInput) replyInput.value = '';
+        if (replyPanel) replyPanel.hidden = true;
+    };
+
+    const addReplyButtonHandler = (button) => {
+        button.addEventListener('click', () => {
+            setReply(button.dataset.replyMessage, button.dataset.replySender, button.dataset.replyPreview);
+        });
+    };
+    root.querySelectorAll('[data-reply-message]').forEach(addReplyButtonHandler);
+
+    const buildMessage = (message) => {
+        if (!messageList || !message || Number(message.id) <= latestMessageId) return;
+        messageList.querySelector('.tm-support-welcome')?.remove();
+        const isOutgoing = operatorMode ? message.sender_type === 'support' : message.sender_type === 'customer';
+        const article = document.createElement('article');
+        article.className = `tm-chat-message ${isOutgoing ? 'is-outgoing' : 'is-incoming'}`;
+        article.dataset.messageId = String(message.id);
+
+        if (message.reply_to_id && message.reply_preview) {
+            const reply = document.createElement('div');
+            reply.className = 'tm-chat-message__reply';
+            const replySender = document.createElement('span');
+            replySender.textContent = message.reply_sender_type === 'support' ? 'Поддержка' : 'Покупатель';
+            const replyText = document.createElement('p');
+            replyText.textContent = message.reply_preview;
+            reply.append(replySender, replyText);
+            article.append(reply);
+        }
+
+        if (message.body) {
+            const body = document.createElement('p');
+            body.className = 'tm-chat-message__body';
+            body.textContent = message.body;
+            article.append(body);
+        }
+
+        if (message.attachment_name && message.attachment_url) {
+            const attachment = document.createElement('a');
+            attachment.className = 'tm-chat-attachment';
+            attachment.href = message.attachment_url;
+            attachment.setAttribute('download', '');
+            const mark = document.createElement('span');
+            mark.setAttribute('aria-hidden', 'true');
+            mark.textContent = '↧';
+            const details = document.createElement('span');
+            const name = document.createElement('strong');
+            name.textContent = message.attachment_name;
+            const meta = document.createElement('small');
+            meta.textContent = `${formatSize(Number(message.attachment_size || 0))} · Скачать файл`;
+            details.append(name, meta);
+            attachment.append(mark, details);
+            article.append(attachment);
+        }
+
+        const foot = document.createElement('footer');
+        foot.className = 'tm-chat-message__foot';
+        const time = document.createElement('time');
+        time.textContent = message.time_label || '';
+        foot.append(time);
+        const replyButton = document.createElement('button');
+        replyButton.type = 'button';
+        replyButton.textContent = 'Ответить';
+        replyButton.dataset.replyMessage = String(message.id);
+        replyButton.dataset.replyPreview = message.body || (message.attachment_name ? `Файл: ${message.attachment_name}` : 'Сообщение');
+        replyButton.dataset.replySender = message.sender_type === 'support' ? 'Поддержка' : 'Покупатель';
+        addReplyButtonHandler(replyButton);
+        foot.append(replyButton);
+        if (isOutgoing) {
+            const sent = document.createElement('span');
+            sent.setAttribute('aria-label', 'Отправлено');
+            sent.textContent = '✓';
+            foot.append(sent);
+        }
+        article.append(foot);
+        messageList.append(article);
+        latestMessageId = Number(message.id);
+        scrollToBottom();
+    };
+
+    fileInput?.addEventListener('change', () => {
+        const file = fileInput.files?.[0];
+        if (file && file.size > 10 * 1024 * 1024) {
+            fileInput.value = '';
+            if (fileName) fileName.textContent = 'Файл больше 10 МБ — выберите другой';
+            fileName?.classList.add('has-error');
+            return;
+        }
+        if (fileName) fileName.textContent = file ? `${file.name} · ${formatSize(file.size)}` : 'Файл до 10 МБ';
+        fileName?.classList.remove('has-error');
+        errorText && (errorText.hidden = true);
     });
 
-    updateCounter();
+    form?.querySelector('[data-cancel-reply]')?.addEventListener('click', clearReply);
+    form?.querySelector('[data-emoji-toggle]')?.addEventListener('click', () => {
+        if (emojiPicker) emojiPicker.hidden = !emojiPicker.hidden;
+    });
+    emojiPicker?.querySelectorAll('[data-emoji]').forEach((button) => {
+        button.addEventListener('click', () => {
+            if (!textarea) return;
+            const emoji = button.dataset.emoji || '';
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            textarea.setRangeText(emoji, start, end, 'end');
+            textarea.dispatchEvent(new Event('input', { bubbles: true }));
+            textarea.focus();
+            if (emojiPicker) emojiPicker.hidden = true;
+        });
+    });
+
+    textarea?.addEventListener('input', () => {
+        textarea.style.height = 'auto';
+        textarea.style.height = `${Math.min(textarea.scrollHeight, 140)}px`;
+    });
+    textarea?.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+            event.preventDefault();
+            form?.requestSubmit();
+        }
+    });
+
+    form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!form || !textarea) return;
+        const topicSelect = form.elements.namedItem('topic');
+        if (topicSelect && !topicSelect.value) {
+            topicSelect.focus();
+            if (errorText) {
+                errorText.textContent = 'Выберите тему обращения.';
+                errorText.hidden = false;
+            }
+            return;
+        }
+        if (!textarea.value.trim() && !fileInput?.files?.length) {
+            textarea.focus();
+            if (errorText) {
+                errorText.textContent = 'Напишите сообщение или прикрепите файл.';
+                errorText.hidden = false;
+            }
+            return;
+        }
+
+        const submit = form.querySelector('button[type="submit"]');
+        if (submit) submit.disabled = true;
+        if (errorText) errorText.hidden = true;
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || !data.success) {
+                const validationMessage = data.errors ? Object.values(data.errors).flat()[0] : null;
+                throw new Error(validationMessage || data.message || 'Не удалось отправить сообщение. Попробуйте ещё раз.');
+            }
+            if (!root.dataset.conversationId) {
+                window.location.assign(`/support?conversation=${encodeURIComponent(data.conversation_id)}`);
+                return;
+            }
+            buildMessage(data.message);
+            textarea.value = '';
+            textarea.style.height = 'auto';
+            if (fileInput) fileInput.value = '';
+            if (fileName) fileName.textContent = 'Файл до 10 МБ';
+            clearReply();
+            textarea.focus();
+        } catch (error) {
+            if (errorText) {
+                errorText.textContent = error instanceof Error ? error.message : 'Не удалось отправить сообщение. Попробуйте ещё раз.';
+                errorText.hidden = false;
+            }
+        } finally {
+            if (submit) submit.disabled = false;
+        }
+    });
+
+    if (root.dataset.pollUrl) {
+        const poll = async () => {
+            if (document.hidden || root.closest('[hidden]')) return;
+            try {
+                const separator = root.dataset.pollUrl.includes('?') ? '&' : '?';
+                const response = await fetch(`${root.dataset.pollUrl}${separator}after_id=${latestMessageId}`, {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                });
+                if (!response.ok) return;
+                const data = await response.json();
+                (data.messages || []).forEach(buildMessage);
+                if (!operatorMode && data.unread_notifications !== undefined) {
+                    setBadgeCount('[data-notifications-badge]', data.unread_notifications);
+                    setBadgeCount('[data-cabinet-badge="notifications"]', data.unread_notifications);
+                    setBadgeCount('[data-cabinet-badge="support"]', data.support_unread_count);
+                } else if (operatorMode && data.operator_support_unread_count !== undefined) {
+                    setBadgeCount('[data-support-operator-badge]', data.operator_support_unread_count);
+                }
+            } catch (_) {
+                // The next poll will retry without interrupting the conversation.
+            }
+        };
+        pollConversation = poll;
+        window.setInterval(poll, 8000);
+    }
+    if (inboxList) window.setInterval(refreshInbox, 8000);
 })();

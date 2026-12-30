@@ -20,14 +20,16 @@ class ProductApiService
         $query = DB::table('products')->where('shop_id', $shopId);
 
         $includeDeleted = filter_var($filters['include_deleted'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        if (!$includeDeleted) {
+        $status = (string) ($filters['status'] ?? 'all');
+        if ($status === 'archived') {
+            $query->where('deleted_at', '>', 0);
+        } elseif (!$includeDeleted) {
             $query->where('deleted_at', 0);
         }
 
-        $status = (string) ($filters['status'] ?? 'all');
-        if ($status === 'active') {
+        if ($status !== 'archived' && $status === 'active') {
             $query->where('status', 1);
-        } elseif ($status === 'blocked') {
+        } elseif ($status !== 'archived' && $status === 'blocked') {
             $query->where('status', 0);
         }
 
@@ -99,7 +101,7 @@ class ProductApiService
         $storedImageUrls = $this->storeUploadedFiles($this->filesFromRequest($request, 'images'));
         $incomingImageUrls = array_values(array_filter(array_map(
             fn ($url) => $this->normalizeIncomingMediaUrl((string) $url),
-            (array) $request->input('image_urls', [])
+            (array) ($data['image_urls'] ?? $request->input('image_urls', []))
         )));
         $imageUrls = array_values(array_unique(array_merge($storedImageUrls, $incomingImageUrls)));
         if (count($imageUrls) > self::MAX_IMAGES) {
@@ -127,9 +129,15 @@ class ProductApiService
         $rating = array_key_exists('rating', $data) && $data['rating'] !== null
             ? (float) $data['rating']
             : 0.0;
+        $deliveryMinDays = array_key_exists('delivery_min_days', $data) && $data['delivery_min_days'] !== null && $data['delivery_min_days'] !== ''
+            ? (int) $data['delivery_min_days']
+            : 2;
+        $deliveryMaxDays = array_key_exists('delivery_max_days', $data) && $data['delivery_max_days'] !== null && $data['delivery_max_days'] !== ''
+            ? (int) $data['delivery_max_days']
+            : 7;
 
         try {
-            $productId = DB::transaction(function () use ($shopId, $data, $imageUrls, $videoUrls, $attributesJson, $rating) {
+            $productId = DB::transaction(function () use ($shopId, $data, $imageUrls, $videoUrls, $attributesJson, $rating, $deliveryMinDays, $deliveryMaxDays) {
                 $now = time();
                 $name = trim((string) $data['name']);
                 $categoryId = (int) $data['category_id'];
@@ -144,6 +152,10 @@ class ProductApiService
                         ? trim((string) $data['description_ky'])
                         : null,
                     'price' => number_format((float) $data['price'], 2, '.', ''),
+                    'processing_days' => isset($data['processing_days']) && $data['processing_days'] !== '' ? (int) $data['processing_days'] : null,
+                    'sale_price' => isset($data['sale_price']) && $data['sale_price'] !== '' ? number_format((float) $data['sale_price'], 2, '.', '') : null,
+                    'sale_starts_at' => isset($data['sale_starts_at']) && $data['sale_starts_at'] !== '' ? (int) $data['sale_starts_at'] : null,
+                    'sale_ends_at' => isset($data['sale_ends_at']) && $data['sale_ends_at'] !== '' ? (int) $data['sale_ends_at'] : null,
                     'quantity' => (int) $data['quantity'],
                     'status' => 1,
                     'deleted_at' => 0,
@@ -156,6 +168,7 @@ class ProductApiService
                 ]);
 
                 DB::table('products')->where('id', $id)->update(['sort_order' => $id]);
+                $this->saveDeliveryPeriod((int) $id, $deliveryMinDays, $deliveryMaxDays);
                 DB::table('product_images')->updateOrInsert(
                     ['product_id' => $id],
                     ['image_urls' => json_encode($imageUrls, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]
@@ -231,6 +244,16 @@ class ProductApiService
             if (array_key_exists('quantity', $data) && $data['quantity'] !== null) {
                 $updates['quantity'] = (int) $data['quantity'];
             }
+            foreach (['processing_days', 'sale_starts_at', 'sale_ends_at'] as $field) {
+                if (array_key_exists($field, $data)) {
+                    $updates[$field] = $data[$field] !== null && $data[$field] !== '' ? (int) $data[$field] : null;
+                }
+            }
+            if (array_key_exists('sale_price', $data)) {
+                $updates['sale_price'] = $data['sale_price'] !== null && $data['sale_price'] !== ''
+                    ? number_format((float) $data['sale_price'], 2, '.', '')
+                    : null;
+            }
 
             $parentChanged = array_key_exists('category_id', $data) || array_key_exists('subcategory_id', $data);
             if (array_key_exists('category_id', $data)) {
@@ -250,6 +273,17 @@ class ProductApiService
                     ->where('id', $productId)
                     ->where('shop_id', $shopId)
                     ->update($updates);
+            }
+
+            if (array_key_exists('delivery_min_days', $data) || array_key_exists('delivery_max_days', $data)) {
+                $currentDelivery = DB::table('product_delivery_periods')->where('product_id', $productId)->first();
+                $deliveryMinDays = array_key_exists('delivery_min_days', $data) && $data['delivery_min_days'] !== null && $data['delivery_min_days'] !== ''
+                    ? (int) $data['delivery_min_days']
+                    : (int) ($currentDelivery->min_days ?? 2);
+                $deliveryMaxDays = array_key_exists('delivery_max_days', $data) && $data['delivery_max_days'] !== null && $data['delivery_max_days'] !== ''
+                    ? (int) $data['delivery_max_days']
+                    : (int) ($currentDelivery->max_days ?? 7);
+                $this->saveDeliveryPeriod($productId, $deliveryMinDays, $deliveryMaxDays);
             }
 
             $attributesTouched = array_key_exists('characteristics', $data)
@@ -500,6 +534,27 @@ class ProductApiService
         return $this->findOwn($shopId, $productId) ?? [];
     }
 
+    private function saveDeliveryPeriod(int $productId, int $minDays, int $maxDays): void
+    {
+        $now = now();
+        $exists = DB::table('product_delivery_periods')->where('product_id', $productId)->exists();
+        if ($exists) {
+            DB::table('product_delivery_periods')->where('product_id', $productId)->update([
+                'min_days' => $minDays,
+                'max_days' => $maxDays,
+                'updated_at' => $now,
+            ]);
+        } else {
+            DB::table('product_delivery_periods')->insert([
+                'product_id' => $productId,
+                'min_days' => $minDays,
+                'max_days' => $maxDays,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
+    }
+
     private function enrichRows(array $rows): array
     {
         if ($rows === []) {
@@ -509,6 +564,7 @@ class ProductApiService
         $ids = array_values(array_unique(array_map(static fn ($row) => (int) $row->id, $rows)));
 
         $imageRows = DB::table('product_images')->whereIn('product_id', $ids)->get()->keyBy('product_id');
+        $deliveryRows = DB::table('product_delivery_periods')->whereIn('product_id', $ids)->get()->keyBy('product_id');
         $attributeRows = DB::table('product_attributes')->whereIn('product_id', $ids)->get()->keyBy('product_id');
         $ratingRows = DB::table('product_ratings')->whereIn('product_id', $ids)->get()->keyBy('product_id');
         $videoRows = DB::table('product_videos')->whereIn('product_id', $ids)->orderBy('id')->get()->groupBy('product_id');
@@ -526,6 +582,8 @@ class ProductApiService
             $id = (int) $row->id;
             $data = (array) $row;
             $data['id'] = $id;
+            $data['delivery_min_days'] = (int) ($deliveryRows[$id]->min_days ?? 2);
+            $data['delivery_max_days'] = (int) ($deliveryRows[$id]->max_days ?? 7);
             $data['images'] = $this->decodeJsonList($imageRows[$id]->image_urls ?? null);
             $data['videos'] = [];
             foreach (($videoRows[$id] ?? collect()) as $videoRow) {

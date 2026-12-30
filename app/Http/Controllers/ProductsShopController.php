@@ -13,6 +13,7 @@ use App\Project\Models\ProductImages;
 use App\Project\Models\ProductRatings;
 use App\Project\Models\UserShop;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ProductsShopController extends Controller
@@ -77,6 +78,11 @@ class ProductsShopController extends Controller
             'sort_order' => $products_id_max,
             'created_at' => $created_at
         ]);
+
+        DB::table('product_delivery_periods')->updateOrInsert(
+            ['product_id' => $products_id_max],
+            ['min_days' => 2, 'max_days' => 7]
+        );
 
 
         $transformed_attributes = [];

@@ -15,7 +15,7 @@ REST API для управления товарами магазина: авто
 - Middleware: `app/Http/Middleware/Api/*`:
   - `ForceJsonResponse` — принудительно JSON-ответы для API;
   - `api.auth` / `AuthenticateApi` — проверка Bearer-токена (`buyer_users.token`);
-  - `api.shop` / `EnsureApiShop` — у аккаунта должен быть магазин (`user_shop`);
+  - `api.shop` / `EnsureApiShop` — аккаунт должен быть продавцом (`account_type = seller`) и иметь магазин (`user_shop`);
   - `api.product` / `ResolveOwnedProduct` — товар существует, не удалён и принадлежит магазину текущего пользователя.
 - Бизнес-логика и работа с файлами/БД: `app/Project/Services/ProductApiService.php`.
 - Ресурс ответа: `app/Http/Resources/Api/V1/ProductResource.php`.
@@ -27,7 +27,7 @@ REST API для управления товарами магазина: авто
 | `200` | Успех |
 | `201` | Товар создан |
 | `401` | Нет/неверный Bearer-токен или неверный телефон/пароль |
-| `403` | У аккаунта нет магазина |
+| `403` | Аккаунт не продавец или у него нет магазина |
 | `404` | Товар не найден / чужой товар / неверный маршрут |
 | `422` | Ошибка валидации или удаляемое медиа не найдено |
 | `500` | Внутренняя ошибка |
@@ -140,6 +140,9 @@ curl http://localhost:8080/api/v1/auth/me \
   "description": "Описание товара",
   "description_ky": "Кыргызча сүрөттөмө",
   "price": 1234.5,
+  "processing_days": null,
+  "delivery_min_days": 2,
+  "delivery_max_days": 7,
   "quantity": 7,
   "status": "active",
   "is_active": true,
@@ -223,6 +226,9 @@ curl "http://localhost:8080/api/v1/products?status=active&per_page=10&page=1" \
 | `description` | string | да | до 20000 символов |
 | `description_ky` | string | нет | до 20000 символов |
 | `price` | number | да | > 0, до 9999999999.99 |
+| `processing_days` | integer | нет | 1–30, срок обработки товара |
+| `delivery_min_days` | integer | нет | 1–60, минимальный срок доставки; если не передавать пару, по умолчанию 2 |
+| `delivery_max_days` | integer | нет | 1–60, максимальный срок доставки, не меньше `delivery_min_days`; по умолчанию 7 |
 | `quantity` | integer | да | 0…1000000000 |
 | `category_id` | integer | да | активная категория `product_categories.id` |
 | `subcategory_id` | integer | да | подкатегория из выбранной категории |
@@ -294,10 +300,11 @@ curl http://localhost:8080/api/v1/products/565 \
 
 Требует `api.auth` + `api.shop` + `api.product`. Передаются только изменяемые поля (для `PATCH`; `PUT` работает так же — обновляет переданные поля). Медиа обновляются отдельными эндпоинтами.
 
-Принимаемые поля: `name`, `description`, `description_ky`, `price`, `quantity`, `category_id`, `subcategory_id`, `type_id`, `characteristics`, `variants`, `attributes`, `rating`.
+Принимаемые поля: `name`, `description`, `description_ky`, `price`, `quantity`, `processing_days`, `delivery_min_days`, `delivery_max_days`, `category_id`, `subcategory_id`, `type_id`, `characteristics`, `variants`, `attributes`, `rating`.
 
 Особенности:
 - При смене `name` slug пересчитывается автоматически и проверяется на уникальность.
+- `delivery_min_days` и `delivery_max_days` задают срок доставки конкретного товара; в ответе и на странице товара используется эта пара. Если передать только одно из полей, сервер проверит итоговый диапазон и вернёт `422`, если максимум меньше минимума.
 - При смене категории/подкатегории нужно передать согласованную `subcategory_id`; если `category_id`/`subcategory_id` меняются без `type_id`, тип сбрасывается в `0`.
 - `characteristics` заменяет только блок характеристик, `variants` — только блок выборочных параметров; второй блок сохраняется. Пустой объект `{}` очищает соответствующий блок. Legacy `attributes` заменяет оба блока.
 - Неизвестные/непереданные поля не меняются.

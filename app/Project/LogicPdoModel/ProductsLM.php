@@ -306,20 +306,21 @@ class ProductsLM
 
         $minPrice = $options['min_price'] ?? null;
         $maxPrice = $options['max_price'] ?? null;
+        $effectivePrice = 'CASE WHEN p.sale_price IS NOT NULL AND p.sale_price > 0 AND p.sale_price < p.price AND (p.sale_starts_at IS NULL OR p.sale_starts_at <= UNIX_TIMESTAMP()) AND (p.sale_ends_at IS NULL OR p.sale_ends_at >= UNIX_TIMESTAMP()) THEN p.sale_price ELSE p.price END';
         if ($minPrice !== null && $minPrice !== '' && is_numeric($minPrice)) {
-            $query->where('p.price', '>=', (float) $minPrice);
+            $query->whereRaw($effectivePrice . ' >= ?', [(float) $minPrice]);
         }
         if ($maxPrice !== null && $maxPrice !== '' && is_numeric($maxPrice)) {
-            $query->where('p.price', '<=', (float) $maxPrice);
+            $query->whereRaw($effectivePrice . ' <= ?', [(float) $maxPrice]);
         }
 
         $sort = (string) ($options['sort'] ?? 'default');
         $seed = (string) ($options['seed'] ?? 'tm-catalog');
 
         if ($sort === 'price_asc') {
-            $query->orderBy('p.price', 'asc')->orderBy('p.id', 'asc');
+            $query->orderByRaw($effectivePrice . ' ASC')->orderBy('p.id', 'asc');
         } elseif ($sort === 'price_desc') {
-            $query->orderByDesc('p.price')->orderBy('p.id', 'asc');
+            $query->orderByRaw($effectivePrice . ' DESC')->orderBy('p.id', 'asc');
         } elseif ($sort === 'new') {
             $query->orderByDesc('p.created_at')->orderByDesc('p.id');
         } elseif ($sort === 'popular') {
@@ -396,6 +397,27 @@ class ProductsLM
             }
             $product->video_urls = $videoUrls;
             $product->video_url = $videoUrls[0] ?? '';
+
+            $deliveryMinDays = 2;
+            $deliveryMaxDays = 7;
+            try {
+                $deliveryPeriod = DB::table('product_delivery_periods')
+                    ->where('product_id', $product_id)
+                    ->first(['min_days', 'max_days']);
+                if ($deliveryPeriod) {
+                    $deliveryMinDays = (int) ($deliveryPeriod->min_days ?? $deliveryMinDays);
+                    $deliveryMaxDays = (int) ($deliveryPeriod->max_days ?? $deliveryMaxDays);
+                }
+            } catch (\Throwable $e) {
+            }
+            if ($deliveryMinDays < 1) {
+                $deliveryMinDays = 2;
+            }
+            if ($deliveryMaxDays < $deliveryMinDays) {
+                $deliveryMaxDays = $deliveryMinDays;
+            }
+            $product->delivery_min_days = $deliveryMinDays;
+            $product->delivery_max_days = $deliveryMaxDays;
         }
 
         return $product;

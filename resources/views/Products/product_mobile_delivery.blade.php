@@ -17,7 +17,7 @@
             <span class="pm-info-item__icon" aria-hidden="true">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
             </span>
-            <span><b>Доставка до пункта выдачи — 2–7 рабочих дней</b><small>Стоимость уточнит менеджер; заказ доставим до пункта выдачи.</small></span>
+            <span><b>Доставка до пункта выдачи — {{ product_delivery_period_label($product) }}</b><small>Стоимость уточнит менеджер; заказ доставим до пункта выдачи.</small></span>
         </div>
         <div class="pm-info-item">
             <span class="pm-info-item__icon" aria-hidden="true">

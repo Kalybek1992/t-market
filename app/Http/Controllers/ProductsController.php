@@ -840,12 +840,14 @@ class ProductsController extends Controller
                 'pr.rating as rating',
             ]);
 
+        $effectivePrice = 'CASE WHEN p.sale_price IS NOT NULL AND p.sale_price > 0 AND p.sale_price < p.price AND (p.sale_starts_at IS NULL OR p.sale_starts_at <= UNIX_TIMESTAMP()) AND (p.sale_ends_at IS NULL OR p.sale_ends_at >= UNIX_TIMESTAMP()) THEN p.sale_price ELSE p.price END';
+
         if ($sort === 'new') {
             $query->orderByDesc('p.created_at')->orderByDesc('p.id');
         } elseif ($sort === 'price_asc') {
-            $query->orderBy('p.price', 'asc')->orderBy('p.id');
+            $query->orderByRaw($effectivePrice . ' ASC')->orderBy('p.id');
         } elseif ($sort === 'price_desc') {
-            $query->orderBy('p.price', 'desc')->orderBy('p.id');
+            $query->orderByRaw($effectivePrice . ' DESC')->orderBy('p.id');
         } elseif ($sort === 'rating') {
             $query->orderByDesc('pr.rating')->orderByDesc('p.id');
         } elseif ($sort === 'default') {

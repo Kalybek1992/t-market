@@ -387,6 +387,37 @@ if (!function_exists('notifications_unread_count')) {
         try {
             return (int) \Illuminate\Support\Facades\DB::table('user_notifications')
                 ->where('user_id', $userId)
+                ->where('type', '<>', 'support_reply')
+                ->where('is_read', 0)
+                ->count();
+        } catch (\Throwable $e) {
+            return 0;
+        }
+    }
+}
+
+if (!function_exists('unread_order_status_count')) {
+    function unread_order_status_count(?int $userId = null): int
+    {
+        if ($userId === null) {
+            $user = \App\Project\Models\BuyerUsers::$user;
+            if (is_object($user)) {
+                $userId = (int) $user->id;
+            } elseif (is_array($user)) {
+                $userId = (int) ($user['id'] ?? 0);
+            } else {
+                return 0;
+            }
+        }
+
+        if ($userId < 1) {
+            return 0;
+        }
+
+        try {
+            return (int) \Illuminate\Support\Facades\DB::table('user_notifications')
+                ->where('user_id', $userId)
+                ->where('type', 'order_status')
                 ->where('is_read', 0)
                 ->count();
         } catch (\Throwable $e) {
@@ -472,7 +503,7 @@ if (!function_exists('group_user_orders')) {
 
 if (!function_exists('support_question_url')) {
     /**
-     * Ссылка на страницу поддержки с заранее заполненным вопросом о товаре/заказе.
+     * Открывает новое обращение с контекстом товара или заказа.
      */
     function support_question_url(mixed $product, ?int $orderId = null): string
     {
@@ -491,6 +522,9 @@ if (!function_exists('support_question_url')) {
         }
         if ($orderId !== null && $orderId > 0) {
             $params['order_id'] = $orderId;
+        }
+        if ($params) {
+            $params['new'] = 1;
         }
 
         return url('/support') . ($params ? '?' . http_build_query($params) : '');
@@ -604,7 +638,7 @@ if (!function_exists('auth_token_decrypt')) {
 
 if (!function_exists('order_status_meta')) {
     /**
-     * Четыре статуса заказа: в обработке → оплачен → в пути → в пункте выдачи.
+     * Статусы заказа: в обработке → обработан → оплачен → в пути → пункт выдачи → выдан.
      *
      * @return array{class:string,label:string,icon:string,note:string}
      */
@@ -612,30 +646,42 @@ if (!function_exists('order_status_meta')) {
     {
         $map = [
             0 => [
-                'class' => 'processed',
+                'class' => 'processing',
                 'label' => 'Заказ в обработке',
                 'icon' => 'clock',
-                'note' => 'Заказ подтверждается менеджером в Telegram',
+                'note' => 'Заказ ожидает обработки продавцом',
             ],
             1 => [
+                'class' => 'processed',
+                'label' => 'Заказ обработан',
+                'icon' => 'check',
+                'note' => 'Заказ обработан продавцом и ожидает оплаты',
+            ],
+            2 => [
                 'class' => 'paid',
                 'label' => 'Заказ оплачен',
                 'icon' => 'wallet',
                 'note' => 'Оплата подтверждена, заказ готовится к отправке',
             ],
-            2 => [
+            3 => [
                 'class' => 'transit',
                 'label' => 'Заказ в пути',
                 'icon' => 'plane',
                 'note' => 'Заказ в пути в пункт выдачи',
             ],
-            3 => [
+            4 => [
                 'class' => 'pickup',
                 'label' => 'Заказ в пункте выдачи',
                 'icon' => 'package',
                 'note' => 'Заказ ожидает вас в пункте выдачи',
             ],
-            4 => [
+            5 => [
+                'class' => 'done',
+                'label' => 'Заказ выдан',
+                'icon' => 'check-circle',
+                'note' => 'Покупатель получил заказ.',
+            ],
+            6 => [
                 'class' => 'cancelled',
                 'label' => 'Заказ отменён',
                 'icon' => 'close',
@@ -644,6 +690,66 @@ if (!function_exists('order_status_meta')) {
         ];
 
         return $map[$status] ?? $map[0];
+    }
+}
+
+if (!function_exists('product_has_active_sale')) {
+    function product_has_active_sale($product, ?int $now = null): bool
+    {
+        $salePrice = (float) (is_array($product) ? ($product['sale_price'] ?? 0) : ($product->sale_price ?? 0));
+        $price = (float) (is_array($product) ? ($product['price'] ?? 0) : ($product->price ?? 0));
+        if ($salePrice <= 0 || $salePrice >= $price) {
+            return false;
+        }
+
+        $now ??= time();
+        $startsAt = (int) (is_array($product) ? ($product['sale_starts_at'] ?? 0) : ($product->sale_starts_at ?? 0));
+        $endsAt = (int) (is_array($product) ? ($product['sale_ends_at'] ?? 0) : ($product->sale_ends_at ?? 0));
+
+        return ($startsAt <= 0 || $startsAt <= $now) && ($endsAt <= 0 || $endsAt >= $now);
+    }
+}
+
+if (!function_exists('product_current_price')) {
+    function product_current_price($product): float
+    {
+        if (product_has_active_sale($product)) {
+            return (float) (is_array($product) ? $product['sale_price'] : $product->sale_price);
+        }
+
+        return (float) (is_array($product) ? ($product['price'] ?? 0) : ($product->price ?? 0));
+    }
+}
+
+if (!function_exists('product_delivery_period')) {
+    function product_delivery_period($product): array
+    {
+        $min = (int) (is_array($product) ? ($product['delivery_min_days'] ?? 0) : ($product->delivery_min_days ?? 0));
+        $max = (int) (is_array($product) ? ($product['delivery_max_days'] ?? 0) : ($product->delivery_max_days ?? 0));
+
+        if ($min < 1) {
+            $min = 2;
+        }
+        if ($max < 1) {
+            $max = 7;
+        }
+        if ($max < $min) {
+            $max = $min;
+        }
+
+        return [$min, $max];
+    }
+}
+
+if (!function_exists('product_delivery_period_label')) {
+    function product_delivery_period_label($product): string
+    {
+        [$min, $max] = product_delivery_period($product);
+        if ($min === $max) {
+            return $min . ' ' . plural_ru($min, 'рабочий день', 'рабочих дня', 'рабочих дней');
+        }
+
+        return $min . '–' . $max . ' рабочих дней';
     }
 }
 
@@ -683,13 +789,15 @@ if (!function_exists('order_status_timeline')) {
     {
         $labels = [
             0 => 'В обработке',
-            1 => 'Оплачен',
-            2 => 'В пути',
-            3 => 'В пункте выдачи',
-            4 => 'Отменён',
+            1 => 'Обработан',
+            2 => 'Оплачен',
+            3 => 'В пути',
+            4 => 'В пункте выдачи',
+            5 => 'Выдан',
+            6 => 'Отменён',
         ];
 
-        if (!in_array($currentStatus, [0, 1, 2, 3, 4], true)) {
+        if (!in_array($currentStatus, [0, 1, 2, 3, 4, 5, 6], true)) {
             $currentStatus = 0;
         }
 
@@ -715,11 +823,11 @@ if (!function_exists('order_status_timeline')) {
             }
         };
 
-        if ($currentStatus === 4) {
+        if ($currentStatus === 6) {
             $maxReached = 0;
             foreach (($historyMap[$orderAnchor] ?? []) as $row) {
                 $status = (int) ($row['status'] ?? 0);
-                if ($status >= 0 && $status <= 3 && $status > $maxReached) {
+                if ($status >= 0 && $status <= 5 && $status > $maxReached) {
                     $maxReached = $status;
                 }
             }
@@ -734,17 +842,17 @@ if (!function_exists('order_status_timeline')) {
                 ];
             }
             $cancelledSteps[] = [
-                'status' => 4,
-                'label' => $labels[4],
+                'status' => 6,
+                'label' => $labels[6],
                 'state' => 'cancelled',
-                'date' => $formatDate($dates[4] ?? null),
+                'date' => $formatDate($dates[6] ?? null),
             ];
 
             return $cancelledSteps;
         }
 
         $steps = [];
-        for ($status = 0; $status <= 3; $status++) {
+        foreach ([0, 1, 2, 3, 4, 5] as $status) {
             if ($status < $currentStatus) {
                 $state = 'done';
             } elseif ($status === $currentStatus) {

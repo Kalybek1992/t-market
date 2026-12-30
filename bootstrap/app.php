@@ -9,6 +9,8 @@ use App\Http\Middleware\LocalizationMiddleware;
 use App\Http\Middleware\CetAllCategories;
 use App\Http\Middleware\CetCountUserBaskets;
 use App\Http\Middleware\checkAuthMiddleware;
+use App\Http\Middleware\EnsureSellerAccount;
+use App\Http\Middleware\EnsureSupportOperator;
 use App\Http\Middleware\basketOrderProductsMiddleware;
 use App\Http\Middleware\productsOrderProductMiddleware;
 use App\Http\Middleware\basketOrderProductsAdminMiddleware;
@@ -40,6 +42,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.auth' => AuthenticateApi::class,
             'api.shop' => EnsureApiShop::class,
             'api.product' => ResolveOwnedProduct::class,
+            'seller.account' => EnsureSellerAccount::class,
+            'support.operator' => EnsureSupportOperator::class,
         ]);
         // Согласие на cookie ставится на клиенте (JS) и читается без шифрования
         $middleware->encryptCookies(except: [

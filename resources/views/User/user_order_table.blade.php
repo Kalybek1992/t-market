@@ -30,10 +30,12 @@
                 @php
                     $statusInfo = order_status_meta((int) ($order->order_status ?? 0));
                     $order_status_color = [
+                        'processing' => 'warning',
                         'processed' => 'warning',
                         'paid' => 'info',
                         'transit' => 'primary',
                         'pickup' => 'success',
+                        'done' => 'success',
                     ][$statusInfo['class']] ?? 'secondary';
                 @endphp
                 <td>

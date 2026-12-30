@@ -49,7 +49,8 @@ class OrderSendMassageLM
 
         $user = BuyerUsers::$user;
         $product = Products::$product;
-        $sum_prise = $product->price * $count;
+        $unitPrice = product_current_price($product);
+        $sum_prise = $unitPrice * $count;
         // TODO: временно отключено — стоимость доставки по районам/городам (prise_delivery) не добавляем.
         // $sum_prise_payment = ($product->price * $count) + $user->prise_delivery;
         $sum_prise_payment = $product->price * $count;
@@ -78,7 +79,7 @@ class OrderSendMassageLM
         $message_txt .= "📦 <b>Товар</b>\n";
         $message_txt .= "ID: <code>" . self::esc($product->id) . "</code>\n";
         $message_txt .= "<b>" . self::esc($product->name) . "</b>\n";
-        $message_txt .= "Цена: <b>" . self::esc(self::money($product->price)) . " KGS</b>\n";
+        $message_txt .= "Цена: <b>" . self::esc(self::money($unitPrice)) . " KGS</b>\n";
         $message_txt .= "Количество: <b>" . self::esc($count) . " шт.</b>\n";
         $message_txt .= "Сумма товаров: <b>" . self::esc(self::money($sum_prise)) . " KGS</b>\n";
         $message_txt .= "К оплате после обработки заказа: <b>" . self::esc(self::money($sum_prise_payment)) . " KGS</b>";

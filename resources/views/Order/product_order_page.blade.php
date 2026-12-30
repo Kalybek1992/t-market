@@ -26,7 +26,7 @@
             '@type' => 'Offer',
             'url' => $productAbsoluteUrl,
             'priceCurrency' => 'KGS',
-            'price' => (float) $product->price,
+            'price' => product_current_price($product),
             'availability' => ((int) ($product->quantity ?? 0) > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
             'itemCondition' => 'https://schema.org/NewCondition',
             'seller' => [
@@ -69,7 +69,9 @@
 
 @section('content')
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-lightbox.css') }}?v=1">
+    @push('styles')
+        <link rel="stylesheet" href="{{ asset('css/tmarket-lightbox.css') }}?v=1">
+    @endpush
 
     @include('Catalog.categories_link')
 

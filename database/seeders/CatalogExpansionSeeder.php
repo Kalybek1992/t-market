@@ -933,6 +933,7 @@ class CatalogExpansionSeeder extends Seeder
         $productImages = [];
         $productRatings = [];
         $productAttributes = [];
+        $productDeliveries = [];
         $createdProducts = 0;
 
         foreach ($categories as $category) {
@@ -1071,6 +1072,11 @@ class CatalogExpansionSeeder extends Seeder
                         'product_id' => $productId,
                         'attributes' => json_encode($attributes, JSON_UNESCAPED_UNICODE),
                     ];
+                    $productDeliveries[] = [
+                        'product_id' => $productId,
+                        'min_days' => 2,
+                        'max_days' => 7,
+                    ];
                     $createdProducts++;
                 }
             }
@@ -1084,6 +1090,9 @@ class CatalogExpansionSeeder extends Seeder
         }
         foreach (array_chunk($productAttributes, 200) as $chunk) {
             DB::table('product_attributes')->insert($chunk);
+        }
+        foreach (array_chunk($productDeliveries, 200) as $chunk) {
+            DB::table('product_delivery_periods')->insertOrIgnore($chunk);
         }
 
         // Равномерно распределяем товары по всем магазинам (идемпотентно).

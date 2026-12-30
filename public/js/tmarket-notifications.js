@@ -6,19 +6,15 @@
 
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     const items = Array.from(root.querySelectorAll('[data-notification]'));
-    const filterButtons = Array.from(root.querySelectorAll('[data-notification-filter]'));
-    const filterAllButtons = Array.from(root.querySelectorAll('[data-notification-filter-all]'));
-    const emptyFilter = root.querySelector('[data-notifications-empty-filter]');
     const readAllButton = root.querySelector('[data-notifications-read-all]');
     const readAllLabel = root.querySelector('[data-read-all-label]');
     const unreadTotals = Array.from(root.querySelectorAll('[data-unread-total]'));
     const unreadBigTotals = Array.from(root.querySelectorAll('[data-unread-total-big]'));
     const unreadSummaries = Array.from(root.querySelectorAll('[data-unread-summary]'));
-
-    let currentFilter = 'all';
+    let unreadCount = Math.max(0, Number(root.dataset.unreadCount) || 0);
 
     function getUnreadCount() {
-        return items.filter(item => item.classList.contains('is-unread')).length;
+        return unreadCount;
     }
 
     function syncHeaderBadge(count) {
@@ -49,36 +45,6 @@
         }
     }
 
-    function applyFilter(filter) {
-        currentFilter = filter;
-
-        filterButtons.forEach(button => {
-            const isActive = (button.dataset.notificationFilter || 'all') === filter;
-            button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        });
-
-        let visibleCount = 0;
-        items.forEach(item => {
-            const show = filter === 'all' || item.dataset.notificationCategory === filter;
-            item.hidden = !show;
-            if (show) visibleCount++;
-        });
-
-        if (emptyFilter) {
-            emptyFilter.hidden = items.length === 0 || visibleCount > 0;
-        }
-    }
-
-    filterButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            applyFilter(button.dataset.notificationFilter || 'all');
-        });
-    });
-
-    filterAllButtons.forEach(button => {
-        button.addEventListener('click', () => applyFilter('all'));
-    });
-
     function postJson(url, payload) {
         return fetch(url, {
             method: 'POST',
@@ -108,6 +74,7 @@
                         item.classList.remove('is-unread');
                         item.dataset.notificationUnread = '0';
                     });
+                    unreadCount = 0;
                 })
                 .catch(() => {})
                 .finally(() => {
@@ -129,6 +96,7 @@
 
             item.classList.remove('is-unread');
             item.dataset.notificationUnread = '0';
+            unreadCount = Math.max(0, unreadCount - 1);
             syncUnreadUi();
 
             const navigate = () => {
@@ -141,11 +109,16 @@
             }
 
             postJson('/notifications/read', { id: id })
+                .then(data => {
+                    if (typeof data.unread !== 'undefined') {
+                        unreadCount = Math.max(0, Number(data.unread) || 0);
+                        syncUnreadUi();
+                    }
+                })
                 .catch(() => {})
                 .finally(navigate);
         });
     });
 
-    applyFilter(currentFilter);
     syncUnreadUi();
 })();

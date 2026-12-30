@@ -54,7 +54,8 @@
             <div class="product-properties-info">
                 <a href="{{ $productUrl }}">
                     <div class="product-price-pair">
-                        <span class="product-price">{{ number_format($product->price, 0, ',', ' ') }} KGS</span>
+                        <span class="product-price{{ product_has_active_sale($product) ? ' is-sale-price' : '' }}">{{ number_format(product_current_price($product), 0, ',', ' ') }} KGS</span>
+                        @if(product_has_active_sale($product))<del class="product-old-price tm-sale-old">{{ number_format($product->price, 0, ',', ' ') }} KGS</del>@endif
                     </div>
                 </a>
                 @if($showShops && $shopName !== '')
@@ -110,7 +111,8 @@
 
         <!-- Цена -->
         <div class="product-price-pair">
-            <span class="product-price">{{ number_format($product->price, 0, ',', ' ') }} KGS</span>
+            <span class="product-price{{ product_has_active_sale($product) ? ' is-sale-price' : '' }}">{{ number_format(product_current_price($product), 0, ',', ' ') }} KGS</span>
+            @if(product_has_active_sale($product))<del class="product-old-price tm-sale-old">{{ number_format($product->price, 0, ',', ' ') }} KGS</del>@endif
         </div>
 
         <!-- Корзина на всю ширину -->

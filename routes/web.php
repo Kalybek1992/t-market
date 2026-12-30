@@ -14,7 +14,10 @@ use App\Http\Controllers\RegistrationUser;
 use App\Http\Controllers\ReviewCommentsController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\SellerPanelController;
+use App\Http\Controllers\SellerWorkspaceController;
 use App\Http\Controllers\SupportController;
+use App\Http\Controllers\SupportChatController;
 use App\Http\Controllers\UserProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -146,12 +149,18 @@ Route::post('/orders/repeat', [UserProfileController::class, 'repeatOrder'])->na
 Route::get('/notifications', [NotificationsController::class, 'index'])
     ->middleware('userProfile')
     ->name('notifications.index');
+Route::get('/notifications/unread-count', [NotificationsController::class, 'unreadCount'])
+    ->middleware('userProfile')
+    ->name('notifications.unreadCount');
 Route::post('/notifications/read', [NotificationsController::class, 'markRead'])
     ->middleware('userProfile')
     ->name('notifications.read');
 Route::post('/notifications/read-all', [NotificationsController::class, 'markAllRead'])
     ->middleware('userProfile')
     ->name('notifications.readAll');
+Route::post('/notifications/order-statuses/read', [NotificationsController::class, 'markOrderStatusesRead'])
+    ->middleware('userProfile')
+    ->name('notifications.orderStatuses.read');
 
 Route::post('/user/updateUserData', [UserProfileController::class, 'updateUserData'])
     ->middleware('updateUserData');
@@ -164,10 +173,55 @@ Route::post('/user/updatePassword', [UserProfileController::class, 'updatePasswo
 Route::get('/support', [SupportController::class, 'support'])->name('support');
 Route::post('/support/supportMessage', [SupportController::class, 'supportMessage'])
     ->middleware('supportMessage');
+Route::middleware('userProfile')->group(function () {
+    Route::get('/support/conversations', [SupportChatController::class, 'conversations'])->name('support.conversations.index');
+    Route::post('/support/messages', [SupportChatController::class, 'storeMessage'])->name('support.messages.store');
+    Route::get('/support/conversations/{conversation}/messages', [SupportChatController::class, 'messages'])
+        ->whereNumber('conversation')->name('support.messages.index');
+    Route::get('/support/attachments/{message}', [SupportChatController::class, 'attachment'])
+        ->whereNumber('message')->name('support.attachments.show');
+});
 
 // TODO Shop
 Route::post('shop/addProduct', [ProductsShopController::class, 'addProduct'])
     ->middleware('addProduct');
+
+Route::prefix('seller/products')
+    ->name('seller.products.')
+    ->middleware(['userProfile', 'seller.account'])
+    ->group(function () {
+        Route::get('/', [SellerPanelController::class, 'index'])->name('index');
+        Route::get('/create', [SellerPanelController::class, 'create'])->name('create');
+        Route::post('/', [SellerPanelController::class, 'store'])->name('store');
+        Route::get('/{product}/edit', [SellerPanelController::class, 'edit'])->whereNumber('product')->name('edit');
+        Route::put('/{product}', [SellerPanelController::class, 'update'])->whereNumber('product')->name('update');
+        Route::patch('/{product}/status', [SellerPanelController::class, 'toggleStatus'])->whereNumber('product')->name('status');
+        Route::delete('/{product}', [SellerPanelController::class, 'archive'])->whereNumber('product')->name('archive');
+        Route::post('/{product}/restore', [SellerPanelController::class, 'restore'])->whereNumber('product')->name('restore');
+    });
+
+Route::prefix('seller/support')->name('seller.support')->middleware(['userProfile', 'support.operator'])->group(function () {
+    Route::get('/', [SupportChatController::class, 'operatorIndex'])->name('');
+    Route::get('/{conversation}', [SupportChatController::class, 'operatorIndex'])->whereNumber('conversation')->name('.show');
+    Route::post('/{conversation}/messages', [SupportChatController::class, 'operatorReply'])->whereNumber('conversation')->name('.messages.store');
+    Route::patch('/{conversation}/close', [SupportChatController::class, 'closeConversation'])->whereNumber('conversation')->name('.close');
+});
+
+Route::prefix('seller')
+    ->name('seller.')
+    ->middleware(['userProfile', 'seller.account'])
+    ->group(function () {
+        Route::get('/', [SellerWorkspaceController::class, 'dashboard'])->name('dashboard');
+        Route::get('/orders', [SellerWorkspaceController::class, 'orders'])->name('orders');
+        Route::patch('/orders/{order}/status', [SellerWorkspaceController::class, 'updateOrderStatus'])->whereNumber('order')->name('orders.status');
+        Route::get('/analytics', [SellerWorkspaceController::class, 'analytics'])->name('analytics');
+        Route::get('/promotions', [SellerWorkspaceController::class, 'promotions'])->name('promotions');
+        Route::get('/store', [SellerWorkspaceController::class, 'storeSettings'])->name('store.edit');
+        Route::put('/store', [SellerWorkspaceController::class, 'updateStoreSettings'])->name('store.update');
+        Route::get('/notifications', [SellerWorkspaceController::class, 'notifications'])->name('notifications');
+        Route::post('/notifications/read-all', [SellerWorkspaceController::class, 'markAllNotificationsRead'])->name('notifications.read-all');
+        Route::post('/notifications/{notification}/read', [SellerWorkspaceController::class, 'markNotificationRead'])->whereNumber('notification')->name('notifications.read');
+    });
 
 // TODO SEO
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');

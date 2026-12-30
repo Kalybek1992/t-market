@@ -121,5 +121,143 @@ class OrdersLM
         return $orders;
     }
 
+    /**
+     * Returns one page of buyer order groups while keeping all products from a
+     * cart checkout together. Cart rows are stored as individual order rows,
+     * linked by their shared created_at value in cart_items_order.
+     */
+    public static function getProductsOrderPage(int $userId, int $perPage = 20, ?string $status = null, ?int $page = null): array
+    {
+        $perPage = max(1, min(50, $perPage));
+        $cartMatch = 'EXISTS (SELECT 1 FROM cart_items_order AS cio WHERE cio.orders_id = o.created_at AND cio.product_id = o.product_id)';
+
+        $orderRows = DB::table('orders as o')
+            ->where('o.user_id', $userId)
+            ->select(['o.id', 'o.created_at', 'o.status'])
+            ->selectRaw("CASE WHEN {$cartMatch} THEN 1 ELSE 0 END AS group_is_cart")
+            ->selectRaw("CASE WHEN {$cartMatch} THEN o.created_at ELSE o.id END AS group_value");
+
+        $makeGroupQuery = static fn ($rows) => DB::query()
+            ->fromSub($rows, 'profile_order_rows')
+            ->select('group_is_cart', 'group_value')
+            ->selectRaw('MAX(created_at) AS group_date')
+            ->selectRaw('MAX(id) AS group_order_id')
+            ->selectRaw('MAX(status) AS group_status')
+            ->groupBy('group_is_cart', 'group_value')
+            ->orderByDesc('group_date')
+            ->orderByDesc('group_order_id');
+
+        $allGroupsQuery = $makeGroupQuery(clone $orderRows);
+        $filteredRows = clone $orderRows;
+        if ($status !== null) {
+            $filteredRows->where('o.status', (int) $status);
+        }
+        $groups = $makeGroupQuery($filteredRows);
+
+        $totalGroups = (clone $groups)->getCountForPagination();
+        $lastPage = max(1, (int) ceil($totalGroups / $perPage));
+        $page = min($lastPage, max(1, $page ?? \Illuminate\Pagination\LengthAwarePaginator::resolveCurrentPage('page')));
+        $paginator = (clone $groups)->paginate($perPage, ['*'], 'page', $page);
+        $groupRows = collect($paginator->items());
+        $cartDates = $groupRows
+            ->filter(static fn ($group) => (int) $group->group_is_cart === 1)
+            ->pluck('group_value')->map(static fn ($value) => (int) $value)->all();
+        $orderIds = $groupRows
+            ->filter(static fn ($group) => (int) $group->group_is_cart !== 1)
+            ->pluck('group_value')->map(static fn ($value) => (int) $value)->all();
+
+        $orders = collect();
+        if ($orderIds || $cartDates) {
+            $query = DB::table('orders as o')
+                ->leftJoin('products as p', 'p.id', '=', 'o.product_id')
+                ->leftJoin('product_images as pi', 'pi.product_id', '=', 'p.id')
+                ->where('o.user_id', $userId)
+                ->where(static function ($where) use ($orderIds, $cartDates): void {
+                    if ($orderIds) {
+                        $where->whereIn('o.id', $orderIds);
+                    }
+
+                    if ($cartDates) {
+                        $cartCondition = static function ($cartRows) use ($cartDates): void {
+                            $cartRows->whereIn('o.created_at', $cartDates)
+                                ->whereExists(static function ($cartItems): void {
+                                    $cartItems->selectRaw('1')
+                                        ->from('cart_items_order as cio')
+                                        ->whereColumn('cio.orders_id', 'o.created_at')
+                                        ->whereColumn('cio.product_id', 'o.product_id');
+                                });
+                        };
+
+                        if ($orderIds) {
+                            $where->orWhere($cartCondition);
+                        } else {
+                            $where->where($cartCondition);
+                        }
+                    }
+                })
+                ->orderByDesc('o.created_at')
+                ->orderByDesc('o.id')
+                ->select([
+                    'o.id as order_id',
+                    'o.created_at as order_date',
+                    'o.status as order_status',
+                    'o.quantity as quantity',
+                    'o.total_amount as total_amount',
+                    'o.delivery_fee as delivery_fee',
+                    'o.product_attributes as product_attributes',
+                    'o.product_id as product_id',
+                    'p.name as product_name',
+                    'p.price as product_price',
+                    'p.slug as product_slug',
+                    'pi.image_urls as product_image',
+                ]);
+
+            $orders = $query->get();
+        }
+
+        $cartPairs = [];
+        if ($cartDates) {
+            $cartRows = DB::table('cart_items_order')
+                ->whereIn('orders_id', $cartDates)
+                ->get(['orders_id', 'product_id']);
+            foreach ($cartRows as $cartRow) {
+                $cartPairs[(string) $cartRow->orders_id . ':' . (int) $cartRow->product_id] = true;
+            }
+        }
+
+        foreach ($orders as $order) {
+            $pairKey = (string) ($order->order_date ?? '') . ':' . (int) ($order->product_id ?? 0);
+            $isCart = isset($cartPairs[$pairKey]);
+            $order->is_cart_order = $isCart;
+            $order->order_source = $isCart ? 'cart' : 'product';
+            $order->order_group_key = $isCart
+                ? 'cart-' . (int) ($order->order_date ?? 0)
+                : 'order-' . (int) ($order->order_id ?? 0);
+        }
+
+        $allGroups = DB::query()
+            ->fromSub((clone $allGroupsQuery)->reorder(), 'profile_order_groups')
+            ->select('group_status')
+            ->selectRaw('COUNT(*) AS group_count')
+            ->groupBy('group_status')
+            ->get();
+
+        $statusCounts = ['all' => 0];
+        foreach ($allGroups as $group) {
+            $groupCount = (int) $group->group_count;
+            $class = function_exists('order_status_meta')
+                ? (order_status_meta((int) $group->group_status)['class'] ?? 'processing')
+                : 'processing';
+            $statusCounts[$class] = ($statusCounts[$class] ?? 0) + $groupCount;
+            $statusCounts['all'] += $groupCount;
+        }
+
+        return [
+            'orders' => $orders->all(),
+            'paginator' => $paginator,
+            'status_counts' => $statusCounts,
+        ];
+    }
+
 
 }

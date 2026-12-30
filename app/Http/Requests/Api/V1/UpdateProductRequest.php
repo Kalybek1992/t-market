@@ -18,6 +18,12 @@ class UpdateProductRequest extends ApiFormRequest
             'description' => ['sometimes', 'required', 'string', 'max:20000'],
             'description_ky' => ['sometimes', 'nullable', 'string', 'max:20000'],
             'price' => ['sometimes', 'required', 'numeric', 'min:0.01', 'max:9999999999.99'],
+            'processing_days' => ['sometimes', 'nullable', 'integer', 'between:1,30'],
+            'delivery_min_days' => ['sometimes', 'nullable', 'integer', 'between:1,60'],
+            'delivery_max_days' => ['sometimes', 'nullable', 'integer', 'between:1,60'],
+            'sale_price' => ['sometimes', 'nullable', 'numeric', 'min:0.01'],
+            'sale_starts_at' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'sale_ends_at' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'quantity' => ['sometimes', 'required', 'integer', 'min:0', 'max:1000000000'],
             'category_id' => [
                 'sometimes',
@@ -48,6 +54,10 @@ class UpdateProductRequest extends ApiFormRequest
             'quantity.required' => 'Укажите количество товара на складе.',
             'quantity.integer' => 'Количество должно быть целым числом.',
             'quantity.min' => 'Количество не может быть отрицательным.',
+            'delivery_min_days.integer' => 'Минимальный срок доставки должен быть целым числом.',
+            'delivery_min_days.between' => 'Минимальный срок доставки должен быть от 1 до 60 дней.',
+            'delivery_max_days.integer' => 'Максимальный срок доставки должен быть целым числом.',
+            'delivery_max_days.between' => 'Максимальный срок доставки должен быть от 1 до 60 дней.',
             'category_id.required' => 'Укажите категорию товара.',
             'category_id.exists' => 'Выбранная категория не найдена или отключена.',
             'subcategory_id.required' => 'Укажите подкатегорию товара.',
@@ -74,6 +84,29 @@ class UpdateProductRequest extends ApiFormRequest
 
             $this->validateProductRelations($validator, $existing);
             $this->validateProductAttributesPayload($validator);
+
+            $salePrice = $this->input('sale_price', $existing->sale_price ?? null);
+            $regularPrice = $this->input('price', $existing->price ?? null);
+            if ($salePrice !== null && $salePrice !== '' && $regularPrice !== null && (float) $salePrice >= (float) $regularPrice) {
+                $validator->errors()->add('sale_price', 'Акционная цена должна быть ниже обычной цены.');
+            }
+            if ($this->filled('sale_starts_at') && $this->filled('sale_ends_at') && (int) $this->input('sale_ends_at') < (int) $this->input('sale_starts_at')) {
+                $validator->errors()->add('sale_ends_at', 'Дата окончания должна быть позже даты начала акции.');
+            }
+
+            $deliveryInput = $this->all();
+            if ($productId > 0 && (array_key_exists('delivery_min_days', $deliveryInput) || array_key_exists('delivery_max_days', $deliveryInput))) {
+                $currentDelivery = DB::table('product_delivery_periods')->where('product_id', $productId)->first();
+                $deliveryMin = array_key_exists('delivery_min_days', $deliveryInput) && $deliveryInput['delivery_min_days'] !== null && $deliveryInput['delivery_min_days'] !== ''
+                    ? (int) $deliveryInput['delivery_min_days']
+                    : (int) ($currentDelivery->min_days ?? 2);
+                $deliveryMax = array_key_exists('delivery_max_days', $deliveryInput) && $deliveryInput['delivery_max_days'] !== null && $deliveryInput['delivery_max_days'] !== ''
+                    ? (int) $deliveryInput['delivery_max_days']
+                    : (int) ($currentDelivery->max_days ?? 7);
+                if ($deliveryMin > $deliveryMax) {
+                    $validator->errors()->add('delivery_max_days', 'Максимальный срок доставки не может быть меньше минимального.');
+                }
+            }
         });
     }
 }

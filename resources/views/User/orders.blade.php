@@ -45,15 +45,15 @@
 
         $ordersList = is_array($orders ?? null) ? $orders : (array) ($orders ?? []);
         $statusMap = [];
-        foreach ([0, 1, 2, 3] as $statusValue) {
+        foreach ([0, 1, 2, 3, 4, 5, 6] as $statusValue) {
             $statusMap[$statusValue] = order_status_meta($statusValue);
         }
 
         $orderGroups = group_user_orders($ordersList);
-        $statusCounts = ['all' => count($orderGroups), 'processed' => 0, 'paid' => 0, 'transit' => 0, 'pickup' => 0];
+        $statusCounts = ['all' => count($orderGroups), 'processing' => 0, 'processed' => 0, 'paid' => 0, 'transit' => 0, 'pickup' => 0, 'done' => 0, 'cancelled' => 0];
         foreach ($orderGroups as $orderGroup) {
             $statusKey = (int) ($orderGroup['status'] ?? 0);
-            $statusClass = $statusMap[$statusKey]['class'] ?? 'processed';
+            $statusClass = $statusMap[$statusKey]['class'] ?? 'processing';
             if (isset($statusCounts[$statusClass])) {
                 $statusCounts[$statusClass]++;
             }
@@ -89,10 +89,13 @@
 
         $filterLabels = [
             'all' => 'Все',
-            'processed' => 'В обработке',
+            'processing' => 'В обработке',
+            'processed' => 'Обработаны',
             'paid' => 'Оплачены',
             'transit' => 'В пути',
             'pickup' => 'В пункте выдачи',
+            'done' => 'Выданы',
+            'cancelled' => 'Отменённые',
         ];
 
         $recipientPhone = $formatOrderPhone($user->phone ?? '');
@@ -129,8 +132,12 @@
         ],
     ])
 
-    <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v=1.9.4">
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261254a">
+    @push('styles')
+        <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v=1.9.4">
+    @endpush
+    @push('styles')
+        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261254a">
+    @endpush
 
     <div class="tm-redesign tm-page-orders">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
@@ -175,8 +182,8 @@
                                     $groupTotal = (float) ($group['total'] ?? 0);
                                     $groupQuantity = (int) ($group['quantity'] ?? 0);
                                     $isSingleProductOrder = !$isCartGroup && $groupItemsCount === 1;
-                                    $groupPickupPoint = $groupStatus === 3 ? $userPickupPoint : null;
-                                    $singleItemReview = ($groupStatus >= 3 && $firstItem)
+                                    $groupPickupPoint = $groupStatus === 4 ? $userPickupPoint : null;
+                                    $singleItemReview = (in_array($groupStatus, [4, 5], true) && $firstItem)
                                         ? ($userProductReviews[(int) ($firstItem->product_id ?? 0)] ?? null)
                                         : null;
                                     $singleItemOrderId = (int) ($firstItem->order_id ?? $groupAnchor);
@@ -240,7 +247,7 @@
                                                     $itemAttributes = $decodeOrderAttributes($item->product_attributes ?? null);
                                                     $itemProductId = (int) ($item->product_id ?? 0);
                                                     $itemOrderId = (int) ($item->order_id ?? $groupAnchor);
-                                                    $itemReview = $groupStatus >= 3
+                                                    $itemReview = in_array($groupStatus, [4, 5], true)
                                                         ? ($userProductReviews[$itemProductId] ?? null)
                                                         : null;
                                                 @endphp
@@ -256,7 +263,7 @@
                                                                 @endforeach
                                                             </div>
                                                         @endif
-                                                        @if($groupStatus >= 3 && $itemReview)
+                                                        @if(in_array($groupStatus, [4, 5], true) && $itemReview)
                                                             <div class="tm-order-review-inline">
                                                                 <span class="tm-order-review-status">
                                                                     @for($star = 1; $star <= 5; $star++)
@@ -276,7 +283,7 @@
                                                             </div>
                                                         @endif
                                                     </div>
-                                                    @if($groupStatus >= 3 && !$itemReview)
+                                                    @if(in_array($groupStatus, [4, 5], true) && !$itemReview)
                                                         <div class="tm-order-product__actions">
                                                             <button type="button"
                                                                     class="tm-btn tm-btn--primary tm-btn--sm tm-order-review-btn"
@@ -352,7 +359,7 @@
                                                     </span>
                                                 </div>
                                             @endif
-                                            @if($groupStatus >= 1)
+                                            @if($groupStatus >= 2)
                                                 <div>
                                                     <span class="tm-order-detail__label">Оплачено</span>
                                                     <span class="tm-order-detail__value">{{ number_format($groupTotal, 0, ',', ' ') }} KGS</span>
@@ -381,7 +388,7 @@
                                                 @include('Partials.icon', ['name' => 'shield-check'])
                                                 {{ $statusInfo['note'] }}
                                             </span>
-                                            @if($groupStatus >= 3 && $isSingleProductOrder && $firstItem)
+                                            @if(in_array($groupStatus, [4, 5], true) && $isSingleProductOrder && $firstItem)
                                                 <div class="tm-order-detail__actions">
                                                     @if($singleItemReview)
                                                         <span class="tm-order-review-status">

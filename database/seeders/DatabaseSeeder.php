@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RegionDistrictSeeder::class,
             BuyerUserSeeder::class,
+            SellerDemoSeeder::class,
             MarketplaceSeeder::class,
             CatalogExpansionSeeder::class,
             ReviewCommentSeeder::class,

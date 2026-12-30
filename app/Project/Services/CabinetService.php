@@ -25,7 +25,8 @@ class CabinetService
     private const TYPE_META = [
         'delivered' => ['category' => 'order', 'label' => 'В пункте выдачи', 'icon' => 'package', 'tone' => 'success'],
         'delayed' => ['category' => 'order', 'label' => 'Задержка в пути', 'icon' => 'alert-triangle', 'tone' => 'warning'],
-        'order' => ['category' => 'order', 'label' => 'В пути', 'icon' => 'plane', 'tone' => 'info'],
+        'order' => ['category' => 'order', 'label' => 'Заказ', 'icon' => 'package', 'tone' => 'info'],
+        'order_status' => ['category' => 'order', 'label' => 'Статус заказа', 'icon' => 'refresh', 'tone' => 'info'],
         'promo' => ['category' => 'promo', 'label' => 'Предложение', 'icon' => 'tag', 'tone' => 'promo'],
         'system' => ['category' => 'system', 'label' => 'Система', 'icon' => 'info', 'tone' => 'neutral'],
     ];
@@ -55,11 +56,53 @@ class CabinetService
             }
         }
 
-        $orders = $userId > 0 ? OrdersLM::getProductsOrder($userId, 100) : [];
+        $orderStatusFilters = [
+            'processing' => 0,
+            'processed' => 1,
+            'paid' => 2,
+            'transit' => 3,
+            'pickup' => 4,
+            'done' => 5,
+            'cancelled' => 6,
+        ];
+        $isOrdersTab = $activeTab === 'orders';
+        $requestedOrderFilter = $isOrdersTab ? (string) $request->query('status', 'all') : 'all';
+        $orderFilter = array_key_exists($requestedOrderFilter, $orderStatusFilters) ? $requestedOrderFilter : 'all';
+        $orderPage = $isOrdersTab ? max(1, (int) $request->query('page', 1)) : 1;
+        $orderPageData = $userId > 0
+            ? OrdersLM::getProductsOrderPage(
+                $userId,
+                20,
+                $orderFilter === 'all' ? null : (string) $orderStatusFilters[$orderFilter],
+                $orderPage
+            )
+            : ['orders' => [], 'paginator' => null, 'status_counts' => ['all' => 0]];
+        if (!empty($orderPageData['paginator'])) {
+            $orderPageData['paginator']->withPath(url('/profile'));
+            if ($orderFilter !== 'all') {
+                $orderPageData['paginator']->appends(['status' => $orderFilter]);
+            }
+        }
+        $orders = $orderPageData['orders'];
         $userShop = $userId > 0 ? UserShopLM::getUserShop($userId) : null;
 
-        $notificationsData = self::buildNotificationsData($userId);
-        $supportData = app(SupportController::class)->buildSupportData($request, $user);
+        if ($activeTab === 'orders' && $userId > 0) {
+            try {
+                DB::table('user_notifications')
+                    ->where('user_id', $userId)
+                    ->where('type', 'order_status')
+                    ->where('is_read', 0)
+                    ->update([
+                        'is_read' => 1,
+                        'read_at' => time(),
+                    ]);
+            } catch (\Throwable $e) {
+                // The orders page should still render if notifications are unavailable.
+            }
+        }
+
+        $supportData = app(SupportController::class)->buildSupportData($request, $user, $activeTab === 'support');
+        $notificationsData = self::buildNotificationsData($userId, $request, $activeTab);
 
         $fingerprint = sha1((string) ($request->userAgent() ?? ''));
         $userBasket = $userId > 0 ? BasketsLM::findUserBasket($userId, $fingerprint) : null;
@@ -151,7 +194,7 @@ class CabinetService
             ],
             'support' => [
                 'title' => 'Поддержка — T-MARKET Кыргызстан',
-                'description' => 'Служба поддержки T-MARKET: задайте вопрос по заказу, доставке или товару. Обращения обрабатываются менеджером в Telegram.',
+                'description' => 'Чат поддержки T-MARKET: история обращений, ответы менеджера, вопросы по заказу, доставке и возврату товара.',
                 'canonical' => url('/support'),
             ],
             'settings' => [
@@ -170,6 +213,9 @@ class CabinetService
             'pageCanonical' => $meta['canonical'],
             'regions' => $regions,
             'orders' => $orders,
+            'ordersPaginator' => $orderPageData['paginator'],
+            'ordersStatusCounts' => $orderPageData['status_counts'],
+            'ordersFilter' => $orderFilter,
             'user_shop' => $userShop,
             'shop' => $shop,
             'products' => $products,
@@ -196,23 +242,93 @@ class CabinetService
         ], $notificationsData, $supportData);
     }
 
-    private static function buildNotificationsData(int $userId): array
+    private static function buildNotificationsData(int $userId, Request $request, string $activeTab = 'orders'): array
     {
-        $rows = [];
+        $rows = collect();
         $counts = ['all' => 0, 'order' => 0, 'promo' => 0, 'system' => 0];
         $unreadCount = 0;
         $notifications = [];
+        $filterLabels = [
+            'all' => 'Все',
+            'order' => 'Заказы',
+            'promo' => 'Предложения',
+            'system' => 'Система',
+        ];
+        $isNotificationsTab = $activeTab === 'notifications';
+        $requestedFilter = $isNotificationsTab ? (string) $request->query('type', 'all') : 'all';
+        $notificationFilter = array_key_exists($requestedFilter, $filterLabels) ? $requestedFilter : 'all';
+        $notificationsPaginator = null;
 
         if ($userId > 0) {
             try {
-                $rows = DB::table('user_notifications')
+                $baseQuery = DB::table('user_notifications')
                     ->where('user_id', $userId)
+                    ->where('type', '<>', 'support_reply')
                     ->orderByDesc('created_at')
-                    ->orderByDesc('id')
-                    ->limit(100)
+                    ->orderByDesc('id');
+
+                $typeTotals = (clone $baseQuery)
+                    ->reorder()
+                    ->select('type')
+                    ->selectRaw('COUNT(*) AS row_count')
+                    ->groupBy('type')
                     ->get();
+                foreach ($typeTotals as $typeTotal) {
+                    $type = (string) ($typeTotal->type ?? 'system');
+                    $meta = self::TYPE_META[$type] ?? self::TYPE_META['system'];
+                    $counts['all'] += (int) $typeTotal->row_count;
+                    $counts[$meta['category']] = ($counts[$meta['category']] ?? 0) + (int) $typeTotal->row_count;
+                }
+
+                $unreadCount = (int) DB::table('user_notifications')
+                    ->where('user_id', $userId)
+                    ->where('type', '<>', 'support_reply')
+                    ->where('is_read', 0)
+                    ->count();
+
+                $filteredQuery = clone $baseQuery;
+                if ($notificationFilter !== 'all') {
+                    $matchingTypes = array_keys(array_filter(
+                        self::TYPE_META,
+                        static fn (array $meta): bool => $meta['category'] === $notificationFilter
+                    ));
+                    $filteredQuery->where(static function ($query) use ($matchingTypes, $notificationFilter): void {
+                        if ($matchingTypes) {
+                            $query->whereIn('type', $matchingTypes);
+                        }
+                        if ($notificationFilter === 'system') {
+                            if ($matchingTypes) {
+                                $query->orWhereNotIn('type', array_keys(self::TYPE_META));
+                            } else {
+                                $query->whereNotIn('type', array_keys(self::TYPE_META));
+                            }
+                        }
+                    });
+                }
+
+                $total = (clone $filteredQuery)->count();
+                $perPage = 20;
+                $lastPage = max(1, (int) ceil($total / $perPage));
+                $requestedPage = $isNotificationsTab ? (int) $request->query('page', 1) : 1;
+                $currentPage = min($lastPage, max(1, $requestedPage));
+                $rows = $filteredQuery
+                    ->forPage($currentPage, $perPage)
+                    ->get();
+                $paginatorQuery = [];
+                if ($notificationFilter !== 'all') {
+                    $paginatorQuery['type'] = $notificationFilter;
+                }
+                $notificationsPaginator = new \Illuminate\Pagination\LengthAwarePaginator(
+                    [],
+                    $total,
+                    $perPage,
+                    $currentPage,
+                    ['path' => url('/notifications'), 'query' => $paginatorQuery]
+                );
             } catch (\Throwable $e) {
                 $rows = [];
+                $counts = ['all' => 0, 'order' => 0, 'promo' => 0, 'system' => 0];
+                $unreadCount = 0;
             }
         }
 
@@ -222,16 +338,20 @@ class CabinetService
         foreach ($rows as $row) {
             $type = (string) ($row->type ?? 'system');
             $meta = self::TYPE_META[$type] ?? self::TYPE_META['system'];
+            if ($type === 'order') {
+                $title = mb_strtolower(trim((string) ($row->title ?? '')));
+                $body = mb_strtolower(trim((string) ($row->body ?? '')));
+
+                if (str_contains($title, 'новый заказ принят')) {
+                    $meta = array_merge($meta, ['label' => 'В обработке', 'icon' => 'clock']);
+                } elseif (str_contains($title, 'в пути') || str_contains($body, 'направлен в пункт выдачи')) {
+                    $meta = array_merge($meta, ['label' => 'В пути', 'icon' => 'plane']);
+                } elseif (str_contains($title, 'в пункте выдачи') || str_contains($body, 'прибыл в пункт выдачи')) {
+                    $meta = array_merge($meta, ['label' => 'В пункте выдачи', 'icon' => 'package', 'tone' => 'success']);
+                }
+            }
             $category = $meta['category'];
             $isRead = (int) ($row->is_read ?? 0) === 1;
-
-            $counts['all']++;
-            if (isset($counts[$category])) {
-                $counts[$category]++;
-            }
-            if (!$isRead) {
-                $unreadCount++;
-            }
 
             $createdAt = (int) ($row->created_at ?? 0);
             if ($createdAt >= $today) {
@@ -271,15 +391,14 @@ class CabinetService
         }
 
         return [
-            'notifications' => $notifications,
+            'notifications' => $notificationsPaginator
+                ? $notificationsPaginator->setCollection(collect($notifications))
+                : $notifications,
+            'notificationsPaginator' => $notificationsPaginator,
+            'notificationFilter' => $notificationFilter,
             'counts' => $counts,
             'unreadCount' => $unreadCount,
-            'filters' => [
-                'all' => 'Все',
-                'order' => 'Заказы',
-                'promo' => 'Предложения',
-                'system' => 'Система',
-            ],
+            'filters' => $filterLabels,
         ];
     }
 }

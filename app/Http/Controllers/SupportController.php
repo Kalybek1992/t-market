@@ -5,27 +5,125 @@ namespace App\Http\Controllers;
 
 use App\Project\LogicManagerTg\SupportMassageLM;
 use App\Project\Models\BuyerUsers;
+use App\Project\Services\SupportMessageCounters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class SupportController extends Controller
 {
-    public function buildSupportData(Request $request, $user = null): array
+    private const CONVERSATION_PAGE_SIZE = 20;
+
+    public function buildSupportData(Request $request, $user = null, bool $markConversationRead = true): array
     {
         $user = $user ?? BuyerUsers::$user;
-        $userPhone = null;
+        $userId = (int) ($user->id ?? 0);
+        $conversations = collect();
+        $conversation = null;
+        $messages = collect();
+        // A question opened from an order/product is always a new thread,
+        // even when the customer already has other conversations.
+        $isNewConversation = $request->boolean('new')
+            || (int) $request->query('product_id', 0) > 0
+            || (int) $request->query('order_id', 0) > 0;
+        $conversationsHasMore = false;
 
-        if ($user) {
-            $phone = $user->phone ?? null;
-            if (is_string($phone) && trim($phone) !== '') {
-                $userPhone = trim($phone);
+        if ($userId > 0 && \Illuminate\Support\Facades\Schema::hasTable('support_conversations')) {
+            $conversationRows = $this->customerConversationsQuery($userId)
+                ->limit(self::CONVERSATION_PAGE_SIZE + 1)
+                ->get();
+            $conversationsHasMore = $conversationRows->count() > self::CONVERSATION_PAGE_SIZE;
+            $conversations = $conversationRows->take(self::CONVERSATION_PAGE_SIZE)->values();
+
+            $requestedId = max(0, (int) $request->query('conversation', 0));
+            if (!$isNewConversation) {
+                $conversation = $requestedId > 0
+                    ? $conversations->firstWhere('id', $requestedId)
+                    : $conversations->first();
+
+                if ($requestedId > 0 && !$conversation) {
+                    $conversation = $this->customerConversationsQuery($userId)
+                        ->where('c.id', $requestedId)
+                        ->first();
+                    if ($conversation) {
+                        $conversations->push($conversation);
+                    }
+                }
+            }
+
+            if ($conversation && $markConversationRead) {
+                DB::table('support_messages')
+                    ->where('conversation_id', (int) $conversation->id)
+                    ->where('sender_type', 'support')
+                    ->whereNull('read_at')
+                    ->update(['read_at' => now(), 'updated_at' => now()]);
+
+            }
+
+            if ($conversation) {
+
+                $messages = $this->loadConversationMessages((int) $conversation->id);
+            } elseif ($requestedId > 0) {
+                $isNewConversation = true;
             }
         }
 
         return [
-            'user_phone' => $userPhone,
             'supportContext' => $this->resolveSupportContext($request, $user),
+            'supportConversations' => $conversations,
+            'supportConversationsHasMore' => $conversationsHasMore,
+            'supportConversation' => $conversation,
+            'supportMessages' => $messages,
+            'supportUnreadCount' => SupportMessageCounters::forCustomer($userId),
+            'supportIsNewConversation' => $isNewConversation || !$conversation,
+            'supportIsAuthenticated' => $userId > 0,
         ];
+    }
+
+    private function customerConversationsQuery(int $userId)
+    {
+        return DB::table('support_conversations as c')
+            ->leftJoin('support_messages as m', function ($join) {
+                $join->on('m.conversation_id', '=', 'c.id')
+                    ->whereRaw('m.id = (SELECT MAX(sm.id) FROM support_messages sm WHERE sm.conversation_id = c.id)');
+            })
+            ->where('c.user_id', $userId)
+            ->orderByDesc('c.last_message_at')
+            ->orderByDesc('c.id')
+            ->select(['c.id', 'c.topic', 'c.subject', 'c.status', 'c.last_message_at', 'm.body as last_body', 'm.attachment_name as last_attachment'])
+            ->selectSub(DB::table('support_messages as unread')
+                ->selectRaw('COUNT(*)')
+                ->whereColumn('unread.conversation_id', 'c.id')
+                ->where('unread.sender_type', 'support')->whereNull('unread.read_at'), 'unread_count');
+    }
+
+    private function loadConversationMessages(int $conversationId)
+    {
+        $rows = DB::table('support_messages as m')
+            ->leftJoin('support_messages as r', 'r.id', '=', 'm.reply_to_id')
+            ->where('m.conversation_id', $conversationId)
+            ->orderBy('m.id')
+            ->get([
+                'm.id', 'm.user_id', 'm.sender_type', 'm.reply_to_id', 'm.body',
+                'm.attachment_name', 'm.attachment_mime', 'm.attachment_size', 'm.created_at',
+                'r.body as reply_body', 'r.attachment_name as reply_attachment_name', 'r.sender_type as reply_sender_type',
+            ]);
+
+        return $rows->map(function ($message) use ($conversationId) {
+            $message->created_label = $message->created_at
+                ? \Illuminate\Support\Carbon::parse($message->created_at, config('app.timezone'))->format('d.m.Y, H:i')
+                : '';
+            $message->time_label = $message->created_at
+                ? \Illuminate\Support\Carbon::parse($message->created_at, config('app.timezone'))->format('H:i')
+                : '';
+            $message->attachment_url = $message->attachment_name
+                ? route('support.attachments.show', ['message' => $message->id])
+                : null;
+            $message->reply_preview = trim((string) ($message->reply_body ?? ''));
+            if ($message->reply_preview === '' && $message->reply_attachment_name) {
+                $message->reply_preview = 'Файл: ' . $message->reply_attachment_name;
+            }
+            return $message;
+        });
     }
 
     public function support(Request $request)
@@ -35,6 +133,11 @@ class SupportController extends Controller
         }
 
         return view('Support.support', $this->buildSupportData($request));
+    }
+
+    public function resolveMessageContext(Request $request, $user = null): array
+    {
+        return $this->resolveSupportContext($request, $user ?? BuyerUsers::$user);
     }
 
     public function supportMessage(Request $request)
@@ -84,6 +187,7 @@ class SupportController extends Controller
     private function resolveSupportContext(Request $request, $user): array
     {
         $productId = max(0, (int) $request->input('product_id', 0));
+        $requestedProductId = $productId;
         $orderId = max(0, (int) $request->input('order_id', 0));
         $userId = (int) ($user->id ?? 0);
 
@@ -198,13 +302,17 @@ class SupportController extends Controller
             }
         }
 
+        $questionType = $requestedProductId > 0 ? 'product' : ($orderId > 0 ? 'order' : null);
         $prefill = '';
-        if ($product && $order) {
+        if ($questionType === 'product' && $product && $order) {
             $prefill = 'Здравствуйте! У меня вопрос по товару «' . $product->name . '» из заказа № ' . $order->id . ': ';
-        } elseif ($product) {
+        } elseif ($questionType === 'product' && $product) {
             $prefill = 'Здравствуйте! У меня вопрос по товару «' . $product->name . '»: ';
-        } elseif ($order) {
+        } elseif ($questionType === 'order' && $order) {
             $prefill = 'Здравствуйте! У меня вопрос по заказу № ' . $order->id . ': ';
+        } elseif ($product) {
+            $questionType = 'product';
+            $prefill = 'Здравствуйте! У меня вопрос по товару «' . $product->name . '»: ';
         }
         if (mb_strlen($prefill) > 250) {
             $prefill = mb_substr($prefill, 0, 250);
@@ -214,6 +322,7 @@ class SupportController extends Controller
             'product' => $product,
             'order' => $order,
             'prefill' => $prefill,
+            'question_type' => $questionType,
         ];
     }
 }

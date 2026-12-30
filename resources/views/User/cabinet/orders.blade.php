@@ -38,20 +38,25 @@
     
             $ordersList = is_array($orders ?? null) ? $orders : (array) ($orders ?? []);
             $statusMap = [];
-            foreach ([0, 1, 2, 3, 4] as $statusValue) {
+            foreach ([0, 1, 2, 3, 4, 5, 6] as $statusValue) {
                 $statusMap[$statusValue] = order_status_meta($statusValue);
             }
 
             $orderGroups = group_user_orders($ordersList);
-            $statusCounts = ['all' => count($orderGroups), 'processed' => 0, 'paid' => 0, 'transit' => 0, 'pickup' => 0, 'cancelled' => 0];
+            $statusCounts = array_merge(
+                ['all' => count($orderGroups), 'processing' => 0, 'processed' => 0, 'paid' => 0, 'transit' => 0, 'pickup' => 0, 'done' => 0, 'cancelled' => 0],
+                is_array($ordersStatusCounts ?? null) ? $ordersStatusCounts : []
+            );
             $orderHistoryMap = function_exists('order_status_history_map')
                 ? order_status_history_map(array_map(static fn ($orderGroup) => (int) ($orderGroup['anchor'] ?? 0), $orderGroups))
                 : [];
-            foreach ($orderGroups as $orderGroup) {
-                $statusKey = (int) ($orderGroup['status'] ?? 0);
-                $statusClass = $statusMap[$statusKey]['class'] ?? 'processed';
-                if (isset($statusCounts[$statusClass])) {
-                    $statusCounts[$statusClass]++;
+            if (!is_array($ordersStatusCounts ?? null)) {
+                foreach ($orderGroups as $orderGroup) {
+                    $statusKey = (int) ($orderGroup['status'] ?? 0);
+                    $statusClass = $statusMap[$statusKey]['class'] ?? 'processing';
+                    if (isset($statusCounts[$statusClass])) {
+                        $statusCounts[$statusClass]++;
+                    }
                 }
             }
     
@@ -85,12 +90,19 @@
     
             $filterLabels = [
                 'all' => 'Все',
-                'processed' => 'В обработке',
+                'processing' => 'В обработке',
+                'processed' => 'Обработаны',
                 'paid' => 'Оплачены',
                 'transit' => 'В пути',
                 'pickup' => 'В пункте выдачи',
+                'done' => 'Выданы',
                 'cancelled' => 'Отменённые',
             ];
+            $ordersFilterUrl = static function (string $filterKey): string {
+                return $filterKey === 'all'
+                    ? url('/profile')
+                    : url('/profile') . '?' . http_build_query(['status' => $filterKey]);
+            };
     
             $recipientPhone = $formatOrderPhone($user->phone ?? '');
             $buildOrderAddress = static function ($user) {
@@ -135,13 +147,14 @@
                                 <div class="tm-bezel__inner">
                                     <div class="tm-filter-row" role="group" aria-label="Фильтр заказов по статусу">
                                         @foreach($filterLabels as $filterKey => $filterLabel)
-                                            <button type="button"
+                                            <a
                                                     class="tm-filter"
                                                     data-filter="{{ $filterKey }}"
-                                                    aria-pressed="{{ $filterKey === 'all' ? 'true' : 'false' }}">
+                                                    href="{{ $ordersFilterUrl($filterKey) }}"
+                                                    @if(($ordersFilter ?? 'all') === $filterKey) aria-current="page" @endif>
                                                 {{ $filterLabel }}
                                                 <span class="tm-filter__count">{{ $statusCounts[$filterKey] ?? 0 }}</span>
-                                            </button>
+                                            </a>
                                         @endforeach
                                     </div>
             
@@ -161,8 +174,8 @@
                                                 $groupTotal = (float) ($group['total'] ?? 0);
                                                 $groupQuantity = (int) ($group['quantity'] ?? 0);
                                                 $isSingleProductOrder = !$isCartGroup && $groupItemsCount === 1;
-                                                $groupPickupPoint = $groupStatus === 3 ? $userPickupPoint : null;
-                                                $singleItemReview = ($groupStatus === 3 && $firstItem)
+                                                $groupPickupPoint = $groupStatus === 4 ? $userPickupPoint : null;
+                                                $singleItemReview = (in_array($groupStatus, [4, 5], true) && $firstItem)
                                                     ? ($userProductReviews[(int) ($firstItem->product_id ?? 0)] ?? null)
                                                     : null;
                                                 $singleItemOrderId = (int) ($firstItem->order_id ?? $groupAnchor);
@@ -181,7 +194,7 @@
                                                 $orderQuestionAria = ($isSingleProductOrder && $firstItem)
                                                     ? 'Задать вопрос по товару'
                                                     : 'Задать вопрос по заказу';
-                                                $isCancelled = $groupStatus === 4;
+                                                $isCancelled = $groupStatus === 6;
                                                 $timeline = function_exists('order_status_timeline')
                                                     ? order_status_timeline($groupAnchor, $groupStatus, $groupDateTs, $orderHistoryMap)
                                                     : [];
@@ -233,7 +246,7 @@
                                                                         <span class="tm-order-detail__value">{{ $groupDate }}</span>
                                                                     </div>
                                                                     <div class="tm-order-detail__top-field tm-order-detail__top-field--price">
-                                                                        <span class="tm-order-detail__label">{{ $isCancelled ? 'Заказ отменён' : ($groupStatus >= 1 ? 'Оплачено' : 'К оплате после обработки заказа') }}</span>
+                                                                        <span class="tm-order-detail__label">{{ $isCancelled ? 'Заказ отменён' : ($groupStatus >= 2 ? 'Оплачено' : 'К оплате после обработки заказа') }}</span>
                                                                         <span class="tm-order-detail__value tm-order-detail__price">{{ number_format($groupTotal, 0, ',', ' ') }} KGS</span>
                                                                         @if(!$isCancelled)
                                                                             <span class="tm-order-detail__pay-note">Оплата после обработки заказа</span>
@@ -241,7 +254,7 @@
                                                                     </div>
                                                                 </div>
 
-                                                                @if($groupStatus === 3 && $isSingleProductOrder && $firstItem)
+                                                @if(in_array($groupStatus, [4, 5], true) && $isSingleProductOrder && $firstItem)
                                                                     <div class="tm-order-detail__top-review">
                                                                         @if($singleItemReview)
                                                                             <span class="tm-order-review-status">
@@ -308,7 +321,7 @@
                                                                             $itemAttributes = $decodeOrderAttributes($item->product_attributes ?? null);
                                                                             $itemProductId = (int) ($item->product_id ?? 0);
                                                                             $itemOrderId = (int) ($item->order_id ?? $groupAnchor);
-                                                                            $itemReview = $groupStatus === 3
+                                                                            $itemReview = in_array($groupStatus, [4, 5], true)
                                                                                 ? ($userProductReviews[$itemProductId] ?? null)
                                                                                 : null;
                                                                         @endphp
@@ -326,7 +339,7 @@
                                                                                         @endforeach
                                                                                     </div>
                                                                                 @endif
-                                                                                @if($groupStatus === 3 && $itemReview)
+                                                                                @if(in_array($groupStatus, [4, 5], true) && $itemReview)
                                                                                     <div class="tm-order-review-inline">
                                                                                         <span class="tm-order-review-status">
                                                                                             @for($star = 1; $star <= 5; $star++)
@@ -346,7 +359,7 @@
                                                                                     </div>
                                                                                 @endif
                                                                             </div>
-                                                                            @if($groupStatus === 3 && !$itemReview)
+                                                                            @if(in_array($groupStatus, [4, 5], true) && !$itemReview)
                                                                                 <div class="tm-order-product__actions">
                                                                                     <button type="button"
                                                                                             class="tm-btn tm-btn--primary tm-btn--sm tm-order-review-btn"
@@ -456,22 +469,26 @@
                                         @endforeach
                                     </div>
             
-                                    <div class="tm-empty" id="tmOrdersEmpty" hidden>
-                                        <span class="tm-empty__icon">@include('Partials.icon', ['name' => 'package', 'size' => 24])</span>
-                                        <h3>В этом статусе заказов нет</h3>
-                                        <p>Выберите другой статус или посмотрите все заказы — история покупок никуда не денется.</p>
-                                        <button type="button" class="tm-btn tm-btn--secondary" data-filter-all>Показать все заказы</button>
-                                    </div>
                                 </div>
                             </article>
+                            @include('User.cabinet.pagination', [
+                                'paginator' => $ordersPaginator ?? null,
+                                'paginationLabel' => 'Страницы заказов',
+                            ])
                         @else
                             <div class="tm-bezel tm-bezel--soft tm-reveal">
                                 <div class="tm-bezel__inner">
                                     <div class="tm-empty">
                                         <span class="tm-empty__icon">@include('Partials.icon', ['name' => 'package', 'size' => 24])</span>
-                                        <h3>Заказов пока нет</h3>
-                                        <p>Когда оформите первый заказ, здесь появится его статус, состав и сумма к оплате.</p>
-                                        <a href="{{ url('/catalog') }}" class="tm-btn tm-btn--primary">Перейти в каталог</a>
+                                        @if(($ordersFilter ?? 'all') !== 'all' && ($statusCounts['all'] ?? 0) > 0)
+                                            <h3>Заказов с таким статусом нет</h3>
+                                            <p>Попробуйте открыть все заказы или выбрать другой статус.</p>
+                                            <a href="{{ url('/profile') }}" class="tm-btn tm-btn--secondary">Показать все заказы</a>
+                                        @else
+                                            <h3>Заказов пока нет</h3>
+                                            <p>Когда оформите первый заказ, здесь появится его статус, состав и сумма к оплате.</p>
+                                            <a href="{{ url('/catalog') }}" class="tm-btn tm-btn--primary">Перейти в каталог</a>
+                                        @endif
                                     </div>
                                 </div>
                             </div>

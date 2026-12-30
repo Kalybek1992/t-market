@@ -112,6 +112,36 @@
                     else dialog.removeAttribute('open');
                 });
             };
+            const markOrderStatusNotificationsRead = () => {
+                const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                fetch('/notifications/order-statuses/read', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': token,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                }).then((response) => {
+                    if (!response.ok) throw new Error('request_failed');
+                    return response.json();
+                }).then((counts) => {
+                    document.querySelectorAll('[data-cabinet-badge="orders"]').forEach((badge) => {
+                        badge.textContent = '0';
+                        badge.classList.remove('active');
+                        badge.hidden = true;
+                    });
+                    const notificationsCount = Math.max(0, Number(counts.notifications) || 0);
+                    document.querySelectorAll('[data-notifications-badge], [data-cabinet-badge="notifications"]').forEach((badge) => {
+                        badge.textContent = notificationsCount > 99 ? '99+' : String(notificationsCount);
+                        badge.classList.toggle('active', notificationsCount > 0);
+                        if (badge.hasAttribute('hidden') || badge.closest('[data-cabinet-badge]')) {
+                            badge.hidden = notificationsCount === 0;
+                        }
+                    });
+                    root.dataset.notificationsUnread = String(notificationsCount);
+                }).catch(() => {});
+            };
             const syncCabinetHeadings = (activePanel) => {
                 cabinetPanels.forEach((item) => {
                     const heading = item.querySelector('.tm-page-head .tm-display');
@@ -129,6 +159,14 @@
                 if (!panel) return false;
                 const targetPath = CABINET_TAB_PATHS[tab] || CABINET_TAB_PATHS.orders;
 
+                // Filters, pagination and conversation URLs are server-rendered state.
+                // Switching from such a URL should load the clean target tab instead
+                // of keeping stale hidden panels under a new address.
+                if (options.push !== false && window.location.search !== '') {
+                    window.location.href = targetPath;
+                    return true;
+                }
+
                 if (window.tmCabinetDirty) {
                     window.location.href = targetPath;
                     return true;
@@ -141,6 +179,12 @@
                 syncCabinetHeadings(panel);
                 panel.querySelectorAll('.tm-reveal').forEach((reveal) => reveal.classList.add('is-visible'));
                 syncCabinetMenu(tab);
+                root.dataset.currentTab = tab;
+                if (tab === 'orders') markOrderStatusNotificationsRead();
+
+                document.dispatchEvent(new CustomEvent('tm:cabinet-tab-activated', {
+                    detail: { tab, panel }
+                }));
 
                 if (profileMenuDropdown) {
                     profileMenuDropdown.hidden = true;
@@ -198,6 +242,10 @@
             });
 
             window.addEventListener('popstate', () => {
+                if (window.location.search !== '') {
+                    window.location.reload();
+                    return;
+                }
                 const tab = pathToCabinetTab(window.location.pathname);
                 if (tab) activateCabinetTab(tab, { push: false, scroll: false });
             });
@@ -714,43 +762,8 @@
         editDialog?.addEventListener('close', resetEditDialog);
 
         /* ==================================================================
-           Orders · filters
+           Orders · deep links
            ================================================================== */
-        const filterButtons = Array.from(root.querySelectorAll('.tm-filter[data-filter]'));
-        const orderRows = Array.from(root.querySelectorAll('.tm-order-detail[data-status]'));
-        const emptyState = root.querySelector('#tmOrdersEmpty');
-        const orderList = root.querySelector('#tmOrdersList');
-
-        function applyOrderFilter(filter) {
-            if (!orderRows.length) return;
-            let visible = 0;
-
-            filterButtons.forEach((button) => {
-                button.setAttribute('aria-pressed', button.dataset.filter === filter ? 'true' : 'false');
-            });
-
-            orderRows.forEach((row) => {
-                const matches = filter === 'all' || row.dataset.status === filter;
-                row.hidden = !matches;
-                if (!matches) row.open = false;
-                if (matches) visible += 1;
-            });
-
-            if (emptyState) emptyState.hidden = visible > 0;
-            if (orderList) orderList.hidden = visible === 0;
-        }
-
-        filterButtons.forEach((button) => {
-            button.addEventListener('click', () => applyOrderFilter(button.dataset.filter));
-        });
-
-        root.querySelectorAll('[data-filter-all]').forEach((button) => {
-            button.addEventListener('click', () => {
-                const allButton = filterButtons.find((item) => item.dataset.filter === 'all');
-                if (allButton) allButton.click();
-            });
-        });
-
         function openOrderFromHash() {
             const match = /^#order-(\d+)$/.exec(window.location.hash || '');
             if (!match) return;
@@ -758,11 +771,7 @@
             const target = document.getElementById(`order-${match[1]}`);
             if (!target || !target.classList.contains('tm-order-detail')) return;
 
-            if (target.hidden) {
-                const allButton = filterButtons.find((item) => item.dataset.filter === 'all');
-                if (allButton) allButton.click();
-            }
-
+            target.hidden = false;
             target.open = true;
             requestAnimationFrame(() => {
                 target.scrollIntoView({

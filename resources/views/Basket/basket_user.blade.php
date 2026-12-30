@@ -27,7 +27,9 @@
 
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Корзина']]])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261254a">
+    @push('styles')
+        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261254a">
+    @endpush
 
     <div class="tm-redesign tm-page-cart"
          data-cart-root
@@ -201,8 +203,8 @@
                                                     </div>
                                                     <div class="tm-cart-item__price"
                                                          id="price-{{ $product->id }}"
-                                                         data-price="{{ $product->price }}">
-                                                        {{ number_format($product->price * $product->quantity, 0, ',', ' ') }} KGS
+                                                         data-price="{{ product_current_price($product) }}">
+                                                        {{ number_format(product_current_price($product) * $product->quantity, 0, ',', ' ') }} KGS
                                                     </div>
                                                 </div>
                                             </div>
@@ -441,7 +443,7 @@
                                 <li class="tm-cart-confirm__item" data-confirm-item="{{ $product->id }}">
                                     <span class="tm-cart-confirm__item-name">{{ $product->name }}</span>
                                     <span class="tm-cart-confirm__item-qty" data-confirm-qty>{{ $product->quantity }} шт.</span>
-                                    <span class="tm-cart-confirm__item-price" data-confirm-price>{{ number_format($product->price * $product->quantity, 0, ',', ' ') }} KGS</span>
+                                    <span class="tm-cart-confirm__item-price" data-confirm-price>{{ number_format(product_current_price($product) * $product->quantity, 0, ',', ' ') }} KGS</span>
                                 </li>
                             @endforeach
                         </ul>

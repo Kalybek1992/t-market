@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 use App\Project\LogicPdoModel\BasketsLM;
 use App\Project\LogicPdoModel\BuyerUsersLM;
 use App\Project\Models\BuyerUsers;
+use App\Project\Services\SellerWorkspaceEvents;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -226,7 +227,7 @@ class UserProfileController extends Controller
                 }
 
                 $statuses = array_map(static fn ($row) => (int) ($row->status ?? 0), $rows);
-                if (in_array(4, $statuses, true)) {
+                if (in_array(6, $statuses, true)) {
                     return ['error' => response()->json([
                         'error' => 'already_cancelled',
                         'message' => 'Этот заказ уже отменён.',
@@ -241,10 +242,16 @@ class UserProfileController extends Controller
                 }
 
                 $now = time();
+                $cancelledOrderIds = [];
                 foreach ($rows as $row) {
                     DB::table('orders')
                         ->where('id', (int) $row->id)
-                        ->update(['status' => 4]);
+                        ->update([
+                            'status' => 6,
+                            'seller_status' => 6,
+                            'seller_status_updated_at' => $now,
+                        ]);
+                    $cancelledOrderIds[] = (int) $row->id;
 
                     // Возвращаем товар на склад.
                     DB::table('products')
@@ -255,14 +262,14 @@ class UserProfileController extends Controller
                         DB::table('order_status_history')->insert([
                             'order_id' => (int) $row->id,
                             'user_id' => $userId,
-                            'status' => 4,
+                            'status' => 6,
                             'changed_at' => $now,
                         ]);
                     } catch (\Throwable $e) {
                     }
                 }
 
-                return ['ok' => true];
+                return ['ok' => true, 'order_ids' => $cancelledOrderIds];
             }, 3);
         } catch (\Throwable $e) {
             return response()->json([
@@ -275,9 +282,17 @@ class UserProfileController extends Controller
             return $outcome['error'];
         }
 
+        foreach (($outcome['order_ids'] ?? []) as $cancelledOrderId) {
+            try {
+                SellerWorkspaceEvents::statusChanged((int) $cancelledOrderId, 6);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Seller cancellation notification failed: ' . $e->getMessage());
+            }
+        }
+
         return response()->json([
             'ok' => true,
-            'status' => 4,
+            'status' => 6,
             'message' => 'Заказ отменён.',
         ]);
     }

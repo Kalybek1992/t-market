@@ -17,6 +17,12 @@ class StoreProductRequest extends ApiFormRequest
             'description' => ['required', 'string', 'max:20000'],
             'description_ky' => ['nullable', 'string', 'max:20000'],
             'price' => ['required', 'numeric', 'min:0.01', 'max:9999999999.99'],
+            'processing_days' => ['nullable', 'integer', 'between:1,30'],
+            'delivery_min_days' => ['nullable', 'integer', 'between:1,60'],
+            'delivery_max_days' => ['nullable', 'integer', 'between:1,60'],
+            'sale_price' => ['nullable', 'numeric', 'min:0.01', 'lt:price'],
+            'sale_starts_at' => ['nullable', 'integer', 'min:1'],
+            'sale_ends_at' => ['nullable', 'integer', 'min:1', 'gte:sale_starts_at'],
             'quantity' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'category_id' => [
                 'required',
@@ -64,6 +70,16 @@ class StoreProductRequest extends ApiFormRequest
             if ($videosCount > 5) {
                 $validator->errors()->add('videos', 'У товара может быть не более 5 видео.');
             }
+
+            $deliveryMin = $this->input('delivery_min_days');
+            $deliveryMax = $this->input('delivery_max_days');
+            $hasMin = $deliveryMin !== null && $deliveryMin !== '';
+            $hasMax = $deliveryMax !== null && $deliveryMax !== '';
+            if ($hasMin xor $hasMax) {
+                $validator->errors()->add('delivery_max_days', 'Укажите оба срока доставки: от и до.');
+            } elseif ($hasMin && $hasMax && (int) $deliveryMin > (int) $deliveryMax) {
+                $validator->errors()->add('delivery_max_days', 'Максимальный срок доставки не может быть меньше минимального.');
+            }
         });
     }
 
@@ -80,6 +96,10 @@ class StoreProductRequest extends ApiFormRequest
             'quantity.required' => 'Укажите количество товара на складе.',
             'quantity.integer' => 'Количество должно быть целым числом.',
             'quantity.min' => 'Количество не может быть отрицательным.',
+            'delivery_min_days.integer' => 'Минимальный срок доставки должен быть целым числом.',
+            'delivery_min_days.between' => 'Минимальный срок доставки должен быть от 1 до 60 дней.',
+            'delivery_max_days.integer' => 'Максимальный срок доставки должен быть целым числом.',
+            'delivery_max_days.between' => 'Максимальный срок доставки должен быть от 1 до 60 дней.',
             'category_id.required' => 'Укажите категорию товара.',
             'category_id.exists' => 'Выбранная категория не найдена или отключена.',
             'subcategory_id.required' => 'Укажите подкатегорию товара.',

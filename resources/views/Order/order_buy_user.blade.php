@@ -50,7 +50,7 @@
         }
         $attributeSummary = $attributeSummaryParts ? implode(' · ', $attributeSummaryParts) : tr('Характеристики уточнит менеджер');
 
-        $productPrice = (float) ($product->price ?? 0);
+        $productPrice = product_current_price($product);
         $productStock = max(0, (int) ($product->quantity ?? 0));
         $quantity = max(1, (int) ($products_count ?? 1));
         $goodsTotal = $productPrice * $quantity;
@@ -95,7 +95,9 @@
         ],
     ])
 
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261254a">
+    @push('styles')
+        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261254a">
+    @endpush
 
     <div class="tm-redesign tm-page-order">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>

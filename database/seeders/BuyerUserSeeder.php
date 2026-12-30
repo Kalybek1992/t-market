@@ -17,7 +17,8 @@ class BuyerUserSeeder extends Seeder
                 'region_id' => 8,
                 'district_id' => 42,
                 'address' => 'г. Бишкек, ул. Чуй 100, кв. 12',
-                'shop' => 'T-MARKET Официальный',
+                // The official shop belongs to the dedicated seller demo account.
+                'shop' => null,
             ],
             [
                 'name' => 'Аида Садыкова',

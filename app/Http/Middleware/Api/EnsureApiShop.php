@@ -21,6 +21,12 @@ class EnsureApiShop
             ], 401);
         }
 
+        if ((string) ($user->account_type ?? 'buyer') !== 'seller') {
+            return response()->json([
+                'message' => 'Управлять товарами через API может только аккаунт продавца.',
+            ], 403);
+        }
+
         $shop = DB::table('user_shop')->where('user_id', (int) $user->id)->first();
 
         if (!$shop) {

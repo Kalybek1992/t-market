@@ -9,6 +9,7 @@ use App\Project\LogicPdoModel\OrdersLM;
 use App\Project\Models\Baskets;
 use App\Project\Models\BuyerUsers;
 use App\Project\Models\Products;
+use App\Project\Services\SellerWorkspaceEvents;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -54,7 +55,7 @@ class ProductsOrderController extends Controller
 
         return view('Order.order_buy_user', [
             'product' => $product,
-            'total_amount' => $product->price * $quantity,
+            'total_amount' => product_current_price($product) * $quantity,
             'products_count' => $quantity,
             'user' => $check_user,
         ]);
@@ -116,6 +117,11 @@ class ProductsOrderController extends Controller
                 }
 
                 $now = time();
+                $shop = !empty($productRow->shop_id)
+                    ? DB::table('user_shop')->where('id', (int) $productRow->shop_id)->first(['processing_days', 'delivery_days'])
+                    : null;
+                $processingDays = max(1, (int) ($productRow->processing_days ?: ($shop->processing_days ?? 2)));
+                $deliveryDays = max(1, (int) ($shop->delivery_days ?? 7));
                 $orderId = DB::table('orders')->insertGetId([
                     'user_id' => $check_user->id,
                     'product_id' => $productId,
@@ -124,9 +130,13 @@ class ProductsOrderController extends Controller
                     // TODO: временно отключено — стоимость доставки по районам/городам (prise_delivery) не сохраняем.
                     // 'delivery_fee' => $check_user->prise_delivery,
                     'delivery_fee' => 0,
-                    'total_amount' => (float) $productRow->price * $quantity,
+                    'total_amount' => product_current_price($productRow) * $quantity,
                     'product_attributes' => json_encode($attributes, JSON_UNESCAPED_UNICODE),
                     'created_at' => $now,
+                    'seller_status' => 0,
+                    'seller_promised_ship_at' => $now + $processingDays * 86400,
+                    'seller_promised_delivery_at' => $now + ($processingDays + $deliveryDays) * 86400,
+                    'seller_status_updated_at' => $now,
                 ]);
 
                 try {
@@ -139,7 +149,7 @@ class ProductsOrderController extends Controller
                 } catch (\Throwable $e) {
                 }
 
-                return ['ok' => true];
+                return ['ok' => true, 'order_id' => (int) $orderId];
             }, 3);
         } catch (\Throwable $e) {
             Log::error('confirmOrder failed: ' . $e->getMessage());
@@ -157,6 +167,11 @@ class ProductsOrderController extends Controller
             OrderSendMassageLM::orderProduct($quantity, $attributes);
         } catch (\Throwable $e) {
             Log::error('confirmOrder telegram failed: ' . $e->getMessage());
+        }
+        try {
+            SellerWorkspaceEvents::orderCreated((int) $outcome['order_id']);
+        } catch (\Throwable $e) {
+            Log::warning('Seller order notification failed: ' . $e->getMessage());
         }
 
         //Log:
@@ -264,6 +279,7 @@ class ProductsOrderController extends Controller
                 }
 
                 $cart_items_insert = [];
+                $createdOrderIds = [];
                 $total_amount = 0;
                 $quantity = 0;
 
@@ -271,7 +287,12 @@ class ProductsOrderController extends Controller
                     $pid = (int) $item->product_id;
                     $itemQty = (int) $item->quantity;
                     $product = $products->get($pid);
-                    $itemPrice = (float) ($product->price ?? 0);
+                    $itemPrice = product_current_price($product);
+                    $shop = !empty($product->shop_id)
+                        ? DB::table('user_shop')->where('id', (int) $product->shop_id)->first(['processing_days', 'delivery_days'])
+                        : null;
+                    $processingDays = max(1, (int) ($product->processing_days ?: ($shop->processing_days ?? 2)));
+                    $deliveryDays = max(1, (int) ($shop->delivery_days ?? 7));
 
                     $cart_items_insert[] = [
                         'orders_id' => $time,
@@ -293,7 +314,12 @@ class ProductsOrderController extends Controller
                         'product_attributes' => $item->product_attributes,
                         'total_amount' => $itemQty * $itemPrice,
                         'created_at' => $time,
+                        'seller_status' => 0,
+                        'seller_promised_ship_at' => $time + $processingDays * 86400,
+                        'seller_promised_delivery_at' => $time + ($processingDays + $deliveryDays) * 86400,
+                        'seller_status_updated_at' => $time,
                     ]);
+                    $createdOrderIds[] = (int) $orderId;
 
                     try {
                         DB::table('order_status_history')->insert([
@@ -316,6 +342,7 @@ class ProductsOrderController extends Controller
                     'ok' => true,
                     'quantity' => $quantity,
                     'total_amount' => $total_amount,
+                    'order_ids' => $createdOrderIds,
                 ];
             }, 3);
         } catch (\Throwable $e) {
@@ -339,6 +366,13 @@ class ProductsOrderController extends Controller
             );
         } catch (\Throwable $e) {
             Log::error('confirmOrderBasket telegram failed: ' . $e->getMessage());
+        }
+        foreach (($outcome['order_ids'] ?? []) as $orderId) {
+            try {
+                SellerWorkspaceEvents::orderCreated((int) $orderId);
+            } catch (\Throwable $e) {
+                Log::warning('Seller order notification failed: ' . $e->getMessage());
+            }
         }
 
         return response()->json([

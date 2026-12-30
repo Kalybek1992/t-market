@@ -26,12 +26,17 @@
         ],
     ])
 
-    <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v=1.9.4">
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261261a">
+    @push('styles')
+        <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}?v=1.9.4">
+    @endpush
+    @push('styles')
+        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261228profile-state1">
+    @endpush
 
     <div class="tm-redesign tm-page-cabinet"
          data-cabinet-root
          data-current-tab="{{ $activeTab }}"
+         data-notifications-unread="{{ (int) ($unreadCount ?? 0) }}"
          data-profile-name="{{ $profileNameForData ?? $userDisplayName ?? '' }}">
         <a class="tm-skip" href="#tm-main-content">Перейти к содержимому</a>
 
@@ -51,9 +56,8 @@
 
     <script src="{{ asset('vendor/leaflet/leaflet.js') }}?v=1.9.4" defer></script>
     <script src="{{ asset('js/tmarket-pickup-map.js') }}?v=20261238a" defer></script>
-    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261262a" defer></script>
+    <script src="{{ asset('js/tmarket-redesign.js') }}?v=20261228profile-state1" defer></script>
     <script src="{{ asset('js/tmarket-reviews.js') }}?v=20261238a" defer></script>
-    <script src="{{ asset('js/tmarket-cart.js') }}?v=20261238a" defer></script>
-    <script src="{{ asset('js/tmarket-notifications.js') }}?v=20261238a" defer></script>
-    <script src="{{ asset('js/tmarket-support.js') }}?v=20261238a" defer></script>
+    <script src="{{ asset('js/tmarket-cart.js') }}?v=20261224profile-pagination1" defer></script>
+    <script src="{{ asset('js/tmarket-notifications.js') }}?v=20261228profile-state1" defer></script>
 @endsection

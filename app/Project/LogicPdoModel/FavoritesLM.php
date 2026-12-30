@@ -100,23 +100,25 @@ class FavoritesLM
             ])
             ->innerJoin('favorites f')
             ->on([
-                'f.product_id = id',
+                'f.product_id = products.id',
                 'f.user_id = ?' => $userId,
             ])
             ->leftJoin('product_ratings pr')
             ->on([
-                'pr.product_id = id',
+                'pr.product_id = products.id',
             ])
             ->leftJoin('product_images pi')
             ->on([
-                'pi.product_id = id',
+                'pi.product_id = products.id',
             ])
             ->leftJoin('product_attributes pa')
             ->on([
-                'pa.product_id = id',
+                'pa.product_id = products.id',
             ])
-            ->where('products.status', 1)
-            ->where('products.deleted_at', 0)
+            ->where([
+                'products.status = ?' => 1,
+                'products.deleted_at = ?' => 0,
+            ])
             ->orderBy('f.id', 'DESC')
             ->limit($limit);
 

@@ -29,8 +29,47 @@
     const emptyAfter = root.querySelector('[data-cart-empty-after]');
     const cartLayout = root.querySelector('.tm-cart-layout');
     const pageActions = root.querySelector('.tm-page-head__actions');
+    const cartItems = Array.from(root.querySelectorAll('[data-cart-item]'));
+    const cartPager = root.querySelector('[data-cart-pagination]');
+    const cartPageSummary = root.querySelector('[data-cart-page-summary]');
+    const cartPageCurrent = root.querySelector('[data-cart-page-current]');
+    const cartPagePrev = root.querySelector('[data-cart-page-prev]');
+    const cartPageNext = root.querySelector('[data-cart-page-next]');
+    const cartPageSize = Math.max(1, parseInt(cartPager?.dataset.pageSize || '12', 10) || 12);
+    let cartPage = 1;
 
     let orderPending = false;
+
+    function renderCartPage() {
+        const pageCount = Math.max(1, Math.ceil(cartItems.length / cartPageSize));
+        cartPage = Math.min(pageCount, Math.max(1, cartPage));
+        const start = (cartPage - 1) * cartPageSize;
+        const end = Math.min(cartItems.length, start + cartPageSize);
+
+        cartItems.forEach((item, index) => {
+            item.hidden = index < start || index >= end;
+        });
+
+        if (cartPager) cartPager.hidden = cartItems.length <= cartPageSize;
+        if (cartPageSummary) {
+            cartPageSummary.textContent = cartItems.length
+                ? `Позиции ${start + 1}–${end} из ${cartItems.length}`
+                : '';
+        }
+        if (cartPageCurrent) cartPageCurrent.textContent = `Страница ${cartPage} из ${pageCount}`;
+        if (cartPagePrev) cartPagePrev.disabled = cartPage <= 1;
+        if (cartPageNext) cartPageNext.disabled = cartPage >= pageCount;
+    }
+
+    cartPagePrev?.addEventListener('click', () => {
+        cartPage -= 1;
+        renderCartPage();
+    });
+    cartPageNext?.addEventListener('click', () => {
+        cartPage += 1;
+        renderCartPage();
+    });
+    renderCartPage();
 
     function formatPrice(value) {
         const number = Math.round(Number(value) || 0);

@@ -1,4 +1,4 @@
-<div class="tm-cabinet-panel tm-page-notifications" data-cabinet-panel="notifications" @if(($activeTab ?? 'orders') !== 'notifications') hidden @endif>
+<div class="tm-cabinet-panel tm-page-notifications" data-cabinet-panel="notifications" data-unread-count="{{ (int) $unreadCount }}" @if(($activeTab ?? 'orders') !== 'notifications') hidden @endif>
                         <header class="tm-page-head tm-reveal">
                             <div>
                                 @if(($activeTab ?? 'orders') === 'notifications')
@@ -28,13 +28,14 @@
                                             <div class="tm-notifications-toolbar">
                                                 <div class="tm-filter-row" role="group" aria-label="Фильтр уведомлений">
                                                     @foreach($filters as $filterKey => $filterLabel)
-                                                        <button type="button"
+                                                        <a
                                                                 class="tm-filter"
                                                                 data-notification-filter="{{ $filterKey }}"
-                                                                aria-pressed="{{ $filterKey === 'all' ? 'true' : 'false' }}">
+                                                                href="{{ $filterKey === 'all' ? url('/notifications') : url('/notifications') . '?' . http_build_query(['type' => $filterKey]) }}"
+                                                                @if(($notificationFilter ?? 'all') === $filterKey) aria-current="page" @endif>
                                                             {{ $filterLabel }}
                                                             <span class="tm-filter__count">{{ $counts[$filterKey] ?? 0 }}</span>
-                                                        </button>
+                                                        </a>
                                                     @endforeach
                                                 </div>
                                                 <p class="tm-notifications-unread" data-unread-summary @if($unreadCount === 0) hidden @endif>
@@ -80,13 +81,11 @@
                                                     </a>
                                                 @endforeach
                                             </div>
+                                            @include('User.cabinet.pagination', [
+                                                'paginator' => $notificationsPaginator ?? null,
+                                                'paginationLabel' => 'Страницы уведомлений',
+                                            ])
             
-                                            <div class="tm-empty" data-notifications-empty-filter hidden>
-                                                <span class="tm-empty__icon" aria-hidden="true">@include('Partials.icon', ['name' => 'bell', 'size' => 24])</span>
-                                                <h3>В этой категории пока пусто</h3>
-                                                <p>Выберите другой фильтр или посмотрите все уведомления — важные события не потеряются.</p>
-                                                <button type="button" class="tm-btn tm-btn--secondary" data-notification-filter-all>Показать все</button>
-                                            </div>
                                         </div>
                                     </article>
                                 </div>
@@ -174,9 +173,15 @@
                                 <div class="tm-bezel__inner">
                                     <div class="tm-empty">
                                         <span class="tm-empty__icon" aria-hidden="true">@include('Partials.icon', ['name' => 'bell', 'size' => 24])</span>
-                                        <h3>Уведомлений пока нет</h3>
-                                        <p>Здесь появятся статусы доставки, сообщения о задержках и выгодные предложения T-MARKET.</p>
-                                        <a href="{{ url('/catalog') }}" class="tm-btn tm-btn--primary">Перейти в каталог</a>
+                                        @if(($counts['all'] ?? 0) > 0)
+                                            <h3>В этой категории пока пусто</h3>
+                                            <p>Выберите все уведомления или другой раздел.</p>
+                                            <a href="{{ url('/notifications') }}" class="tm-btn tm-btn--secondary">Показать все уведомления</a>
+                                        @else
+                                            <h3>Уведомлений пока нет</h3>
+                                            <p>Здесь появятся статусы доставки, сообщения о задержках и выгодные предложения T-MARKET.</p>
+                                            <a href="{{ url('/catalog') }}" class="tm-btn tm-btn--primary">Перейти в каталог</a>
+                                        @endif
                                     </div>
                                 </div>
                             </div>

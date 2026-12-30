@@ -259,6 +259,7 @@ class MarketplaceSeeder extends Seeder
         $productImages = [];
         $productRatings = [];
         $productAttributes = [];
+        $productDeliveries = [];
         $productIds = [];
         $now = time();
 
@@ -294,6 +295,11 @@ class MarketplaceSeeder extends Seeder
             ]);
 
             $productIds[] = $productId;
+            $productDeliveries[] = [
+                'product_id' => $productId,
+                'min_days' => 2,
+                'max_days' => 7,
+            ];
 
             $productImage = '/image/products/product-' . $productId . '.jpg';
             if (!file_exists(public_path(ltrim($productImage, '/')))) {
@@ -364,6 +370,9 @@ class MarketplaceSeeder extends Seeder
         }
         foreach (array_chunk($productAttributes, 50) as $chunk) {
             DB::table('product_attributes')->insert($chunk);
+        }
+        foreach (array_chunk($productDeliveries, 50) as $chunk) {
+            DB::table('product_delivery_periods')->insertOrIgnore($chunk);
         }
 
         if (DB::table('orders')->count() === 0 && count($productIds) >= 3) {

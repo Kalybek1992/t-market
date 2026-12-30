@@ -142,7 +142,8 @@
                             <div class="product-card-row">
                                 <div class="product-card-left">
                                     <div class="product-price-section">
-                                        <span class="product-price-section-new">{{ number_format($product->price, 0, ',', ' ') }} KGS</span>
+                                        <span class="product-price-section-new{{ product_has_active_sale($product) ? ' is-sale-price' : '' }}">{{ number_format(product_current_price($product), 0, ',', ' ') }} KGS</span>
+                                        @if(product_has_active_sale($product))<del class="product-price-section-old tm-sale-old">{{ number_format($product->price, 0, ',', ' ') }} KGS</del>@endif
                                     </div>
                                 </div>
                                 <div class="product-card-right">
@@ -172,7 +173,7 @@
                                 </button>
                             </div>
 
-                            <div class="product-delivery">Доставка до пункта выдачи — 2–7 рабочих дней</div>
+                            <div class="product-delivery">Доставка до пункта выдачи — {{ product_delivery_period_label($product) }}</div>
                             @if($showShops && $seller)
                                 <div class="product-seller mt-2">
                                     Магазин: <a href="{{ url('/shops/' . $seller['id']) }}">{{ $seller['name'] }}</a>
