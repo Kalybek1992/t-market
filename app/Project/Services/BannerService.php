@@ -236,8 +236,9 @@ class BannerService
             $payload[$field] = $value;
         }
 
-        if (($placement) === 'main') {
-            if ((!$creating && array_key_exists('template', $data)) || $creating) {
+        if ($placement === 'main') {
+            $placementChanged = !$creating && ($existing['placement'] ?? '') !== 'main';
+            if ((!$creating && array_key_exists('template', $data)) || $creating || $placementChanged) {
                 $template = $payload['template'] ?? ($existing['template'] ?? 'main');
                 if (!in_array($template, self::MAIN_TEMPLATES, true)) {
                     $template = 'generic';
@@ -251,19 +252,19 @@ class BannerService
                 $payload['cta_url'] = '/catalog';
             }
         } else {
-            if ($creating || array_key_exists('template', $data)) {
-                $payload['template'] = null;
-            }
+            $payload['template'] = null;
             if (!array_key_exists('theme', $payload) && $creating) {
                 $payload['theme'] = 'light';
             }
-            if (!array_key_exists('icon', $payload) && $creating) {
-                $payload['icon'] = 'package';
+            if (!$creating && $placement !== ($existing['placement'] ?? '')) {
+                $payload['icon'] = $payload['icon'] ?? ($existing['icon'] ?? null) ?: 'package';
+            } elseif ($creating) {
+                $payload['icon'] = $payload['icon'] ?? 'package';
             }
-            if (!array_key_exists('span', $payload) || $creating) {
-                $span = (int) ($data['span'] ?? $existing['span'] ?? 2);
-                $payload['span'] = max(2, min(3, $span));
-            }
+            $span = array_key_exists('span', $data)
+                ? (int) $data['span']
+                : (int) ($existing['span'] ?? 2);
+            $payload['span'] = max(2, min(3, $span));
             if (!array_key_exists('cta_url', $payload) && $creating) {
                 $payload['cta_url'] = '/catalog';
             }
