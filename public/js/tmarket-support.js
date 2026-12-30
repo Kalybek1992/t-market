@@ -17,6 +17,9 @@
     const inboxMoreButton = root.querySelector('[data-inbox-more]');
     let latestMessageId = Number(root.dataset.latestMessageId || 0);
     let refreshingInbox = false;
+    let realtimeConnected = false;
+    let lastPollAt = 0;
+    let lastInboxRefreshAt = 0;
 
     const setBadgeCount = (selector, count) => {
         const safeCount = Math.max(0, Number(count) || 0);
@@ -151,7 +154,9 @@
 
     const refreshInbox = async () => {
         if (!inboxList || refreshingInbox || !root.dataset.inboxUrl || document.hidden || root.closest('[hidden]')) return;
+        if (realtimeConnected && Date.now() - lastInboxRefreshAt < 25000) return;
         refreshingInbox = true;
+        lastInboxRefreshAt = Date.now();
         try {
             const url = new URL(root.dataset.inboxUrl, window.location.href);
             url.searchParams.set('page', '1');
@@ -436,6 +441,8 @@
     if (root.dataset.pollUrl) {
         const poll = async () => {
             if (document.hidden || root.closest('[hidden]')) return;
+            if (realtimeConnected && Date.now() - lastPollAt < 60000) return;
+            lastPollAt = Date.now();
             try {
                 const separator = root.dataset.pollUrl.includes('?') ? '&' : '?';
                 const response = await fetch(`${root.dataset.pollUrl}${separator}after_id=${latestMessageId}`, {
@@ -460,4 +467,74 @@
         window.setInterval(poll, 8000);
     }
     if (inboxList) window.setInterval(refreshInbox, 8000);
+
+    if (root.dataset.wsUrl && 'WebSocket' in window) {
+        let socket = null;
+        let reconnectTimer = null;
+        let reconnectDelay = 1000;
+        let manuallyClosed = false;
+
+        const connectRealtime = () => {
+            if (manuallyClosed || document.hidden) return;
+            if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
+            try {
+                socket = new WebSocket(root.dataset.wsUrl);
+            } catch (_) {
+                scheduleReconnect();
+                return;
+            }
+            socket.addEventListener('open', () => {
+                realtimeConnected = true;
+                reconnectDelay = 1000;
+            });
+            socket.addEventListener('message', (event) => {
+                let packet = null;
+                try { packet = JSON.parse(event.data); } catch (_) { return; }
+                if (!packet || packet.type === 'connected' || packet.type === 'pong') return;
+                if (packet.event !== 'support.message.created') return;
+                const payload = packet.data || {};
+                const conversationId = Number(payload.conversation_id || 0);
+                const currentId = Number(root.dataset.conversationId || 0);
+                if (payload.message && conversationId > 0 && conversationId === currentId) {
+                    buildMessage(payload.message);
+                }
+                refreshInbox();
+            });
+            socket.addEventListener('close', () => {
+                realtimeConnected = false;
+                socket = null;
+                scheduleReconnect();
+            });
+            socket.addEventListener('error', () => {
+                if (socket && socket.readyState !== WebSocket.OPEN) {
+                    realtimeConnected = false;
+                }
+            });
+        };
+
+        const scheduleReconnect = () => {
+            if (manuallyClosed || reconnectTimer || document.hidden) return;
+            reconnectTimer = window.setTimeout(() => {
+                reconnectTimer = null;
+                connectRealtime();
+            }, reconnectDelay);
+            reconnectDelay = Math.min(15000, reconnectDelay * 2);
+        };
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                if (!realtimeConnected) connectRealtime();
+                if (typeof pollConversation === 'function') pollConversation();
+                refreshInbox();
+            }
+        });
+        window.addEventListener('pagehide', () => {
+            manuallyClosed = true;
+            realtimeConnected = false;
+            if (socket) {
+                try { socket.close(); } catch (_) {}
+            }
+        });
+        connectRealtime();
+    }
 })();

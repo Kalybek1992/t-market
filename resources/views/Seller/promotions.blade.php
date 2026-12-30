@@ -8,7 +8,7 @@
 @section('content')
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Личный кабинет', 'url' => url('/profile')], ['name' => 'Панель продавца', 'url' => route('seller.dashboard')], ['name' => 'Продвижение']]])
     @push('styles')
-        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261223seller3">
+        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261230banners1">
     @endpush
     <main class="tm-redesign tm-seller-page"><a class="tm-skip" href="#tm-seller-content">Перейти к содержимому</a><div class="tm-wrap tm-seller-wrap" id="tm-seller-content">
         <header class="tm-seller-head"><div class="tm-seller-head__copy"><a class="tm-seller-back" href="{{ route('seller.dashboard') }}">@include('Partials.icon', ['name' => 'arrow-left', 'size' => 16]) Обзор</a><p class="tm-seller-shop">{{ $shop->shop_name }}</p><h1 class="tm-display">Продвижение товаров</h1><p class="tm-lead">Настраивайте скидки и сроки акций прямо в карточках товаров.</p></div><a class="tm-btn tm-btn--primary tm-seller-add" href="{{ route('seller.products.index') }}">@include('Partials.icon', ['name' => 'tag', 'size' => 17]) Выбрать товар</a></header>

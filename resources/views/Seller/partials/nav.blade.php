@@ -9,6 +9,7 @@
         ['products', 'Товары', route('seller.products.index'), 'tag'],
         ['analytics', 'Аналитика', route('seller.analytics'), 'tag'],
         ['promotions', 'Продвижение', route('seller.promotions'), 'megaphone'],
+        ['banners', 'Баннеры', route('seller.banners.index'), 'image'],
         ['store', 'Магазин', route('seller.store.edit'), 'package'],
         ['notifications', 'Уведомления', route('seller.notifications'), 'bell'],
     ];

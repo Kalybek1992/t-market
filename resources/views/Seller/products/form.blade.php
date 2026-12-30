@@ -20,7 +20,7 @@
         ],
     ])
     @push('styles')
-        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261224seller4">
+        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261230banners1">
     @endpush
 
     <main class="tm-redesign tm-seller-page">
@@ -84,7 +84,7 @@
                         <div class="tm-seller-field-grid">
                             <label class="tm-seller-field">
                                 <span>Категория <b aria-hidden="true">*</b></span>
-                                <select class="tm-input tm-seller-select" name="category_id" required data-seller-category>
+                                <select class="tm-input tm-input--select tm-seller-select" name="category_id" required data-seller-category>
                                     <option value="">Выберите категорию</option>
                                     @foreach($sellerCategories as $category)
                                         <option value="{{ $category->id }}"
@@ -96,7 +96,7 @@
                             </label>
                             <label class="tm-seller-field">
                                 <span>Подкатегория <b aria-hidden="true">*</b></span>
-                                <select class="tm-input tm-seller-select" name="subcategory_id" required data-seller-subcategory>
+                                <select class="tm-input tm-input--select tm-seller-select" name="subcategory_id" required data-seller-subcategory>
                                     <option value="">Сначала выберите категорию</option>
                                     @foreach($subcategories as $subcategory)
                                         <option value="{{ $subcategory->id }}" data-category="{{ $subcategory->category_id }}"
@@ -109,7 +109,7 @@
                         </div>
                         <label class="tm-seller-field">
                             <span>Тип товара — третий уровень</span>
-                            <select class="tm-input tm-seller-select" name="type_id" data-seller-type>
+                            <select class="tm-input tm-input--select tm-seller-select" name="type_id" data-seller-type>
                                 <option value="0" @selected((string) old('type_id', $product['type']['id'] ?? 0) === '0')>Без дополнительного типа</option>
                                 @foreach($productTypes as $type)
                                     <option value="{{ $type->id }}" data-subcategory="{{ $type->subcategory_id }}"

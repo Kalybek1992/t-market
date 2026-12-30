@@ -10,11 +10,11 @@
 
 @once
     @push('styles')
-        <link rel="stylesheet" href="{{ asset('css/tmarket-inline-banners.css') }}?v=2">
+        <link rel="stylesheet" href="{{ asset('css/tmarket-inline-banners.css') }}?v=3">
     @endpush
 @endonce
 
-<div class="products-row" data-initial-has-more="{{ !empty($hasMore) ? '1' : '0' }}" data-inline-banner-pool="{{ $showInlineBanners ? count((array) config('inline_banners', [])) : 0 }}" data-show-inline-banners="{{ $showInlineBanners ? '1' : '0' }}" data-show-catalog-filler="{{ $showCatalogFiller ? '1' : '0' }}">
+<div class="products-row" data-initial-has-more="{{ !empty($hasMore) ? '1' : '0' }}" data-inline-banner-pool="{{ $showInlineBanners ? count(app(\App\Project\Services\BannerService::class)->activeInlineBanners()) : 0 }}" data-show-inline-banners="{{ $showInlineBanners ? '1' : '0' }}" data-show-catalog-filler="{{ $showCatalogFiller ? '1' : '0' }}">
     @include('Products._grid_items', ['products' => $products, 'offset' => $offset ?? 0, 'showInlineBanners' => $showInlineBanners])
 </div>
 @push('styles')

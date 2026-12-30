@@ -37,7 +37,7 @@
     ])
 
     @push('styles')
-        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261254a">
+        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261230banners1">
     @endpush
 
     <div class="tm-redesign tm-page-profile" data-profile-name="{{ $userDisplayName }}">
@@ -172,7 +172,7 @@
                     <div class="tm-region-fields" id="tmEditRegion" hidden>
                         <div class="tm-field">
                             <label for="tmEditRegionSelect">Область</label>
-                            <select class="tm-input"
+                            <select class="tm-input tm-input--select"
                                     id="tmEditRegionSelect"
                                     name="region"
                                     data-current-region="{{ $userRegionId }}">
@@ -184,7 +184,7 @@
                         </div>
                         <div class="tm-field">
                             <label for="tmEditDistrictSelect">Район</label>
-                            <select class="tm-input"
+                            <select class="tm-input tm-input--select"
                                     id="tmEditDistrictSelect"
                                     name="district"
                                     data-current-district="{{ $userDistrictId }}">

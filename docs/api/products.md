@@ -144,6 +144,7 @@ curl http://localhost:8080/api/v1/auth/me \
   "delivery_min_days": 2,
   "delivery_max_days": 7,
   "quantity": 7,
+  "sort_order": 565,
   "status": "active",
   "is_active": true,
   "deleted": false,
@@ -230,6 +231,8 @@ curl "http://localhost:8080/api/v1/products?status=active&per_page=10&page=1" \
 | `delivery_min_days` | integer | нет | 1–60, минимальный срок доставки; если не передавать пару, по умолчанию 2 |
 | `delivery_max_days` | integer | нет | 1–60, максимальный срок доставки, не меньше `delivery_min_days`; по умолчанию 7 |
 | `quantity` | integer | да | 0…1000000000 |
+| `status` | string | нет | `active` (по умолчанию) или `blocked` |
+| `sort_order` | integer | нет | порядок сортировки, по умолчанию равен `id` |
 | `category_id` | integer | да | активная категория `product_categories.id` |
 | `subcategory_id` | integer | да | подкатегория из выбранной категории |
 | `type_id` | integer | нет | тип из выбранной подкатегории или `0` |
@@ -300,7 +303,9 @@ curl http://localhost:8080/api/v1/products/565 \
 
 Требует `api.auth` + `api.shop` + `api.product`. Передаются только изменяемые поля (для `PATCH`; `PUT` работает так же — обновляет переданные поля). Медиа обновляются отдельными эндпоинтами.
 
-Принимаемые поля: `name`, `description`, `description_ky`, `price`, `quantity`, `processing_days`, `delivery_min_days`, `delivery_max_days`, `category_id`, `subcategory_id`, `type_id`, `characteristics`, `variants`, `attributes`, `rating`.
+Принимаемые поля: `name`, `description`, `description_ky`, `price`, `quantity`, `status` (`active`/`blocked`), `sort_order`, `processing_days`, `delivery_min_days`, `delivery_max_days`, `category_id`, `subcategory_id`, `type_id`, `characteristics`, `variants`, `attributes`, `rating`.
+
+Отзывы и управление рейтингом вынесены в отдельные эндпоинты — см. [`reviews.md`](reviews.md). Баннеры сайта — см. [`banners.md`](banners.md).
 
 Особенности:
 - При смене `name` slug пересчитывается автоматически и проверяется на уникальность.

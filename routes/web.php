@@ -15,6 +15,7 @@ use App\Http\Controllers\ReviewCommentsController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SellerPanelController;
+use App\Http\Controllers\SellerBannerController;
 use App\Http\Controllers\SellerWorkspaceController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\SupportChatController;
@@ -90,6 +91,8 @@ Route::get('/product/{id}/{slug?}', [ProductsController::class, 'productShow'])
 // TODO About / static pages
 Route::get('/about', [AboutController::class, 'about'])->name('about');
 Route::post('/webhook', [AboutController::class, 'webhook']);
+Route::post('/telegram/webhook', [\App\Http\Controllers\TelegramWebhookController::class, 'handle'])
+    ->name('telegram.webhook');
 Route::view('/delivery', 'Pages.delivery')->name('delivery');
 Route::view('/privacy', 'Pages.privacy')->name('privacy');
 Route::view('/terms', 'Pages.terms')->name('terms');
@@ -216,6 +219,12 @@ Route::prefix('seller')
         Route::patch('/orders/{order}/status', [SellerWorkspaceController::class, 'updateOrderStatus'])->whereNumber('order')->name('orders.status');
         Route::get('/analytics', [SellerWorkspaceController::class, 'analytics'])->name('analytics');
         Route::get('/promotions', [SellerWorkspaceController::class, 'promotions'])->name('promotions');
+        Route::get('/banners', [SellerBannerController::class, 'index'])->name('banners.index');
+        Route::get('/banners/create', [SellerBannerController::class, 'create'])->name('banners.create');
+        Route::post('/banners', [SellerBannerController::class, 'store'])->name('banners.store');
+        Route::get('/banners/{banner}/edit', [SellerBannerController::class, 'edit'])->whereNumber('banner')->name('banners.edit');
+        Route::put('/banners/{banner}', [SellerBannerController::class, 'update'])->whereNumber('banner')->name('banners.update');
+        Route::delete('/banners/{banner}', [SellerBannerController::class, 'destroy'])->whereNumber('banner')->name('banners.destroy');
         Route::get('/store', [SellerWorkspaceController::class, 'storeSettings'])->name('store.edit');
         Route::put('/store', [SellerWorkspaceController::class, 'updateStoreSettings'])->name('store.update');
         Route::get('/notifications', [SellerWorkspaceController::class, 'notifications'])->name('notifications');

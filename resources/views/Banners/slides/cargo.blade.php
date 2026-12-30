@@ -7,9 +7,9 @@
 
     <div class="tm-media-frame tm-media-frame--cargo">
         <picture>
-            <source media="(max-width: 767px)" srcset="/image/banners/cargo-mobile.jpg">
-            <img src="/image/banners/cargo-desktop.jpg"
-                 alt="Коробки с товарами у фургона — карго-доставка товаров из Китая в Кыргызстан до пункта выдачи"
+            <source media="(max-width: 767px)" srcset="{{ $slide['image_mobile'] ?: ($slide['image_desktop'] ?: '/image/banners/cargo-mobile.jpg') }}">
+            <img src="{{ $slide['image_desktop'] ?: '/image/banners/cargo-desktop.jpg' }}"
+                 alt="{{ $slide['image_alt'] ?: 'Коробки с товарами у фургона — карго-доставка товаров из Китая в Кыргызстан до пункта выдачи' }}"
                  width="1090" height="757"
                  loading="eager" decoding="async">
         </picture>

@@ -1,7 +1,7 @@
 @php
     $gridProducts = is_iterable($products ?? null) ? $products : [];
     $gridOffset = (int) ($offset ?? 0);
-    $inlineBannerPool = config('inline_banners', []);
+    $inlineBannerPool = app(\App\Project\Services\BannerService::class)->activeInlineBanners();
     if (!is_array($inlineBannerPool)) {
         $inlineBannerPool = [];
     }

@@ -7,9 +7,9 @@
 
     <div class="tm-media-frame tm-media-frame--pickup">
         <picture>
-            <source media="(max-width: 767px)" srcset="/image/banners/pickup-mobile.jpg">
-            <img src="/image/banners/pickup-desktop.jpg"
-                 alt="Покупатель получает заказ — забота о заказе и поддержка T-MARKET"
+            <source media="(max-width: 767px)" srcset="{{ $slide['image_mobile'] ?: ($slide['image_desktop'] ?: '/image/banners/pickup-mobile.jpg') }}">
+            <img src="{{ $slide['image_desktop'] ?: '/image/banners/pickup-desktop.jpg' }}"
+                 alt="{{ $slide['image_alt'] ?: 'Покупатель получает заказ — забота о заказе и поддержка T-MARKET' }}"
                  width="1150" height="873"
                  loading="eager" decoding="async">
         </picture>

@@ -38,6 +38,13 @@ return [
     'telegram' => [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
         'chat_id' => env('TELEGRAM_CHAT_ID'),
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
+    ],
+
+    'websocket' => [
+        'host' => env('WS_CONTROL_HOST', '127.0.0.1'),
+        'port' => env('WS_CONTROL_PORT', 8082),
+        'publish_secret' => env('WS_PUBLISH_SECRET'),
     ],
 
 ];

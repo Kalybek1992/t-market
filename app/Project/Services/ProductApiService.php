@@ -157,17 +157,19 @@ class ProductApiService
                     'sale_starts_at' => isset($data['sale_starts_at']) && $data['sale_starts_at'] !== '' ? (int) $data['sale_starts_at'] : null,
                     'sale_ends_at' => isset($data['sale_ends_at']) && $data['sale_ends_at'] !== '' ? (int) $data['sale_ends_at'] : null,
                     'quantity' => (int) $data['quantity'],
-                    'status' => 1,
+                    'status' => ($data['status'] ?? 'active') === 'blocked' ? 0 : 1,
                     'deleted_at' => 0,
                     'shop_id' => $shopId,
                     'type_id' => $categoryId,
                     'subcategories' => $subcategoryId,
                     'types' => $typeId,
-                    'sort_order' => 0,
+                    'sort_order' => isset($data['sort_order']) && $data['sort_order'] !== null ? (int) $data['sort_order'] : 0,
                     'created_at' => $now,
                 ]);
 
-                DB::table('products')->where('id', $id)->update(['sort_order' => $id]);
+                if (!isset($data['sort_order']) || $data['sort_order'] === null) {
+                    DB::table('products')->where('id', $id)->update(['sort_order' => $id]);
+                }
                 $this->saveDeliveryPeriod((int) $id, $deliveryMinDays, $deliveryMaxDays);
                 DB::table('product_images')->updateOrInsert(
                     ['product_id' => $id],
@@ -243,6 +245,12 @@ class ProductApiService
             }
             if (array_key_exists('quantity', $data) && $data['quantity'] !== null) {
                 $updates['quantity'] = (int) $data['quantity'];
+            }
+            if (array_key_exists('status', $data) && $data['status'] !== null) {
+                $updates['status'] = $data['status'] === 'blocked' ? 0 : 1;
+            }
+            if (array_key_exists('sort_order', $data)) {
+                $updates['sort_order'] = $data['sort_order'] !== null ? max(0, (int) $data['sort_order']) : (int) $existing->id;
             }
             foreach (['processing_days', 'sale_starts_at', 'sale_ends_at'] as $field) {
                 if (array_key_exists($field, $data)) {

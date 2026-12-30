@@ -25,6 +25,8 @@ class UpdateProductRequest extends ApiFormRequest
             'sale_starts_at' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'sale_ends_at' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'quantity' => ['sometimes', 'required', 'integer', 'min:0', 'max:1000000000'],
+            'status' => ['sometimes', 'required', 'string', 'in:active,blocked'],
+            'sort_order' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:1000000000'],
             'category_id' => [
                 'sometimes',
                 'required',
@@ -64,6 +66,9 @@ class UpdateProductRequest extends ApiFormRequest
             'subcategory_id.exists' => 'Выбранная подкатегория не найдена.',
             'rating.min' => 'Рейтинг не может быть меньше 0.',
             'rating.max' => 'Рейтинг не может быть больше 5.',
+            'status.in' => 'Статус должен быть active или blocked.',
+            'sort_order.integer' => 'Порядок сортировки должен быть целым числом.',
+            'sort_order.min' => 'Порядок сортировки не может быть отрицательным.',
         ];
     }
 

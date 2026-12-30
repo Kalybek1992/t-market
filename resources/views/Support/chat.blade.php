@@ -15,14 +15,20 @@
 @endphp
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261228profile-state1">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261230banners1">
 @endpush
 
+@php
+    $supportWsUrl = $supportIsAuthenticated
+        ? \App\Project\Services\SupportRealtime::websocketUrl(\App\Project\Models\BuyerUsers::$user, $supportConversation ? (int) $supportConversation->id : null)
+        : null;
+@endphp
 <section class="tm-support-chat{{ $supportIsOperator ? ' is-operator' : '' }}" data-support-chat
          data-mode="{{ $supportIsOperator ? 'operator' : 'customer' }}"
          data-inbox-url="{{ route('support.conversations.index') }}"
          data-inbox-next-page="2"
          data-inbox-has-more="{{ ($supportConversationsHasMore ?? false) ? 'true' : 'false' }}"
+         @if($supportWsUrl) data-ws-url="{{ $supportWsUrl }}" @endif
          @if($supportConversation)
              data-conversation-id="{{ (int) $supportConversation->id }}"
              data-poll-url="{{ route('support.messages.index', ['conversation' => (int) $supportConversation->id]) }}"
@@ -319,4 +325,4 @@
     @endunless
 </section>
 
-<script src="{{ asset('js/tmarket-support.js') }}?v=20261228profile-state1" defer></script>
+<script src="{{ asset('js/tmarket-support.js') }}?v=20261230ws1" defer></script>

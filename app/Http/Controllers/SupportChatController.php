@@ -124,6 +124,7 @@ class SupportChatController extends Controller
         $contextPayload = [
             'topic_label' => self::TOPICS[$created['topic']] ?? self::TOPICS['other'],
             'conversation_id' => (int) $created['conversation_id'],
+            'support_message_id' => (int) $created['message_id'],
             'attachment_name' => $message->attachment_name ?? null,
             'reply_preview' => $message->reply_preview ?? null,
         ];
@@ -142,10 +143,13 @@ class SupportChatController extends Controller
             $contextPayload
         );
 
+        $serializedMessage = $this->serializeMessage($message);
+        \App\Project\Services\SupportRealtime::messageCreated((int) $created['conversation_id'], $serializedMessage);
+
         return response()->json([
             'success' => true,
             'conversation_id' => (int) $created['conversation_id'],
-            'message' => $this->serializeMessage($message),
+            'message' => $serializedMessage,
         ], 201);
     }
 
@@ -362,7 +366,10 @@ class SupportChatController extends Controller
         });
 
         $message = $this->messageRow($messageId);
-        return response()->json(['success' => true, 'conversation_id' => $conversation, 'message' => $this->serializeMessage($message)], 201);
+        $serializedMessage = $this->serializeMessage($message);
+        \App\Project\Services\SupportRealtime::messageCreated($conversation, $serializedMessage);
+
+        return response()->json(['success' => true, 'conversation_id' => $conversation, 'message' => $serializedMessage], 201);
     }
 
     public function closeConversation(int $conversation): RedirectResponse
@@ -371,6 +378,11 @@ class SupportChatController extends Controller
         abort_unless($exists, 404);
         DB::table('support_conversations')->where('id', $conversation)->update(['status' => 'closed', 'updated_at' => now()]);
         return redirect()->route('seller.support.show', $conversation)->with('support_notice', 'Обращение закрыто.');
+    }
+
+    public function presentMessage(int $messageId): array
+    {
+        return $this->serializeMessage($this->messageRow($messageId));
     }
 
     private function messageRow(int $id)

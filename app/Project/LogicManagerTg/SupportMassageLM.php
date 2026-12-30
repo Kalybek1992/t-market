@@ -19,14 +19,14 @@ class SupportMassageLM
         return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
-    public static function supportMassage($phone, $massage, array $context = []): void
+    public static function supportMassage($phone, $massage, array $context = []): ?int
     {
         $token = config('services.telegram.bot_token');
         $chatId = config('services.telegram.chat_id');
 
         if (!$token || !$chatId) {
             \Illuminate\Support\Facades\Log::info('Сообщение поддержки пропущено: не настроены TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID.');
-            return;
+            return null;
         }
 
         $tg_bot = new TgBot($token, $chatId);
@@ -110,10 +110,35 @@ class SupportMassageLM
         if ($replyPreview !== '') {
             $message_txt .= "\n↪ Ответ на: " . self::esc(mb_substr($replyPreview, 0, 240));
         }
+        $message_txt .= "\n\n↩ <i>Ответьте на это сообщение в Telegram — ответ появится в чате покупателя.</i>";
 
         TgManager::sendMessages(
             $tg_bot, [
                 'r_text' => $message_txt,
             ]);
+
+        $telegramMessageId = $tg_bot->send_message_id ? (int) $tg_bot->send_message_id : null;
+        if ($telegramMessageId && !empty($context['conversation_id'])) {
+            try {
+                if (\Illuminate\Support\Facades\Schema::hasTable('support_telegram_links')) {
+                    \Illuminate\Support\Facades\DB::table('support_telegram_links')->updateOrInsert(
+                        [
+                            'telegram_chat_id' => (string) $chatId,
+                            'telegram_message_id' => $telegramMessageId,
+                        ],
+                        [
+                            'conversation_id' => (int) $context['conversation_id'],
+                            'support_message_id' => !empty($context['support_message_id']) ? (int) $context['support_message_id'] : null,
+                            'updated_at' => now(),
+                            'created_at' => now(),
+                        ]
+                    );
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Не удалось сохранить связь Telegram-сообщения с обращением: ' . $e->getMessage());
+            }
+        }
+
+        return $telegramMessageId;
     }
 }

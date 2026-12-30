@@ -8,7 +8,7 @@
 @section('content')
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Личный кабинет', 'url' => url('/profile')], ['name' => 'Панель продавца']]])
     @push('styles')
-        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261223seller3">
+        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261230banners1">
     @endpush
     <main class="tm-redesign tm-seller-page">
         <a class="tm-skip" href="#tm-seller-content">Перейти к содержимому</a>

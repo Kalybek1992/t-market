@@ -58,6 +58,7 @@ class ProductResource extends JsonResource
             'delivery_min_days' => (int) ($data['delivery_min_days'] ?? 2),
             'delivery_max_days' => (int) ($data['delivery_max_days'] ?? 7),
             'quantity' => (int) ($data['quantity'] ?? 0),
+            'sort_order' => (int) ($data['sort_order'] ?? 0),
             'status' => $status === 1 ? 'active' : 'blocked',
             'is_active' => $status === 1 && $deletedAt === 0,
             'deleted' => $deletedAt > 0,

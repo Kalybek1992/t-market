@@ -1,12 +1,12 @@
 @php
-    $banners = config('banners.slides', []);
+    $banners = app(\App\Project\Services\BannerService::class)->activeMainSlides();
     $autoplayMs = (int) config('banners.autoplay_ms', 6500);
 @endphp
 
 @if(count($banners) > 0)
     @once
         @push('styles')
-            <link rel="stylesheet" href="{{ asset('css/tmarket-banners.css') }}?v=5">
+            <link rel="stylesheet" href="{{ asset('css/tmarket-banners.css') }}?v=6">
         @endpush
     @endonce
 

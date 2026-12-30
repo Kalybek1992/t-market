@@ -1901,3 +1901,62 @@
         transform: none;
     }
 }
+
+
+/* ????????????? ?????? ?? ???? ?????? */
+.tm-visual--generic {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+}
+
+.tm-media-frame--generic {
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 26px 60px -30px rgba(15, 45, 32, 0.45);
+}
+
+.tm-media-frame--generic picture,
+.tm-media-frame--generic img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tm-generic-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 22px 28px;
+    border: 1px solid rgba(0, 129, 72, 0.16);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.72);
+    box-shadow: 0 22px 50px -30px rgba(15, 45, 32, 0.4);
+    backdrop-filter: blur(12px);
+}
+
+.tm-generic-mark .tm-brand__mark {
+    display: grid;
+    width: 54px;
+    height: 54px;
+    place-items: center;
+    border-radius: 16px;
+    background: #008148;
+    color: #fff;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.tm-generic-mark .tm-brand__name {
+    color: #16211c;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}

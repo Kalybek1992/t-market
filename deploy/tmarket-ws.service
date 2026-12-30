@@ -1,0 +1,20 @@
+[Unit]
+Description=T-MARKET support WebSocket server
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/tmarket.kg
+ExecStart=/usr/bin/php /var/www/tmarket.kg/bin/ws-server.php --host=127.0.0.1 --ws-port=8081 --control-port=8082 --env=/var/www/tmarket.kg/.env
+Restart=always
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

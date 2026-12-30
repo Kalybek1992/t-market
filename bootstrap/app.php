@@ -49,6 +49,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: [
             'tm_cookie_consent',
         ]);
+        $middleware->validateCsrfTokens(except: [
+            'telegram/webhook',
+        ]);
 
         $middleware->appendToGroup('productOrderMiddleware', [
             userMiddleware::class,

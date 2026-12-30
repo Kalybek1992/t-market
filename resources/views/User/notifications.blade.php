@@ -14,7 +14,7 @@
     ])
 
     @push('styles')
-        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261254a">
+        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261230banners1">
     @endpush
 
     <div class="tm-redesign tm-page-notifications">
