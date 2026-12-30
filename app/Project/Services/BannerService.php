@@ -75,7 +75,7 @@ class BannerService
 
     public function all(string $placement = ''): array
     {
-        $query = DB::table('banners')->orderBy('placement')->orderBy('sort_order')->orderBy('id');
+        $query = DB::table('banners')->orderByRaw("CASE WHEN placement = 'main' THEN 0 ELSE 1 END")->orderBy('sort_order')->orderBy('id');
         if ($placement !== '') {
             $query->where('placement', $placement);
         }

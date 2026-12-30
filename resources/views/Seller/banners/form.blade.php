@@ -2,6 +2,7 @@
 
 @php
     $editing = is_array($banner);
+    $bannerFormErrors = session('errors');
     $currentPlacement = old('placement', $banner['placement'] ?? $placement ?? 'main');
     $pageHeading = $editing ? 'Редактирование баннера' : 'Новый баннер';
 @endphp
@@ -41,11 +42,11 @@
 
             @include('Seller.partials.nav', ['sellerNavActive' => 'banners'])
 
-            @if($errors->any())
+            @if($bannerFormErrors && $bannerFormErrors->any())
                 <div class="tm-seller-errors" role="alert">
                     <strong>Проверьте данные баннера</strong>
                     <ul>
-                        @foreach($errors->all() as $error)
+                        @foreach($bannerFormErrors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
