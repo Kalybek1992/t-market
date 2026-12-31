@@ -61,6 +61,12 @@
     @stack('structured_data')
 
     <link rel="icon" type="image/png" sizes="32x32" href="/icon/logo-test.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="T-MARKET">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
     <link rel="stylesheet" href="{{ asset('css/tmarket-legacy-compat.css') }}?v=20261255a">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}?v=1.11.3">
@@ -68,6 +74,13 @@
     <script>
         window.TM_LOCALE = @json($current_locale ?? 'ru');
         window.TM_I18N = @json(\App\Project\Services\Translator::jsDictionary());
+        window.TM_PUSH_CONFIG = @json([
+            'publicKey' => (string) config('services.webpush.public_key', ''),
+            'userId' => (int) (\App\Project\Models\BuyerUsers::$user->id ?? 0),
+            'swUrl' => '/sw.js',
+            'subscribeUrl' => url('/push/subscribe'),
+            'unsubscribeUrl' => url('/push/unsubscribe'),
+        ]);
     </script>
     <script src="{{ asset('js/tmarket-i18n.js') }}?v=20261222a"></script>
     <style>
@@ -4445,6 +4458,7 @@
 @if(is_object($tmCurrentUser) && (int) ($tmCurrentUser->id ?? 0) > 0)
     <script src="{{ asset('js/tmarket-notification-count.js') }}?v=20261224status-live2" defer></script>
 @endif
+<script src="{{ asset('js/tmarket-push.js') }}?v=20261231push1" defer></script>
 
 </body>
 </html>

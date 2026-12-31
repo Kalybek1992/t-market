@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Project\Services\SupportRealtime;
+use App\Project\Services\WebPushService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -113,6 +114,7 @@ class TelegramWebhookController extends Controller
         try {
             $presenter = app(SupportChatController::class);
             SupportRealtime::messageCreated($conversationId, $presenter->presentMessage($messageId));
+            WebPushService::notifySupportMessage($conversationId, 'support', $body, $messageId);
         } catch (\Throwable $e) {
             Log::warning('Telegram support reply realtime/broadcast error: ' . $e->getMessage());
         }

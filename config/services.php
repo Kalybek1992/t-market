@@ -47,4 +47,10 @@ return [
         'publish_secret' => env('WS_PUBLISH_SECRET'),
     ],
 
+    'webpush' => [
+        'subject' => env('VAPID_SUBJECT', 'mailto:support@tmarket.kg'),
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+    ],
+
 ];

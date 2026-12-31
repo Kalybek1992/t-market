@@ -4,6 +4,7 @@ namespace App\Project\Services;
 
 use App\Base\HttpRequests\TgBot;
 use Illuminate\Support\Facades\DB;
+use App\Project\Services\WebPushService;
 
 class SellerWorkspaceEvents
 {
@@ -74,6 +75,14 @@ class SellerWorkspaceEvents
             'is_read' => 0,
             'created_at' => time(),
         ]);
+
+        WebPushService::sendToUser(
+            $sellerId,
+            $title,
+            $body,
+            url('/seller/notifications'),
+            ['type' => 'seller_' . $type, 'tag' => 'seller-order-' . ((int) $orderId)]
+        );
     }
 
     private static function buyerNotification(int $userId, string $title, string $body, string $actionLabel, string $actionUrl, string $type = 'order'): void
@@ -88,6 +97,14 @@ class SellerWorkspaceEvents
             'is_read' => 0,
             'created_at' => time(),
         ]);
+
+        WebPushService::sendToUser(
+            $userId,
+            $title,
+            $body,
+            $actionUrl,
+            ['type' => $type, 'tag' => 'buyer-' . $type . '-' . md5($actionUrl . '|' . $title)]
+        );
     }
 
     private static function telegram(?string $chatId, string $message, bool $useExistingChannel = false): void

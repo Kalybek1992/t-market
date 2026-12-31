@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Project\LogicManagerTg\SupportMassageLM;
 use App\Project\Models\BuyerUsers;
 use App\Project\Services\SupportMessageCounters;
+use App\Project\Services\WebPushService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -145,6 +146,7 @@ class SupportChatController extends Controller
 
         $serializedMessage = $this->serializeMessage($message);
         \App\Project\Services\SupportRealtime::messageCreated((int) $created['conversation_id'], $serializedMessage);
+        WebPushService::notifySupportMessage((int) $created['conversation_id'], 'customer', $body, (int) $created['message_id']);
 
         return response()->json([
             'success' => true,
@@ -368,6 +370,7 @@ class SupportChatController extends Controller
         $message = $this->messageRow($messageId);
         $serializedMessage = $this->serializeMessage($message);
         \App\Project\Services\SupportRealtime::messageCreated($conversation, $serializedMessage);
+        WebPushService::notifySupportMessage($conversation, 'support', $body, $messageId);
 
         return response()->json(['success' => true, 'conversation_id' => $conversation, 'message' => $serializedMessage], 201);
     }

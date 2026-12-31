@@ -6,6 +6,7 @@ use App\Http\Controllers\BasketController;
 use App\Http\Controllers\FavoritesController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\NotificationsController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProductsController;
 use App\Http\Controllers\ProductsOrderController;
@@ -164,6 +165,12 @@ Route::post('/notifications/read-all', [NotificationsController::class, 'markAll
 Route::post('/notifications/order-statuses/read', [NotificationsController::class, 'markOrderStatusesRead'])
     ->middleware('userProfile')
     ->name('notifications.orderStatuses.read');
+
+Route::middleware('userProfile')->group(function () {
+    Route::get('/push/status', [PushSubscriptionController::class, 'status'])->name('push.status');
+    Route::post('/push/subscribe', [PushSubscriptionController::class, 'subscribe'])->name('push.subscribe');
+    Route::post('/push/unsubscribe', [PushSubscriptionController::class, 'unsubscribe'])->name('push.unsubscribe');
+});
 
 Route::post('/user/updateUserData', [UserProfileController::class, 'updateUserData'])
     ->middleware('updateUserData');
