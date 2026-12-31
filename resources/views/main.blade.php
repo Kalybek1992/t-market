@@ -3,6 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            try {
+                var standalone = false;
+                try {
+                    standalone = window.matchMedia('(display-mode: standalone)').matches
+                        || window.matchMedia('(display-mode: fullscreen)').matches;
+                } catch (e) {}
+                standalone = standalone || window.navigator.standalone === true;
+
+                var appReferrer = typeof document.referrer === 'string'
+                    && document.referrer.indexOf('android-app://') === 0;
+                var appSource = false;
+                try {
+                    appSource = new URLSearchParams(window.location.search).get('source') === 'android-app';
+                } catch (e) {}
+
+                if (standalone || appReferrer || appSource) {
+                    document.documentElement.classList.add('tm-app-mode');
+                    var secure = window.location.protocol === 'https:' ? '; Secure' : '';
+                    document.cookie = 'tm_cookie_consent=1; path=/; max-age=31536000; SameSite=Lax' + secure;
+                }
+            } catch (e) {}
+        })();
+    </script>
     <title>@yield('title', 'T-MARKET — интернет-магазин товаров в Кыргызстане')</title>
     <meta name="description" content="@yield('meta_description', 'T-MARKET — интернет-магазин в Кыргызстане: электроника, одежда, товары для дома, красоты и детей. Доставка до пункта выдачи по областям КР.')">
     <meta name="robots" content="@yield('robots', 'index, follow')">
@@ -101,6 +126,9 @@
         html {
             overflow-x: clip;
             scroll-padding-top: 128px;
+        }
+        html.tm-app-mode .tm-cookie-banner {
+            display: none !important;
         }
         /* Контейнер как на референсе: max-width 1480px вместе с отступами 20px,
            полезная ширина контента 1440px. Адаптивные ограничения: 1480 -> 1160 -> 1000 -> без ограничения. */
