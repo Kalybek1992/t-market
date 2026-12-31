@@ -273,7 +273,8 @@ class SellerWorkspaceController extends Controller
         $notifications = DB::table('seller_notifications')
             ->where('seller_user_id', $sellerId)
             ->orderByDesc('created_at')->orderByDesc('id')
-            ->paginate(30);
+            ->paginate(30)
+            ->withQueryString();
 
         return view('Seller.notifications', ['shop' => $this->shop($request), 'notifications' => $notifications]);
     }

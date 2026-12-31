@@ -21,6 +21,6 @@
                 <div class="tm-seller-empty"><span class="tm-seller-empty__mark">@include('Partials.icon', ['name' => 'bell', 'size' => 24])</span><h2>Новых событий пока нет</h2><p>Уведомления о заказах и их статусах появятся здесь.</p></div>
             @endforelse
         </section>
-        <div class="tm-seller-pagination">{{ $notifications->links() }}</div>
+        @include('Seller.partials.pagination', ['paginator' => $notifications, 'label' => 'Страницы уведомлений'])
     </div></main>
 @endsection

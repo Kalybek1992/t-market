@@ -70,6 +70,6 @@
                 <div class="tm-seller-empty"><span class="tm-seller-empty__mark">@include('Partials.icon', ['name' => 'package', 'size' => 25])</span><h2>Заказов в этом разделе нет</h2><p>Новые заказы будут появляться здесь автоматически.</p></div>
             @endforelse
         </section>
-        <div class="tm-seller-pagination">{{ $orders->links() }}</div>
+        @include('Seller.partials.pagination', ['paginator' => $orders, 'label' => 'Страницы заказов'])
     </div></main>
 @endsection
