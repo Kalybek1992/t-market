@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kg.tmarket.app",
+      "sha256_cert_fingerprints": [
+        "87:3A:58:57:0B:E9:C9:6B:4E:E3:E3:1B:17:A0:91:6E:C0:A3:B8:18:94:E0:19:63:B3:17:EF:14:50:68:8D:1C"
+      ]
+    }
+  }
+]

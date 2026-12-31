@@ -1,0 +1,73 @@
+{
+  "packageId": "kg.tmarket.app",
+  "host": "tmarket.kg",
+  "name": "T-MARKET",
+  "launcherName": "T-MARKET",
+  "display": "standalone",
+  "themeColor": "#008148",
+  "themeColorDark": "#008148",
+  "navigationColor": "#FFFFFF",
+  "navigationColorDark": "#FFFFFF",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#F4F7F5",
+  "enableNotifications": true,
+  "startUrl": "/?source=android-app",
+  "iconUrl": "https://tmarket.kg/icons/icon-512.png",
+  "maskableIconUrl": "https://tmarket.kg/icons/maskable-512.png",
+  "monochromeIconUrl": "https://tmarket.kg/icons/monochrome-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "C:\\Users\\Den\\Desktop\\PHPproject\\tmarket-android-signing\\tmarket-release.keystore",
+    "alias": "tmarket"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Каталог",
+      "shortName": "Каталог",
+      "url": "https://tmarket.kg/catalog",
+      "chosenIconUrl": "https://tmarket.kg/icons/icon-96.png"
+    },
+    {
+      "name": "Корзина",
+      "shortName": "Корзина",
+      "url": "https://tmarket.kg/cart",
+      "chosenIconUrl": "https://tmarket.kg/icons/icon-96.png"
+    },
+    {
+      "name": "Заказы",
+      "shortName": "Заказы",
+      "url": "https://tmarket.kg/orders",
+      "chosenIconUrl": "https://tmarket.kg/icons/icon-96.png"
+    },
+    {
+      "name": "Поддержка",
+      "shortName": "Поддержка",
+      "url": "https://tmarket.kg/support",
+      "chosenIconUrl": "https://tmarket.kg/icons/icon-96.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://tmarket.kg/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://tmarket.kg/",
+  "minSdkVersion": 24,
+  "orientation": "portrait-primary",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}
