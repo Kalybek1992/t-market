@@ -14,7 +14,7 @@
         ],
     ])
     @push('styles')
-        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261230select2">
+        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261231notify">
     @endpush
     <main class="tm-redesign tm-seller-page">
         <a class="tm-skip" href="#tm-seller-content">Перейти к содержимому</a>

@@ -8,7 +8,7 @@
 @section('content')
     @include('Partials.breadcrumbs', ['items' => [['name' => 'Личный кабинет', 'url' => url('/profile')], ['name' => 'Панель продавца', 'url' => route('seller.dashboard')], ['name' => 'Уведомления']]])
     @push('styles')
-        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261230select2">
+        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261231notify">
     @endpush
     <main class="tm-redesign tm-seller-page"><a class="tm-skip" href="#tm-seller-content">Перейти к содержимому</a><div class="tm-wrap tm-seller-wrap" id="tm-seller-content">
         <header class="tm-seller-head"><div class="tm-seller-head__copy"><a class="tm-seller-back" href="{{ route('seller.dashboard') }}">@include('Partials.icon', ['name' => 'arrow-left', 'size' => 16]) Обзор</a><p class="tm-seller-shop">{{ $shop->shop_name }}</p><h1 class="tm-display">Уведомления</h1><p class="tm-lead">Новые заказы и все изменения статусов магазина.</p></div><button type="button" class="tm-btn tm-btn--secondary tm-btn--sm" data-push-toggle aria-pressed="false" hidden>@include('Partials.icon', ['name' => 'bell', 'size' => 15])<span class="tm-btn__label" data-push-label>Включить уведомления</span></button><form method="POST" action="{{ route('seller.notifications.read-all') }}">@csrf<button class="tm-btn tm-btn--secondary tm-btn--sm" type="submit">Отметить все прочитанными</button></form></header>

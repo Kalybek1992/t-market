@@ -5015,6 +5015,9 @@
 @media (max-width: 768px) {
     .tm-page-notifications .tm-page-head__actions {
         width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
     }
 
     .tm-page-notifications .tm-page-head__actions .tm-btn {

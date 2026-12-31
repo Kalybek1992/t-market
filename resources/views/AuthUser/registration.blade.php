@@ -7,7 +7,7 @@
 
 @section('content')
     @push('styles')
-        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261230select2">
+        <link rel="stylesheet" href="{{ asset('css/tmarket-redesign.css') }}?v=20261231notify">
     @endpush
 
     <div class="tm-redesign tm-page-auth tm-page-auth--register">
