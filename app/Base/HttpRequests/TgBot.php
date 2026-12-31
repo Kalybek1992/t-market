@@ -13,11 +13,11 @@ class TgBot extends ProxyHttpRequest
     /**
      * @var false|mixed
      */
-    public mixed $action;
+    public mixed $action = null;
     /**
      * @var int|null
      */
-    public ?int $send_message_id;
+    public ?int $send_message_id = null;
     /**
      * @var string|null
      */
@@ -25,11 +25,11 @@ class TgBot extends ProxyHttpRequest
     /**
      * @var int|null
      */
-    public ?int $message_id;
+    public ?int $message_id = null;
     /**
      * @var array
      */
-    public array $data;
+    public array $data = [];
     /**
      * @var int|null
      */
@@ -49,11 +49,11 @@ class TgBot extends ProxyHttpRequest
     /**
      * @var array|null
      */
-    public ?array $data_bot;
+    public ?array $data_bot = null;
     /**
      * @var string|null
      */
-    public ?string $response;
+    public ?string $response = null;
     /**
      * @var bool
      */

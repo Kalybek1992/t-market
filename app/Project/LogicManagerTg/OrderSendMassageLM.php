@@ -1,24 +1,22 @@
 <?php
 
-
 namespace App\Project\LogicManagerTg;
-
 
 use App\Base\HttpRequests\TgBot;
 use App\Project\Models\BuyerUsers;
 use App\Project\Models\Products;
+use App\Project\Services\TelegramMessageData;
 use Illuminate\Support\Facades\DB;
-
-
+use Illuminate\Support\Facades\Log;
 
 /**
- * @DESC Формирует уведомления о новых заказах (с карточки товара и из корзины) и отправляет их в Telegram.
+ * Формирует подробные уведомления о новых заказах (с карточки товара и из корзины) и отправляет их в Telegram.
  */
 class OrderSendMassageLM
 {
     private static function esc($value): string
     {
-        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        return TelegramMessageData::esc($value);
     }
 
     private static function money($value): string
@@ -26,33 +24,38 @@ class OrderSendMassageLM
         return number_format((float) $value, 0, ',', ' ');
     }
 
-    private static function phone(?string $phone): string
+    private static function buyerBlock(array $buyer): string
     {
-        if (function_exists('format_display_phone')) {
-            return format_display_phone($phone);
-        }
+        $lines = [];
+        $lines[] = '👤 <b>Покупатель</b>';
+        $lines[] = 'Имя: <b>' . self::esc($buyer['name']) . '</b>';
+        $lines[] = 'Телефон: <code>' . self::esc($buyer['phone']) . '</code>';
+        $lines[] = 'ID покупателя: <code>' . ($buyer['id'] > 0 ? (int) $buyer['id'] : '—') . '</code>';
+        $lines[] = 'Регион: ' . self::esc($buyer['region']);
+        $lines[] = 'Район: ' . self::esc($buyer['district']);
+        $lines[] = 'Адрес: ' . self::esc($buyer['address']);
 
-        return (string) $phone;
+        return implode("\n", $lines);
     }
 
-    public static function orderProduct($count, $attributes): void
+    public static function orderProduct($count, $attributes, ?int $orderId = null): void
     {
         $token = config('services.telegram.bot_token');
         $chatId = config('services.telegram.chat_id');
 
         if (!$token || !$chatId) {
-            \Illuminate\Support\Facades\Log::info('Telegram-уведомление о заказе пропущено: не настроены TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID.');
+            Log::info('Telegram-уведомление о заказе пропущено: не настроены TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID.');
             return;
         }
 
         $tg_bot = new TgBot($token, $chatId);
 
         $user = BuyerUsers::$user;
+        $userId = (int) ($user->id ?? 0);
+        $buyer = TelegramMessageData::buyer($userId, (string) ($user->phone ?? ''), is_object($user) ? $user : null);
         $product = Products::$product;
         $unitPrice = product_current_price($product);
         $sum_prise = $unitPrice * $count;
-        // TODO: временно отключено — стоимость доставки по районам/городам (prise_delivery) не добавляем.
-        // $sum_prise_payment = ($product->price * $count) + $user->prise_delivery;
         $sum_prise_payment = $product->price * $count;
 
         $attributes_txt = '';
@@ -66,19 +69,20 @@ class OrderSendMassageLM
         }
 
         $link_product = \product_url($product);
+        $order = $orderId ? TelegramMessageData::order($orderId) : null;
+        $orderDateTs = $order ? (int) $order['date_ts'] : time();
 
         $message_txt = "🛒 <b>Новый заказ с карточки товара</b>\n\n";
+        $message_txt .= self::buyerBlock($buyer) . "\n\n";
 
-        $message_txt .= "👤 <b>Покупатель</b>\n";
-        $message_txt .= "Телефон: <code>" . self::esc(self::phone($user->phone ?? '')) . "</code>\n";
-        // TODO: временно отключено — регион, район и стоимость доставки по городам не показываем.
-        // $message_txt .= "Регион: <code>" . self::esc($user->regions_name) . "</code>\n";
-        // $message_txt .= "Район: <code>" . self::esc($user->districts_name) . "</code>\n";
-        $message_txt .= "Адрес: " . self::esc($user->address ?? '—') . "\n\n";
+        $message_txt .= "🧾 <b>Заказ</b>\n";
+        $message_txt .= "Номер: <b>" . ($orderId ? '#' . (int) $orderId : '—') . "</b>\n";
+        $message_txt .= "Дата и время: <b>" . self::esc(TelegramMessageData::dateTime($orderDateTs)) . "</b>\n\n";
 
         $message_txt .= "📦 <b>Товар</b>\n";
         $message_txt .= "ID: <code>" . self::esc($product->id) . "</code>\n";
-        $message_txt .= "<b>" . self::esc($product->name) . "</b>\n";
+        $message_txt .= "Название: <a href=\"" . self::esc($link_product) . "\">" . self::esc($product->name) . "</a>\n";
+        $message_txt .= "Ссылка: <a href=\"" . self::esc($link_product) . "\">открыть товар</a>\n";
         $message_txt .= "Цена: <b>" . self::esc(self::money($unitPrice)) . " KGS</b>\n";
         $message_txt .= "Количество: <b>" . self::esc($count) . " шт.</b>\n";
         $message_txt .= "Сумма товаров: <b>" . self::esc(self::money($sum_prise)) . " KGS</b>\n";
@@ -88,33 +92,35 @@ class OrderSendMassageLM
             $message_txt .= "\n\n⚙️ <b>Характеристики</b>\n" . $attributes_txt;
         }
 
-        TgManager::sendMessages(
-            $tg_bot, [
-                'i_buttons' => ['🛍 Открыть товар' => $link_product],
-                'i_text' => $message_txt,
-            ]);
+        $buttons = [];
+        $row = ['🛍 Открыть товар' => $link_product];
+        if ($orderId) {
+            $row['🧾 Открыть заказ'] = TelegramMessageData::sellerOrdersUrl($orderId);
+        }
+        $buttons[] = $row;
+
+        TgManager::sendMessages($tg_bot, [
+            'i_buttons' => $buttons,
+            'i_text' => $message_txt,
+        ]);
     }
 
-
-    public static function orderProductBasket($count, $sum_prise, $order_id): void
+    public static function orderProductBasket($count, $sum_prise, $order_id, array $orderIds = []): void
     {
         $token = config('services.telegram.bot_token');
         $chatId = config('services.telegram.chat_id');
 
         if (!$token || !$chatId) {
-            \Illuminate\Support\Facades\Log::info('Telegram-уведомление о заказе корзины пропущено: не настроены TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID.');
+            Log::info('Telegram-уведомление о заказе корзины пропущено: не настроены TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID.');
             return;
         }
 
         $tg_bot = new TgBot($token, $chatId);
         $user = BuyerUsers::$user;
         $userId = (int) ($user->id ?? 0);
+        $buyer = TelegramMessageData::buyer($userId, (string) ($user->phone ?? ''), is_object($user) ? $user : null);
         $prise = $sum_prise;
-        // TODO: временно отключено — стоимость доставки по районам/городам (prise_delivery) не добавляем.
-        // $sum_prise_payment = number_format($prise + $user->prise_delivery, 0, ',', ' ');
         $sum_prise_payment = $prise;
-
-        $link_product = url('/orders');
 
         $orderRows = [];
         try {
@@ -126,10 +132,12 @@ class OrderSendMassageLM
                 $query->where('o.user_id', $userId);
             }
             $orderRows = $query->get([
+                'o.id as order_id',
                 'o.product_id as product_id',
                 'o.quantity as quantity',
                 'o.total_amount as total_amount',
                 'p.name as product_name',
+                'p.slug as product_slug',
             ])->all();
         } catch (\Throwable $e) {
             $orderRows = [];
@@ -138,28 +146,38 @@ class OrderSendMassageLM
         $itemsTxt = '';
         $itemsCount = 0;
         $positionIndex = 1;
+        $collectedOrderIds = [];
         foreach ($orderRows as $row) {
             $itemsCount++;
-            $name = trim((string) ($row->product_name ?? '')) ?: ('Товар #' . (int) ($row->product_id ?? 0));
+            $pid = (int) ($row->product_id ?? 0);
+            $name = trim((string) ($row->product_name ?? '')) ?: ('Товар #' . $pid);
             $qty = (int) ($row->quantity ?? 1);
             $rowTotal = (float) ($row->total_amount ?? 0);
-            $itemsTxt .= $positionIndex . '. ' . self::esc($name) . ' — ' . $qty . ' шт. · <b>' . self::esc(self::money($rowTotal)) . " KGS</b>\n";
+            $itemUrl = $pid > 0 ? \product_url(['id' => $pid, 'slug' => $row->product_slug ?? null]) : '';
+            $label = $itemUrl !== ''
+                ? '<a href="' . self::esc($itemUrl) . '">' . self::esc($name) . '</a>'
+                : self::esc($name);
+            $itemsTxt .= $positionIndex . '. ' . $label
+                . ' (ID <code>' . $pid . '</code>) — ' . $qty . ' шт. · <b>'
+                . self::esc(self::money($rowTotal)) . " KGS</b>\n";
+            if (!empty($row->order_id)) {
+                $collectedOrderIds[] = (int) $row->order_id;
+            }
             $positionIndex++;
         }
 
-        $orderDate = function_exists('format_order_datetime') ? format_order_datetime((int) $order_id) : date('d.m.Y, H:i', (int) $order_id);
+        $orderIds = array_values(array_unique(array_filter(array_map('intval', $orderIds ?: $collectedOrderIds))));
+        $firstOrderId = $orderIds[0] ?? null;
+        $orderDate = TelegramMessageData::dateTime((int) $order_id);
 
         $message_txt = "🛒 <b>Новый заказ из корзины</b>\n\n";
-
-        $message_txt .= "👤 <b>Покупатель</b>\n";
-        $message_txt .= "Телефон: <code>" . self::esc(self::phone($user->phone ?? '')) . "</code>\n";
-        // TODO: временно отключено — регион, район и стоимость доставки по городам не показываем.
-        // $message_txt .= "Регион: <code>" . self::esc($user->regions_name) . "</code>\n";
-        // $message_txt .= "Район: <code>" . self::esc($user->districts_name) . "</code>\n";
-        $message_txt .= "Адрес: " . self::esc($user->address ?? '—') . "\n\n";
+        $message_txt .= self::buyerBlock($buyer) . "\n\n";
 
         $message_txt .= "🧾 <b>Заказ из корзины</b>\n";
-        $message_txt .= "Дата: <b>" . self::esc($orderDate) . "</b>\n";
+        if ($orderIds !== []) {
+            $message_txt .= "Номера заказов: <b>" . implode(', ', array_map(static fn ($id) => '#' . $id, $orderIds)) . "</b>\n";
+        }
+        $message_txt .= "Дата и время: <b>" . self::esc($orderDate) . "</b>\n";
         if ($itemsCount > 0) {
             $message_txt .= "Позиций: <b>" . $itemsCount . "</b>\n";
         }
@@ -171,10 +189,12 @@ class OrderSendMassageLM
             $message_txt .= "\n\n📦 <b>Состав заказа</b>\n" . $itemsTxt;
         }
 
-        TgManager::sendMessages(
-            $tg_bot, [
-                'i_buttons' => ['🧾 Открыть заказ' => $link_product],
-                'i_text' => $message_txt,
-            ]);
+        $buttons = [];
+        $buttons[] = ['🧾 Открыть заказ' => TelegramMessageData::sellerOrdersUrl($firstOrderId)];
+
+        TgManager::sendMessages($tg_bot, [
+            'i_buttons' => $buttons,
+            'i_text' => $message_txt,
+        ]);
     }
 }

@@ -146,7 +146,9 @@ class SupportController extends Controller
         $message = $request->input('message');
         $context = $this->resolveSupportContext($request, BuyerUsers::$user);
 
-        $telegramContext = [];
+        $telegramContext = [
+            'user_id' => (int) (BuyerUsers::$user->id ?? 0),
+        ];
         if (!empty($context['product'])) {
             $product = $context['product'];
             $telegramContext['product_id'] = $product->id;

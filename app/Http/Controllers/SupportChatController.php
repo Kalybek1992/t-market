@@ -123,6 +123,7 @@ class SupportChatController extends Controller
         $message = $this->messageRow((int) $created['message_id']);
         $conversation = DB::table('support_conversations')->where('id', (int) $created['conversation_id'])->first();
         $contextPayload = [
+            'user_id' => (int) ($user->id ?? 0),
             'topic_label' => self::TOPICS[$created['topic']] ?? self::TOPICS['other'],
             'conversation_id' => (int) $created['conversation_id'],
             'support_message_id' => (int) $created['message_id'],

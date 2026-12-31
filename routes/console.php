@@ -20,7 +20,7 @@ Artisan::command('telegram:set-webhook {--url=} {--secret=} {--drop}', function 
         : array_filter([
             'url' => $url,
             'secret_token' => $secret !== '' ? $secret : null,
-            'allowed_updates' => json_encode(['message'], JSON_UNESCAPED_UNICODE),
+            'allowed_updates' => json_encode(['message', 'callback_query'], JSON_UNESCAPED_UNICODE),
             'drop_pending_updates' => true,
         ], static fn ($value) => $value !== null);
 

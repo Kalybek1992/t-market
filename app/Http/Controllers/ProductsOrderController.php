@@ -164,7 +164,7 @@ class ProductsOrderController extends Controller
         }
 
         try {
-            OrderSendMassageLM::orderProduct($quantity, $attributes);
+            OrderSendMassageLM::orderProduct($quantity, $attributes, (int) $outcome['order_id']);
         } catch (\Throwable $e) {
             Log::error('confirmOrder telegram failed: ' . $e->getMessage());
         }
@@ -362,7 +362,8 @@ class ProductsOrderController extends Controller
             OrderSendMassageLM::orderProductBasket(
                 $outcome['quantity'],
                 $outcome['total_amount'],
-                $time
+                $time,
+                array_map('intval', $outcome['order_ids'] ?? [])
             );
         } catch (\Throwable $e) {
             Log::error('confirmOrderBasket telegram failed: ' . $e->getMessage());
