@@ -162,6 +162,15 @@ class WebPushService
 
     private static function client(): WebPush
     {
+        $httpClient = null;
+        if (class_exists(\GuzzleHttp\Client::class)) {
+            $httpClient = new \GuzzleHttp\Client([
+                'timeout' => 8,
+                'connect_timeout' => 4,
+                'http_errors' => false,
+            ]);
+        }
+
         return new WebPush([
             'VAPID' => [
                 'subject' => (string) config('services.webpush.subject', 'mailto:support@tmarket.kg'),
@@ -171,7 +180,7 @@ class WebPushService
         ], [
             'TTL' => 86400,
             'urgency' => 'normal',
-        ]);
+        ], $httpClient);
     }
 
     private static function markSuccess(string $endpoint): void
