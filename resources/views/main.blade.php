@@ -74,13 +74,13 @@
     <script>
         window.TM_LOCALE = @json($current_locale ?? 'ru');
         window.TM_I18N = @json(\App\Project\Services\Translator::jsDictionary());
-        window.TM_PUSH_CONFIG = @json([
+        window.TM_PUSH_CONFIG = {!! json_encode([
             'publicKey' => (string) config('services.webpush.public_key', ''),
             'userId' => (int) (\App\Project\Models\BuyerUsers::$user->id ?? 0),
             'swUrl' => '/sw.js',
             'subscribeUrl' => url('/push/subscribe'),
             'unsubscribeUrl' => url('/push/unsubscribe'),
-        ]);
+        ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!};
     </script>
     <script src="{{ asset('js/tmarket-i18n.js') }}?v=20261222a"></script>
     <style>
