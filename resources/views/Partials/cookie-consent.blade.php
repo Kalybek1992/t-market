@@ -1,7 +1,4 @@
 @if(request()->cookie('tm_cookie_consent') !== '1')
-    @push('styles')
-        <link rel="stylesheet" href="{{ asset('css/tmarket-cookie.css') }}?v=1">
-    @endpush
     <div class="tm-cookie-banner" id="tmCookieBanner" role="region" aria-label="Использование cookie">
         <span class="tm-cookie-banner__icon" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">

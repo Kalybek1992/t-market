@@ -1,0 +1,153 @@
+/* T-MARKET: custom styled select (replaces OS-native option popup) */
+select.tm-select-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    pointer-events: none !important;
+}
+
+button.tm-select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    text-align: left;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    line-height: 1.35;
+}
+
+button.tm-select-trigger .tm-select-trigger__label {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+button.tm-select-trigger.is-placeholder {
+    color: #5e6d66;
+}
+
+button.tm-select-trigger:disabled {
+    cursor: not-allowed;
+}
+
+button.tm-select-trigger.is-open {
+    border-color: #008148;
+    box-shadow: inset 0 0 0 1px #008148;
+}
+
+.tm-select-menu {
+    position: fixed;
+    z-index: 12000;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid #d3dfd9;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 22px 48px -24px rgba(18, 58, 40, 0.35), 0 4px 14px rgba(18, 58, 40, 0.08);
+    color: #16211c;
+    font-family: 'Onest', 'SF Pro Display', 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.35;
+    scrollbar-width: thin;
+    scrollbar-color: #c5d5cc transparent;
+    animation: tm-select-menu-in 0.14s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.tm-select-menu[hidden] {
+    display: none !important;
+}
+
+.tm-select-menu::-webkit-scrollbar {
+    width: 8px;
+}
+
+.tm-select-menu::-webkit-scrollbar-thumb {
+    border: 2px solid #ffffff;
+    border-radius: 999px;
+    background: #c5d5cc;
+}
+
+.tm-select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: #16211c;
+    font-weight: 450;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.tm-select-option__label {
+    min-width: 0;
+}
+
+.tm-select-option:hover,
+.tm-select-option.is-active {
+    background: #eef7f2;
+    color: #074c32;
+}
+
+.tm-select-option[aria-selected="true"] {
+    background: #e8f4ed;
+    color: #006b3c;
+    font-weight: 600;
+}
+
+.tm-select-option[aria-selected="true"]:not(.tm-select-option--placeholder)::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 11px;
+    height: 6px;
+    margin: 0 3px 3px 6px;
+    border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+}
+
+.tm-select-option--placeholder {
+    color: #6b7a73;
+}
+
+.tm-select-option.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.tm-select-option.is-disabled:hover {
+    background: transparent;
+    color: #16211c;
+}
+
+@keyframes tm-select-menu-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tm-select-menu { animation: none; }
+    .tm-select-option { transition: none; }
+}

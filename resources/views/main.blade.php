@@ -899,8 +899,13 @@
             }
         }
     </style>
+    @if(request()->cookie('tm_cookie_consent') !== '1')
+        <link rel="stylesheet" href="{{ asset('css/tmarket-cookie.css') }}?v=1">
+    @endif
     @stack('styles')
     <link rel="stylesheet" href="{{ asset('css/tmarket-a11y.css') }}?v=20261222a">
+    <link rel="stylesheet" href="{{ asset('css/tmarket-select.css') }}?v=20261230a">
+    <script src="{{ asset('js/tmarket-select.js') }}?v=20261230a" defer></script>
 </head>
 <body>
 
