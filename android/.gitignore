@@ -9,3 +9,7 @@ captures/
 .cxx/
 *.jks
 *.keystore
+
+app-release-*.apk
+app-release-*.aab
+app-release-*.idsig
