@@ -131,14 +131,13 @@ class TelegramWebhookController extends Controller
 
         if ($isReplyPrompt && $replyTo > 0) {
             try {
-                $this->telegramApi('editMessageText', [
+                // Убираем служебное сообщение с ForceReply, чтобы не засорять чат.
+                $this->telegramApi('deleteMessage', [
                     'chat_id' => $chatId,
                     'message_id' => $replyTo,
-                    'text' => "✅ <b>Ответ отправлен покупателю</b>\nОбращение #{$conversationId}",
-                    'parse_mode' => 'HTML',
                 ]);
             } catch (\Throwable $e) {
-                Log::warning('Telegram reply prompt confirmation failed: ' . $e->getMessage());
+                Log::warning('Telegram reply prompt cleanup failed: ' . $e->getMessage());
             }
         }
 
