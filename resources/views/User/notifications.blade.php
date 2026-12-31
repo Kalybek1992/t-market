@@ -30,6 +30,14 @@
                 <div class="tm-page-head__actions">
                     <button type="button"
                             class="tm-btn tm-btn--secondary"
+                            data-push-toggle
+                            aria-pressed="false"
+                            hidden>
+                        @include('Partials.icon', ['name' => 'bell', 'size' => 16])
+                        <span class="tm-btn__label" data-push-label>Включить уведомления</span>
+                    </button>
+                    <button type="button"
+                            class="tm-btn tm-btn--secondary"
                             data-notifications-read-all
                             @if($unreadCount === 0) disabled @endif>
                         <span class="tm-btn__spinner" aria-hidden="true"></span>
