@@ -38,14 +38,14 @@ class OrderSendMassageLM
         return implode("\n", $lines);
     }
 
-    public static function orderProduct($count, $attributes, ?int $orderId = null): void
+    public static function orderProduct($count, $attributes, ?int $orderId = null): ?int
     {
         $token = config('services.telegram.bot_token');
         $chatId = config('services.telegram.chat_id');
 
         if (!$token || !$chatId) {
             Log::info('Telegram-уведомление о заказе пропущено: не настроены TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID.');
-            return;
+            return null;
         }
 
         $tg_bot = new TgBot($token, $chatId);
@@ -103,16 +103,18 @@ class OrderSendMassageLM
             'i_buttons' => $buttons,
             'i_text' => $message_txt,
         ]);
+
+        return $tg_bot->send_message_id ? (int) $tg_bot->send_message_id : null;
     }
 
-    public static function orderProductBasket($count, $sum_prise, $order_id, array $orderIds = []): void
+    public static function orderProductBasket($count, $sum_prise, $order_id, array $orderIds = []): ?int
     {
         $token = config('services.telegram.bot_token');
         $chatId = config('services.telegram.chat_id');
 
         if (!$token || !$chatId) {
             Log::info('Telegram-уведомление о заказе корзины пропущено: не настроены TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID.');
-            return;
+            return null;
         }
 
         $tg_bot = new TgBot($token, $chatId);
@@ -196,5 +198,7 @@ class OrderSendMassageLM
             'i_buttons' => $buttons,
             'i_text' => $message_txt,
         ]);
+
+        return $tg_bot->send_message_id ? (int) $tg_bot->send_message_id : null;
     }
 }
