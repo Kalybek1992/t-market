@@ -6,11 +6,11 @@ Android-приложение T-MARKET — это **Trusted Web Activity (TWA)**-
 
 - Package ID: `kg.tmarket.app`
 - Название: `T-MARKET`
-- Версия: `1.0.0` (versionCode `1`)
+- Версия: `1.0.1` (versionCode `2`)
 - `targetSdkVersion` / `compileSdkVersion`: `36`, `minSdkVersion`: `24`
 - Start URL: `https://tmarket.kg/?source=android-app` (scope: `https://tmarket.kg/`)
 - Ориентация: `portrait-primary`, тема: `#008148`, фон сплеша: `#F4F7F5`
-- Иконки: сгенерированы из фирменной иконки T-MARKET (`public/icon/imgT.png`): обычная, adaptive/maskable, монохромная для уведомлений
+- Иконки: фирменная зелёная буква T крупного размера на светлом фоне без внутреннего круга (обычная, adaptive/maskable на белом, монохромная для уведомлений)
 - Делегирование уведомлений включено: `enableNotifications: true` (`POST_NOTIFICATIONS`, `DelegationService`, `ic_notification_icon`)
 - Ярлыки: Каталог, Корзина, Заказы, Поддержка
 - Исходные настройки: `android/twa-manifest.json` (используется Bubblewrap как источник при генерации/обновлении проекта)
@@ -19,7 +19,7 @@ Android-приложение T-MARKET — это **Trusted Web Activity (TWA)**-
 
 Готовая подписанная сборка APK для тестирования:
 
-**https://tmarket.kg/download/tmarket-1.0.0.apk**
+**https://tmarket.kg/download/tmarket-1.0.1.apk**
 
 1. Откройте ссылку на Android-телефоне (Chrome).
 2. Разрешите установку из этого источника, если система спросит.
@@ -35,7 +35,7 @@ Android-приложение T-MARKET — это **Trusted Web Activity (TWA)**-
 
 - Keystore: `C:\Users\Den\Desktop\PHPproject\tmarket-android-signing\tmarket-release.keystore`
 - Пароли: `C:\Users\Den\Desktop\PHPproject\tmarket-android-signing\keystore-credentials.txt`
-- APK / AAB / SHA256: `C:\Users\Den\Desktop\PHPproject\tmarket-android-signing\releases\1.0.0\`
+- APK / AAB / SHA256: `C:\Users\Den\Desktop\PHPproject\tmarket-android-signing\releases\1.0.1\`
 
 Отпечаток сертификата подписи (upload key):
 
@@ -121,7 +121,7 @@ cd android
 ## Публикация в Google Play (когда будет аккаунт)
 
 1. Создайте приложение в Play Console (package ID `kg.tmarket.app`, название `T-MARKET`, язык ru).
-2. Загрузите `tmarket-1.0.0.aab` в раздел Production/Internal testing.
+2. Загрузите `tmarket-1.0.1.aab` в раздел Production/Internal testing.
 3. Включите Play App Signing; скопируйте SHA-256 сертификата подписи приложения из Play Console и добавьте его вторым значением в `sha256_cert_fingerprints` в `public/.well-known/assetlinks.json`, задеплойте сайт.
 4. Для личного аккаунта разработчика Google требует 12 тестировщиков в закрытом тесте перед production-релизом (правила могут меняться — проверяйте актуальные в Play Console).
 5. Нужен платёж $25 за аккаунт и верификация личности.
